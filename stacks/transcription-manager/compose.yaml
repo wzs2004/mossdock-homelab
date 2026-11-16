@@ -19,6 +19,12 @@ services:
       WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-en}
       WHISPER_THREADS: ${WHISPER_THREADS:-4}
       CHUNK_SECONDS: 120
+      # 大书让出/合并超时，避免一本书长期独占唯一工作进程。
+      TASK_SLICE_SECONDS: ${TASK_SLICE_SECONDS:-900}
+      MAX_TASK_YIELDS: ${MAX_TASK_YIELDS:-8}
+      MERGE_TIMEOUT_SECONDS: ${MERGE_TIMEOUT_SECONDS:-900}
+      # 这些书库用 Parakeet/MLX 快引擎（8-bit，约 2 倍）；留空表示全部用 whisper.cpp。
+      FAST_ASR_LIBRARIES: ${FAST_ASR_LIBRARIES:-audiobooks}
       NATIVE_ASR_URL: ${NATIVE_ASR_URL:-}
       NATIVE_ASR_KEY: ${NATIVE_ASR_KEY:-}
       AUTO_MATCH: ${AUTO_MATCH:-1}

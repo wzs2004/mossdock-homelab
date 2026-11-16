@@ -46,8 +46,18 @@ AUTO_SETTLE = max(0, int(os.environ.get("AUTO_SETTLE_SECONDS", "300")))
 AUTO_INTERVAL = max(5, int(os.environ.get("AUTO_SCAN_SECONDS", "60")))
 AUTO_MAX_ATTEMPTS = 3
 COMMAND_TIMEOUT = max(60, int(os.environ.get("ASR_COMMAND_TIMEOUT_SECONDS", "1800")))
+# 大书不能长期独占唯一的工作进程：跑满一个时间片后，如果有更短的音轨在排队，
+# 就带着分段检查点让出，短音轨先完成，之后自动接着跑。
+TASK_SLICE_SECONDS = max(0, int(os.environ.get("TASK_SLICE_SECONDS", "900")))
+MAX_TASK_YIELDS = max(0, int(os.environ.get("MAX_TASK_YIELDS", "8")))
+# 整书词级时间轴合并的硬超时；正常是秒级，绝不允许再出现"停在 99% 几小时"。
+MERGE_TIMEOUT_SECONDS = max(60, int(os.environ.get("MERGE_TIMEOUT_SECONDS", "900")))
 NATIVE_ASR_URL = os.environ.get("NATIVE_ASR_URL", "").rstrip("/")
 NATIVE_ASR_KEY = os.environ.get("NATIVE_ASR_KEY", "")
+# 新闻类书库用更快的 Parakeet/MLX（约 3 倍），小说书库仍用 whisper.cpp
+# （上下文提示对生僻人名更稳）。设为空可全局只用 whisper。
+FAST_ASR_LIBRARIES = {item.strip() for item in os.environ.get("FAST_ASR_LIBRARIES", "audiobooks").split(",") if item.strip()}
+HEALTH_CACHE = {"at": 0.0, "value": {}}
 LIBRARY_AUTOMATION = {}
 AUTO_STATE = {"last_scan": 0, "error": ""}
 
@@ -90,6 +100,12 @@ def init():
         fields = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
         if "started" not in fields:
             db.execute("ALTER TABLE tasks ADD COLUMN started REAL NOT NULL DEFAULT 0")
+        observation_fields = {row[1] for row in db.execute("PRAGMA table_info(observations)")}
+        # bytes: 排队顺序用文件体积估算工作量，短音轨优先；yields: 让出次数。
+        if "bytes" not in observation_fields:
+            db.execute("ALTER TABLE observations ADD COLUMN bytes INTEGER NOT NULL DEFAULT 0")
+        if "yields" not in observation_fields:
+            db.execute("ALTER TABLE observations ADD COLUMN yields INTEGER NOT NULL DEFAULT 0")
         # The original manager used relative paths from /audiobooks115.
         db.execute("UPDATE tasks SET path='audiobooks115/' || path WHERE path NOT LIKE 'audiobooks115/%' AND path NOT LIKE 'audiobooks/%'")
         db.execute("UPDATE tasks SET status='queued', progress=0, stage='等待恢复' WHERE status='running'")
@@ -320,7 +336,7 @@ def library():
             "history_count":historical_count, "books": sorted(books.values(), key=lambda x: (x["library"], x["name"].casefold())),
             "libraries": [{"id": key, "name": name} for key, name in LIBRARY_NAMES.items() if ROOTS[key].is_dir()],
             "model": MODEL.name, "language": LANGUAGE, "model_error": model_error(),
-            "engine": "Metal 常驻加速" if NATIVE_ASR_URL else "Docker CPU",
+            "engine": engine_label(),
             "library_automation": __import__("library_automation").status(visible_paths),
             "media_sync": __import__("media_sync").status(),
             "automation": {"enabled": AUTO_TRANSCRIBE, "settle_seconds": AUTO_SETTLE,
@@ -356,7 +372,7 @@ def queue(relative, automatic=False, force=False):
             execute("INSERT OR REPLACE INTO quality_requests(path,requested) VALUES(?,?)", (relative,time.time()))
         if not automatic:
             observe(relative, path, folder_signature(path.parent), time.time())
-            execute("UPDATE observations SET attempts=0,retry_at=0,stable_since=? WHERE path=?", (time.time()-AUTO_SETTLE-1,relative))
+            execute("UPDATE observations SET attempts=0,retry_at=0,yields=0,stable_since=? WHERE path=?", (time.time()-AUTO_SETTLE-1,relative))
         set_task(relative, "queued", stage="自动识别队列" if automatic else "已加入队列")
     WAKE.set()
     return True
@@ -384,6 +400,34 @@ def ensure_running(relative):
     current = rows("SELECT status FROM tasks WHERE path=?", (relative,))
     if not current or current[0]["status"] != "running":
         raise Cancelled()
+
+
+def maybe_yield(relative, run_started):
+    """大书跑满时间片且队列里有更短的音轨时，保存检查点让出工作进程。"""
+    if not TASK_SLICE_SECONDS or MAX_TASK_YIELDS <= 0:
+        return False
+    if time.monotonic() - run_started < TASK_SLICE_SECONDS:
+        return False
+    with LOCK:
+        state = rows("SELECT status, progress FROM tasks WHERE path=?", (relative,))
+        if not state or state[0]["status"] != "running":
+            return False
+        observation = rows("SELECT bytes, yields FROM observations WHERE path=?", (relative,))
+        if not observation or not observation[0]["bytes"]:
+            return False
+        if (observation[0]["yields"] or 0) >= MAX_TASK_YIELDS:
+            return False
+        waiting = rows("SELECT 1 FROM tasks t LEFT JOIN observations o ON o.path=t.path "
+                       "WHERE t.status='queued' AND t.path<>? AND o.bytes>0 AND o.bytes<? LIMIT 1",
+                       (relative, observation[0]["bytes"]))
+        if not waiting:
+            return False
+        # 让出不消耗自动重试次数；yields 单独计数，避免无限被插队。
+        execute("UPDATE observations SET yields=yields+1, attempts=CASE WHEN attempts>0 THEN attempts-1 ELSE 0 END WHERE path=?", (relative,))
+        set_task(relative, "queued", state[0]["progress"],
+                 f"让出队列，先转写更短的音轨（第 {observation[0]['yields'] + 1}/{MAX_TASK_YIELDS} 次）")
+    WAKE.set()
+    return True
 
 
 PROGRESS_LINE = re.compile(r"progress\s*=\s*(\d{1,3})%", re.I)
@@ -541,12 +585,13 @@ def publish(relative, source=None, replace=False):
     return "字幕已保存到书库"
 
 
-def native_request(endpoint, data=None, method=None, prompt=""):
-    request = urllib.request.Request(NATIVE_ASR_URL+endpoint, data=data, method=method,
-                                    headers={"X-ASR-Key": NATIVE_ASR_KEY,
-                                             "X-ASR-Language": LANGUAGE,
-                                             "Content-Type": "audio/wav",
-                                             "X-ASR-Prompt": urllib.parse.quote(prompt[:800])})
+def native_request(endpoint, data=None, method=None, prompt="", engine=""):
+    headers={"X-ASR-Key": NATIVE_ASR_KEY,
+             "X-ASR-Language": LANGUAGE,
+             "Content-Type": "audio/wav",
+             "X-ASR-Prompt": urllib.parse.quote(prompt[:800])}
+    if engine:headers["X-ASR-Engine"]=engine
+    request = urllib.request.Request(NATIVE_ASR_URL+endpoint, data=data, method=method, headers=headers)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=40) as response:
@@ -561,45 +606,92 @@ def native_request(endpoint, data=None, method=None, prompt=""):
             time.sleep(2 * (attempt+1))
 
 
-def native_transcribe(wav, relative, base, step, label, prompt="", details=False):
-    started = time.monotonic()
+def native_health():
+    """缓存本机识别服务的健康信息，避免每个分段都多一次往返。"""
+    if not NATIVE_ASR_URL:return {}
+    if time.monotonic()-HEALTH_CACHE["at"]<30:return HEALTH_CACHE["value"]
+    try:value=native_request("/health")
+    except Exception:value={}
+    HEALTH_CACHE.update(at=time.monotonic(),value=value)
+    return value
+
+
+def engine_label():
+    """给面板看的引擎/GPU 标识；真正跑识别的在宿主 Metal/MLX 上。"""
+    if not NATIVE_ASR_URL:return "Docker CPU"
+    health=native_health()
+    backend=health.get("backend") or ("parakeet" if "parakeet" in (health.get("backends") or []) else "whisper")
+    name=health.get("model") or backend
+    gpu=health.get("gpu_utilization")
+    return f"{name} · GPU" + (f" {gpu}%" if isinstance(gpu,int) else "")
+
+
+def task_engine(relative):
+    """按书库选择识别引擎；服务没装 Parakeet 或语言不是英语时退回 whisper。"""
+    if not NATIVE_ASR_URL:return "cpu"
+    if LANGUAGE!="en" or relative.split("/",1)[0] not in FAST_ASR_LIBRARIES:return "whisper"
+    return "parakeet" if "parakeet" in (native_health().get("backends") or []) else "whisper"
+
+
+def native_transcribe(wav, relative, base, step, label, prompt="", details=False, engine="whisper"):
     payload = wav.read_bytes()
-    while True:
-        ensure_running(relative)
-        if time.monotonic()-started > COMMAND_TIMEOUT:
-            raise RuntimeError("等待 Metal 工作进程超时")
-        if native_request("/health").get("active"):
-            set_task(relative, "running", int(base), "等待 Metal 工作进程完成上一分段")
-            time.sleep(2)
-            continue
-        try:
-            job = (native_request("/jobs", payload, prompt=prompt) if prompt else native_request("/jobs", payload))["id"]
-            break
-        except urllib.error.HTTPError as exc:
-            if exc.code != 409:
-                raise
-            time.sleep(2)
-    started = time.monotonic()
-    try:
+    # 服务重启会丢掉内存里的 job，轮询到 404 时重新提交，而不是把整本书判失败。
+    for attempt in range(3):
+        started = time.monotonic()
         while True:
             ensure_running(relative)
             if time.monotonic()-started > COMMAND_TIMEOUT:
-                raise RuntimeError("Metal 识别超时，等待重试")
-            result = native_request("/jobs/"+job)
-            if result["status"] == "done":
-                with task_log_path(relative).open("a") as log:
-                    log.write(result.get("log", "")+"\n")
-                return result if details else result["srt"]
-            if result["status"] in {"failed", "cancelled"}:
-                raise RuntimeError(result.get("error", "Metal 任务已取消"))
-            set_task(relative, "running", min(99, int(base+step*result["progress"]/100)),
-                     f"{result.get('stage', 'Metal 加速')} · {label} · {result['progress']}%")
-            time.sleep(1)
-    finally:
+                raise RuntimeError("等待 Metal 工作进程超时")
+            if native_request("/health").get("active"):
+                set_task(relative, "running", int(base), "等待 Metal 工作进程完成上一分段")
+                time.sleep(.5)
+                continue
+            try:
+                job = (native_request("/jobs", payload, prompt=prompt, engine=engine) if prompt
+                       else native_request("/jobs", payload, engine=engine))["id"]
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code != 409:
+                    raise
+                time.sleep(.5)
+        started = time.monotonic()
+        last_reported = None
         try:
-            native_request("/jobs/"+job, method="DELETE")
-        except Exception:
-            pass
+            while True:
+                ensure_running(relative)
+                if time.monotonic()-started > COMMAND_TIMEOUT:
+                    raise RuntimeError("Metal 识别超时，等待重试")
+                try:
+                    result = native_request("/jobs/"+job)
+                except urllib.error.HTTPError as exc:
+                    if exc.code == 404:
+                        lost = True
+                        break
+                    raise
+                lost = False
+                if result["status"] == "done":
+                    with task_log_path(relative).open("a") as log:
+                        log.write(result.get("log", "")+"\n")
+                    return result if details else result["srt"]
+                if result["status"] in {"failed", "cancelled"}:
+                    raise RuntimeError(result.get("error", "Metal 任务已取消"))
+                progress = min(99, int(base+step*result["progress"]/100))
+                reported = (progress, result.get("stage"))
+                if reported != last_reported:
+                    last_reported = reported
+                    set_task(relative, "running", progress,
+                             f"{result.get('stage', 'Metal 加速')} · {label} · {result['progress']}%")
+                time.sleep(.25)
+        finally:
+            try:
+                native_request("/jobs/"+job, method="DELETE")
+            except Exception:
+                pass
+        if not lost:
+            break
+        set_task(relative, "running", int(base), "识别服务已重启，重新提交当前分段")
+        time.sleep(1)
+    raise RuntimeError("识别服务多次重启，当前分段已放弃，稍后重试")
 
 
 def asr_prompt(relative):
@@ -613,6 +705,7 @@ def transcribe(relative):
     from asr_quality import (PROFILE, RECOGNITION_PROFILE, acoustic_silences, cli_to_verbose, extract_words,
                              regroup, render_srt as quality_srt, core_words, deduplicate_overlap, quality_report, suppress_silence, speech_spans)
     path=safe_audio(relative);initial_fingerprint=fingerprint(path)
+    run_started=time.monotonic()
     force=bool(rows('SELECT path FROM quality_requests WHERE path=?',(relative,)))
     if subtitle(path) and not force:return
     if model_error():raise RuntimeError(model_error())
@@ -621,25 +714,65 @@ def transcribe(relative):
     except ValueError:raise ValueError('音轨没有有效时长，请检查损坏文件或重新扫描媒体库')
     if not 0<duration<120*3600:raise ValueError('音频时长不合理，无法识别')
     segments=max(1,int((duration+CHUNK_SECONDS-.01)//CHUNK_SECONDS));prompt=asr_prompt(relative)
-    profile=hashlib.sha256(json.dumps([MODEL.name,LANGUAGE,bool(NATIVE_ASR_URL),RECOGNITION_PROFILE,prompt]).encode()).hexdigest()[:12]
+    engine=task_engine(relative)
+    # whisper 保持原有 profile，复用历史分段检查点；换引擎时必须另存一套。
+    profile_parts=[MODEL.name,LANGUAGE,bool(NATIVE_ASR_URL),RECOGNITION_PROFILE,prompt]
+    if engine!="whisper":profile_parts.append(engine)
+    profile=hashlib.sha256(json.dumps(profile_parts).encode()).hexdigest()[:12]
     all_words=[];all_silences=[];all_speech=[];notes=[]
     with task_log_path(relative).open('a') as log:log.write(f'\n高精度转写 {MODEL.name}, {segments} 段，保留原始时间轴与重叠上下文\n')
     with tempfile.TemporaryDirectory(prefix='asr-',dir=DATA) as directory:
         work=Path(directory)
+        def checkpoint_for(index):
+            return DATA/'segments'/initial_fingerprint/f'{profile}-{CHUNK_SECONDS}-{index}.json'
+        prefetch={}
+        def start_prefetch(index):
+            # 提前把下一段音频抽好，跟当前段的识别重叠，省掉每段约 0.5 秒的串行等待。
+            if index>=segments or index in prefetch or checkpoint_for(index).exists():return
+            target=work/f'segment-{index}.wav'
+            info={'target':target,'error':None,'seconds':0.0}
+            def extract():
+                core=index*CHUNK_SECONDS;end=min(duration,core+CHUNK_SECONDS)
+                offset=max(0,core-1.5);extract_end=min(duration,end+1.5)
+                started=time.monotonic()
+                try:
+                    done=subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-ss',str(offset),'-i',str(path),'-t',str(extract_end-offset),'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',str(target),'-progress','pipe:1'],
+                                        stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=COMMAND_TIMEOUT)
+                    info['seconds']=time.monotonic()-started
+                    if done.returncode!=0:info['error']=f'音频提取失败：{(done.stderr or "")[-300:]}'
+                except subprocess.TimeoutExpired:
+                    info['error']='音频提取超时'
+                except Exception as exc:
+                    info['error']=str(exc)
+            thread=threading.Thread(target=extract,daemon=True);thread.start()
+            info['thread']=thread;prefetch[index]=info
+        start_prefetch(0)
         for index in range(segments):
             ensure_running(relative)
             core=index*CHUNK_SECONDS;end=min(duration,core+CHUNK_SECONDS)
             offset=max(0,core-1.5);extract_end=min(duration,end+1.5)
-            checkpoint=DATA/'segments'/initial_fingerprint/f'{profile}-{CHUNK_SECONDS}-{index}.json'
+            checkpoint=checkpoint_for(index)
             base=index/segments*98
             if checkpoint.exists():
                 result=json.loads(checkpoint.read_text())
                 set_task(relative,'running',int((index+1)/segments*98),f'复用高精度分段 {index+1}/{segments}')
+                start_prefetch(index+1)
             else:
-                wav=work/'segment.wav';output=work/'segment'
-                run_command(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-ss',str(offset),'-i',str(path),'-t',str(extract_end-offset),'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',str(wav),'-progress','pipe:1'],relative,f'提取含上下文的第 {index+1}/{segments} 段',base,.12*98/segments,extract_end-offset)
+                info=prefetch.pop(index,None)
+                if info is None:
+                    start_prefetch(index);info=prefetch.pop(index)
+                if info is not None:
+                    info['thread'].join()
+                    if info['error']:raise RuntimeError(info['error'])
+                    wav=info['target'];extract_seconds=info['seconds']
+                else:
+                    wav=work/f'segment-{index}.wav';extract_seconds=0.0
+                    run_command(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-ss',str(offset),'-i',str(path),'-t',str(extract_end-offset),'-vn','-ar','16000','-ac','1','-c:a','pcm_s16le',str(wav),'-progress','pipe:1'],relative,f'提取含上下文的第 {index+1}/{segments} 段',base,.12*98/segments,extract_end-offset)
+                start_prefetch(index+1)
+                asr_started=time.monotonic()
+                output=work/f'out-{index}'
                 if NATIVE_ASR_URL:
-                    result=native_transcribe(wav,relative,base+.12*98/segments,.88*98/segments,f'第 {index+1}/{segments} 段',prompt=prompt,details=True)
+                    result=native_transcribe(wav,relative,base+.12*98/segments,.88*98/segments,f'第 {index+1}/{segments} 段',prompt=prompt,details=True,engine=engine)
                 else:
                     gaps,peak=acoustic_silences(wav)
                     spans=speech_spans(wav,shutil.which('whisper-vad-speech-segments'),MODEL.parent/'ggml-silero-v6.2.0.bin')
@@ -661,17 +794,30 @@ def transcribe(relative):
                 checkpoint.parent.mkdir(parents=True,exist_ok=True)
                 temp=checkpoint.with_suffix('.tmp');temp.write_text(json.dumps(result,ensure_ascii=False));temp.replace(checkpoint)
                 wav.unlink(missing_ok=True)
+                # 把每个分段的耗时写进任务日志，下次变慢时能直接看出是取音轨、识别还是别的地方。
+                with task_log_path(relative).open('a') as log:
+                    actual_engine=(result.get('quality') or {}).get('engine') or engine
+                    log.write(f"segment {index+1}/{segments}: audio {extract_end-offset:.1f}s extract {extract_seconds:.2f}s "
+                              f"asr {time.monotonic()-asr_started:.2f}s engine {actual_engine} native {result.get('inference_seconds','-')}\n")
             words=core_words(result.get('words',[]),offset,core,end,index)
             all_words.extend(words)
             all_silences.extend((a+offset,z+offset) for a,z in result.get('silences',[]) if core<=(a+z)/2+offset<end)
             all_speech.extend((max(core,a+offset),min(end,z+offset)) for a,z in result.get('speech_spans',[]) if z+offset>core and a+offset<end)
             notes.extend(result.get('quality',{}).get('warnings',[]))
             set_task(relative,'running',min(98,int((index+1)/segments*98)),f'完成 {index+1}/{segments} 段')
+            if maybe_yield(relative,run_started):return
     all_words=suppress_silence(deduplicate_overlap(all_words),all_silences,all_speech)
     if not all_words:raise RuntimeError('整条音轨未检测到可识别语音，没有生成虚构字幕')
     if fingerprint(path)!=initial_fingerprint:raise RuntimeError('识别过程中音频发生变化，未覆盖已有字幕')
     set_task(relative,'running',99,'合并词级时间轴、规范数字和复核断句')
-    content=quality_srt(regroup(all_words,all_silences,max_chars=REGROUP_MAX_CHARS,max_seconds=REGROUP_MAX_SECONDS))
+    merge_started=time.monotonic()
+    def merge_progress(done,total):
+        if time.monotonic()-merge_started>MERGE_TIMEOUT_SECONDS:
+            raise RuntimeError(f'字幕整理超过 {MERGE_TIMEOUT_SECONDS} 秒，已中止并等待重试')
+        if done==total or done%50==0:
+            set_task(relative,'running',99,f'整理字幕 {done}/{total} 块')
+    content=quality_srt(regroup(all_words,all_silences,max_chars=REGROUP_MAX_CHARS,max_seconds=REGROUP_MAX_SECONDS,progress=merge_progress))
+    merge_seconds=time.monotonic()-merge_started
     target=DATA/'transcripts'/(initial_fingerprint+'.srt');temp=target.with_suffix('.srt.tmp');temp.write_text(content,encoding='utf-8')
     ensure_running(relative);temp.replace(target)
     report=quality_report(all_words,all_speech or None);report.update(model=MODEL.name,warnings=notes)
@@ -679,6 +825,10 @@ def transcribe(relative):
     (folder/(initial_fingerprint+'.json')).write_text(json.dumps(report,ensure_ascii=False))
     (DATA/'transcripts'/(initial_fingerprint+'.words.json')).write_text(json.dumps({'profile':PROFILE,'words':all_words,'silences':all_silences,'speech_spans':all_speech},ensure_ascii=False))
     publish(relative,source=target,replace=force)
+    elapsed=time.monotonic()-run_started
+    with task_log_path(relative).open('a') as log:
+        log.write(f'merge {merge_seconds:.2f}s total {elapsed:.2f}s engine {engine} audio {duration:.1f}s '
+                  f'{duration/max(.001,elapsed):.1f}x realtime\n')
     execute('DELETE FROM quality_requests WHERE path=?',(relative,))
     execute('DELETE FROM reset_requests WHERE path=?',(relative,))
 
@@ -695,18 +845,34 @@ def observe(relative, path, signature, now):
     source = fingerprint(path)
     with LOCK:
         old = rows("SELECT * FROM observations WHERE path=?", (relative,))
+        size = path.stat().st_size
         if not old:
-            execute("INSERT INTO observations(path,signature,folder_signature,stable_since) VALUES(?,?,?,?)",
-                    (relative, source, signature, now))
+            execute("INSERT INTO observations(path,signature,folder_signature,stable_since,bytes) VALUES(?,?,?,?,?)",
+                    (relative, source, signature, now, size))
         elif old[0]["signature"] != source:
-            execute("UPDATE observations SET signature=?,folder_signature=?,stable_since=?,attempts=0,retry_at=0 WHERE path=?",
-                    (source, signature, now, relative))
+            execute("UPDATE observations SET signature=?,folder_signature=?,stable_since=?,attempts=0,retry_at=0,yields=0,bytes=? WHERE path=?",
+                    (source, signature, now, size, relative))
             current = rows("SELECT status FROM tasks WHERE path=?", (relative,))
             if current and current[0]["status"] != "running":
                 set_task(relative, "missing", stage="音频已更新，等待稳定")
         elif old[0]["folder_signature"] != signature:
-            execute("UPDATE observations SET folder_signature=?,stable_since=? WHERE path=?", (signature, now, relative))
+            execute("UPDATE observations SET folder_signature=?,stable_since=?,bytes=? WHERE path=?", (signature, now, size, relative))
         return rows("SELECT * FROM observations WHERE path=?", (relative,))[0]
+
+
+def backfill_sizes():
+    """给历史队列补上文件体积，让“短音轨优先”和让出逻辑对老任务也生效。"""
+    pending = rows("SELECT t.path FROM tasks t LEFT JOIN observations o ON o.path=t.path "
+                   "WHERE t.status IN ('queued','running') AND COALESCE(o.bytes,0)=0")
+    for row in pending:
+        try:
+            path = safe_audio(row["path"])
+            size = path.stat().st_size
+        except (OSError, ValueError):
+            continue
+        execute("INSERT INTO observations(path,signature,folder_signature,stable_since,bytes) VALUES(?,?,?,?,?) "
+                "ON CONFLICT(path) DO UPDATE SET bytes=excluded.bytes",
+                (row["path"], fingerprint(path), "", time.time(), size))
 
 
 def automatic_scan(now=None):
@@ -764,7 +930,10 @@ def automatic_worker():
 def worker():
     while True:
         task = rows("SELECT t.path FROM tasks t LEFT JOIN observations o ON o.path=t.path "
-                    "WHERE t.status='queued' AND (o.stable_since<=? OR ?=0) ORDER BY t.updated ASC LIMIT 1",
+                    "WHERE t.status='queued' AND (o.stable_since<=? OR ?=0) "
+                    # 短音轨优先：一本书再长也不会把后面几十条日常音频一起堵住。
+                    "ORDER BY CASE WHEN o.bytes>0 THEN o.bytes ELSE 9223372036854775807 END ASC, "
+                    "t.updated ASC LIMIT 1",
                     (time.time() - AUTO_SETTLE, int(AUTO_TRANSCRIBE)))
         if not task:
             WAKE.wait(3)
@@ -780,7 +949,7 @@ def worker():
             set_task(relative, "failed", stage="音轨不可用", error=str(exc))
             continue
         with LOCK:
-            if not execute("UPDATE tasks SET status='running',progress=0,stage='准备识别',updated=?,started=? WHERE path=? AND status='queued'",
+            if not execute("UPDATE tasks SET status='running',stage='准备识别',updated=?,started=? WHERE path=? AND status='queued'",
                            (time.time(), time.time(), relative)):
                 continue
         execute("UPDATE observations SET attempts=attempts+1 WHERE path=?", (relative,))
@@ -788,6 +957,7 @@ def worker():
             transcribe(relative)
             ensure_running(relative)
             set_task(relative, "done", 100, "识别完成")
+            execute("UPDATE observations SET yields=0 WHERE path=?", (relative,))
         except Cancelled:
             pass
         except Exception as exc:
@@ -916,6 +1086,7 @@ if __name__ == "__main__":
     import sys
     sys.modules["transcription_manager"] = sys.modules[__name__]
     init()
+    backfill_sizes()
     print(f"Transcription manager: libraries={list(ROOTS)}, model={MODEL.name}, language={LANGUAGE}", flush=True)
     import library_automation
     LIBRARY_AUTOMATION = library_automation.STATE

@@ -496,7 +496,11 @@ def clear_and_retranscribe(item_id):
 def get(url):
     params=urllib.parse.parse_qs(url.query)
     item_id=params.get('path',[''])[0]
-    if url.path=='/api/books/catalog': return catalog(lite=params.get('lite',['0'])[0]=='1')
+    if url.path=='/api/books/catalog':
+        data=catalog(lite=params.get('lite',['0'])[0]=='1')
+        try: data['engine']=m.engine_label()
+        except Exception: pass
+        return data
     if url.path=='/api/books/match-status': return match_status(item_id)
     if url.path=='/api/books/match-providers': return match_providers()
     if url.path=='/api/books/match-candidates':

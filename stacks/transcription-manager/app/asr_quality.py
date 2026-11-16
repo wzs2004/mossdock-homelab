@@ -128,17 +128,50 @@ def extract_words(payload):
     return words,warnings
 
 
+class IntervalIndex:
+    """区间索引：用二分查找代替"每个词扫一遍全部静音"。
+
+    30 小时的有声书有 30 万词、5 万条静音，原来 O(词×静音) 要跑上百亿次，
+    表现就是永远停在 99%。索引一次后每次查询只碰少数真正重叠的区间。
+    """
+    __slots__=('items','starts','reach')
+    def __init__(self,items=()):
+        self.items=sorted((float(a),float(z)) for a,z in items if z>a)
+        self.starts=[a for a,_ in self.items]
+        self.reach=[]
+        furthest=float('-inf')
+        for _,z in self.items:
+            if z>furthest:furthest=z
+            self.reach.append(furthest)
+    def overlapping(self,a,z):
+        output=[]
+        i=bisect.bisect_left(self.starts,z)-1
+        while i>=0 and self.reach[i]>a:
+            start,end=self.items[i]
+            if end>a:output.append((start,end))
+            i-=1
+        output.reverse()
+        return output
+    def __bool__(self):return bool(self.items)
+    def __len__(self):return len(self.items)
+
+
+def _index(value):
+    return value if isinstance(value,IntervalIndex) else IntervalIndex(value)
+
+
 def suppress_silence(words,silences,spans=None):
+    silences=_index(silences);spans=_index(spans) if spans else None
     output=[]
     for original in words:
         word=dict(original);a=word['start'];z=word['end']
-        for start,end in silences:
+        for start,end in silences.overlapping(a,z):
             if end-start<.25:continue
             if start<=a<end and end<z:a=end
             if start<z<=end and start>a:z=start
-        if spans:
-            overlaps=[(max(a,s),min(z,e)) for s,e in spans if min(z,e)>max(a,s)]
-            if overlaps:a=max(a,overlaps[0][0]);z=min(z,overlaps[-1][1])
+        if spans is not None:
+            overlaps=spans.overlapping(a,z)
+            if overlaps:a=max(a,min(s for s,_ in overlaps));z=min(z,max(e for _,e in overlaps))
             else:word['uncertain']=True
         if z>a:word.update(start=a,end=z);output.append(word)
     return output
@@ -158,15 +191,16 @@ def terminal(word):
 
 
 def pause_between(left,right,silences):
+    silences=_index(silences)
     a=left['end'];z=right['start'];gap=max(0,z-a)
-    for s,e in silences:
+    for s,e in silences.overlapping(a,z):
         # Word clocks can slightly straddle a genuine breath pause.
         if s>=a-.15 and e<=z+.15:gap=max(gap,e-s)
     return gap
 
 
 def chapter_ranges(words,silences):
-    ranges=[];i=0
+    silences=_index(silences);ranges=[];i=0
     while i<len(words):
         key=words[i]['text'].lower().strip('"\'“”.,:')
         if key not in {'chapter','part','section','foreword','afterword','prologue','epilogue'}:i+=1;continue
@@ -186,34 +220,57 @@ def chapter_ranges(words,silences):
     return ranges
 
 
-def regroup(words,silences=(),max_chars=150,max_seconds=12):
+CONNECTORS={'a','an','the','to','of','for','from','with','by','in','on','at','and','or','because','if','than','that','which','who','is','are','was','were','be','been','has','had','will','would','can','could','not'}
+CONTRASTS={'but','however','although','because','yet','while'}
+
+
+def regroup(words,silences=(),max_chars=150,max_seconds=12,progress=None):
     words=[dict(w) for w in words if w.get('text','').strip() and w['end']>w['start']>=0]
     if not words:return []
     words.sort(key=lambda w:(w['start'],w['end']))
+    silences=_index(silences)
     headings=chapter_ranges(words,silences);forced={0,len(words)}
     for a,z in headings:forced.update((a,z))
     blocks=sorted(forced);output=[]
-    for begin,end in zip(blocks,blocks[1:]):
+    # 前缀长度：动态规划里算"当前句多长"不再每次重新 join 一遍。
+    lengths=[0]*(len(words)+1)
+    for index,word in enumerate(words):lengths[index+1]=lengths[index]+len(word['text'])
+    total=max(1,len(blocks)-1)
+    for count,(begin,end) in enumerate(zip(blocks,blocks[1:]),1):
+        if progress is not None:progress(count,total)
         if (begin,end) in headings:
             output.append((words[begin]['start'],words[end-1]['end'],normalize_numbers(text_of(words[begin:end]))));continue
         size=end-begin;cost=[float('inf')]*(size+1);previous=[None]*(size+1);cost[0]=0
         for local_end in range(1,size+1):
             j=begin+local_end
+            last_word=words[j-1];last_text=last_word['text']
+            last=last_text.strip('"\'“”.,:').lower();last_terminal=terminal(last_word)
+            if j<end:
+                nextword=words[j]['text'].strip('"\'“”.,:').lower()
+                pause=pause_between(last_word,words[j],silences)
+                if last_terminal:boundary=-3
+                elif pause>=1.2:boundary=-1.5
+                elif pause>=.45:boundary=-.2
+                elif pause>=.22:boundary=1
+                else:boundary=5
+                if last in CONNECTORS and not last_terminal:boundary+=10
+                if last_text[:1].isupper() and words[j]['text'][:1].isupper() and not last_terminal:boundary+=5
+                numbers=last in NUMBERS and nextword in NUMBERS
+                contrasts=nextword in CONTRASTS
+                comma=bool(re.search(r'[,;:，；：]$',last_text))
+            else:
+                boundary=0;numbers=False;contrasts=False;comma=False
+            short_base=0 if last_terminal else 3
             for i in range(j-1,max(begin-1,j-46),-1):
-                duration=words[j-1]['end']-words[i]['start'];text=text_of(words[i:j]);length=len(text)
+                duration=last_word['end']-words[i]['start']
+                length=lengths[j]-lengths[i]+(j-i-1)
                 if i<j-1 and (duration>max_seconds or length>max_chars):break
-                if j<end:
-                    last=words[j-1]['text'].strip('"\'“”.,:').lower();nextword=words[j]['text'].strip('"\'“”.,:').lower()
-                    if last in NUMBERS and nextword in NUMBERS:continue
-                    pause=pause_between(words[j-1],words[j],silences)
-                    boundary=-3 if terminal(words[j-1]) else (-1.5 if pause>=1.2 else (-.2 if pause>=.45 else (1 if pause>=.22 else 5)))
-                    if last in {'a','an','the','to','of','for','from','with','by','in','on','at','and','or','because','if','than','that','which','who','is','are','was','were','be','been','has','had','will','would','can','could','not'} and not terminal(words[j-1]):boundary+=10
-                    if words[j-1]['text'][:1].isupper() and words[j]['text'][:1].isupper() and not terminal(words[j-1]):boundary+=5
-                    if re.search(r'[,;:，；：]$',words[j-1]['text']) and duration>=3:boundary-=1.5
-                    if nextword in {'but','however','although','because','yet','while'} and duration>=5:boundary-=.8
-                else:boundary=0
-                short=3 if duration<1 and not terminal(words[j-1]) else 0
-                score=cost[i-begin]+1+boundary+short+.005*length
+                if numbers:continue
+                candidate=boundary
+                if comma and duration>=3:candidate-=1.5
+                if contrasts and duration>=5:candidate-=.8
+                short=short_base if duration<1 else 0
+                score=cost[i-begin]+1+candidate+short+.005*length
                 if score<cost[local_end]:cost[local_end]=score;previous[local_end]=i-begin
         segments=[];j=size
         while j:
@@ -236,14 +293,23 @@ def quality_report(words,spans):
     lows=[{'start':round(w['start'],3),'end':round(w['end'],3),'text':w['text']} for w in words if w.get('probability',1)<.35 or w.get('uncertain')]
     uncovered=[]
     if spans is not None:
-        intervals=sorted((w['start'],w['end']) for w in words)
-        for a,z in spans:
+        # 先把词区间合并，再按语音区间二分定位；原来是"每个语音区间扫全部词"。
+        merged=[]
+        for s,e in sorted((w['start'],w['end']) for w in words):
+            if merged and s<=merged[-1][1]:
+                if e>merged[-1][1]:merged[-1][1]=e
+            else:merged.append([s,e])
+        starts=[s for s,_ in merged]
+        for a,z in sorted(spans):
+            k=max(0,bisect.bisect_left(starts,z)-1)
+            while k>0 and merged[k-1][1]>a:k-=1
             cursor=a
-            for s,e in intervals:
-                if e<=cursor:continue
-                if s>=z:break
-                if s-cursor>=1.2:uncovered.append([round(cursor,3),round(min(s,z),3)])
-                cursor=max(cursor,e)
+            while k<len(merged) and merged[k][0]<z:
+                s,e=merged[k]
+                if s>cursor and s-cursor>=1.2:uncovered.append([round(cursor,3),round(min(s,z),3)])
+                if e>cursor:cursor=e
+                if cursor>=z:break
+                k+=1
             if z-cursor>=1.2:uncovered.append([round(cursor,3),round(z,3)])
     return {'profile':PROFILE,'low_confidence':lows,'uncovered_speech':uncovered,'review_count':len(lows)+len(uncovered)}
 
