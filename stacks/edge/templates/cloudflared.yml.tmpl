@@ -8,4 +8,10 @@ ingress:
     service: http://mossdock-accelerator:{{accel_photos}}
   - hostname: {{dav_tunnel}}
     service: http://mossdock-webdav:8080
+  - hostname: {{pansou_tunnel}}
+    service: http://mossdock-accelerator:{{accel_pansou}}
+  - hostname: {{play_tunnel}}
+    service: http://mossdock-accelerator:{{accel_play}}
+  - hostname: {{jellyfin_tunnel}}
+    service: http://jellyfin:{{jellyfin_port}}
   - service: http_status:404

@@ -1,0 +1,33 @@
+name: mossdock-jellyfin
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    # 以宿主用户运行，避免 NAS 上出现 root 拥有的配置/缓存文件
+    user: "501:20"
+    environment:
+      TZ: Asia/Shanghai
+      # 只让 HTTPS 出站走宿主 Clash（TMDB 直连不通）；
+      # 播放地址是容器内网 HTTP，不会误走代理。
+      HTTPS_PROXY: http://host.docker.internal:7897
+      NO_PROXY: localhost,127.0.0.1,host.docker.internal,mossdock-accelerator,mossdock.autos,115.com,115cdn.net
+      JELLYFIN_PublishedServerUrl: http://192.168.0.106:8096
+    ports:
+      - "8096:8096"
+      - "7359:7359/udp"
+    volumes:
+      - /Volumes/NAS/Apps/Jellyfin/config:/config
+      - /Volumes/NAS/Apps/Jellyfin/cache:/cache
+      - /Volumes/NAS/Apps/Jellyfin/transcodes:/transcodes
+      # Jellyfin 专用 strm 库（内部 HTTP 地址，由 scripts/strm_jellyfin_mirror.py 生成）
+      - /Volumes/NAS/Apps/Jellyfin/media:/media:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mossdock-edge
+
+networks:
+  mossdock-edge:
+    external: true

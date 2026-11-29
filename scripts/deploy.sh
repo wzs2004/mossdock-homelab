@@ -22,7 +22,7 @@ done
 docker network inspect mossdock-edge >/dev/null 2>&1 || docker network create mossdock-edge >/dev/null
 
 ensure_env() { [ -f "$1/.env" ] || { cp "$1/.env.example" "$1/.env"; echo "   已生成 $1/.env（请填入密钥）"; }; }
-for d in audiobookshelf meta-bridge transcription-manager lr-bridge econaudio immich edge webdav; do ensure_env "stacks/$d"; done
+for d in audiobookshelf meta-bridge transcription-manager lr-bridge econaudio immich edge webdav pansou; do ensure_env "stacks/$d"; done
 
 start() {
   local name=$1 extra=${2:-}
@@ -40,6 +40,8 @@ case "${ONLY}" in
   immich) start immich "--build" ;;
   edge) start edge ;;
   webdav) start webdav ;;
+  pansou) start pansou ;;
+  jellyfin) start jellyfin ;;
   all)
     start audiobookshelf
     start meta-bridge "--build"
@@ -48,6 +50,8 @@ case "${ONLY}" in
     start econaudio "--build"
     start immich "--build"
     start webdav
+    start pansou
+    start jellyfin
     start edge
     ;;
   *) echo "未知目标 $ONLY"; exit 1 ;;

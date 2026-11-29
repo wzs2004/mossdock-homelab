@@ -25,6 +25,9 @@
 | Cloudflare Tunnel | mossdock-tunnel | — | — | edge + abs + lr + immich |
 | IPv6 Caddy | mossdock-ipv6-https | 127.0.0.1:18443 | 443 | edge + abs + lr |
 | WebDAV | mossdock-webdav | — | 8080 | edge |
+| 网盘搜索 PanSou | pansou | 127.0.0.1:13390 | 80（nginx）+ 127.0.0.1:8888（后端） | 默认 bridge |
+| PanSou 公网入口 | mossdock-accelerator:8083 | 经 Tunnel：pansou-7k3m.mossdock.autos/k7m2x9 | 8083 | edge |
+| Jellyfin（115 strm） | jellyfin | 0.0.0.0:8096 | 8096 | edge |
 
 ## 数据位置（NAS）
 
@@ -35,6 +38,10 @@
   audiobooks/    第一个书库
   audiobooks115/ 第二个书库
   meta-backups/                  匹配前元数据备份
+/Volumes/NAS/Apps/Jellyfin/
+  config/            Jellyfin 配置与数据库
+  cache/             元数据/图片缓存
+  media/             Jellyfin 专用 strm 镜像（内部 HTTP 地址）
 /Volumes/NAS/Apps/Immich/       Immich 上传目录
 /Volumes/NAS/WebDAV/            WebDAV 根
 /Volumes/NAS/Apps/whisper-models/  whisper ggml 模型
@@ -47,3 +54,12 @@
 | `books` / `photos` / `dav` | IPv6 直连（带自签/ACME 证书） |
 | `books_tunnel` / `photos_tunnel` / `dav_tunnel` | Cloudflare Tunnel 入口 |
 | `files_tunnel` | 预留（Copyparty，当前未部署） |
+
+## 资源预算（8GB Mac mini 上的取舍）
+
+- **Immich 网关**：默认 `IMMICH_IDLE_SECONDS=0`，容器常驻、不休眠，相册随点随开；
+  想省内存再设 >0（如 1800），代价是下次访问要等 4–26 秒唤醒。
+- **转写容器**：`cpus: 1.0`（`TRANSCRIPTION_CPUS`）+ `WHISPER_THREADS=2`，
+  后台转写最多吃 1 核，不跟相册/书架的 Web 请求抢 CPU。
+- **宿主 Metal 引擎**（`local.audiobookshelf.native-asr`）：`NATIVE_ASR_THREADS=2`、
+  `os.nice(10)`，转写再慢也不影响前台响应。

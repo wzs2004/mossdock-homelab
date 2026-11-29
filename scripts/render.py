@@ -30,6 +30,16 @@ vals = {
     'tunnel_id': site['cloudflare']['tunnel_id'],
     'books_tunnel': D['books_tunnel'], 'photos_tunnel': D['photos_tunnel'],
     'dav_tunnel': D['dav_tunnel'], 'files_tunnel': D['files_tunnel'],
+    'accel_pansou': P.get('accel_pansou', 8083),
+    'pansou_tunnel': D.get('pansou_tunnel', ''),
+    'pansou_port': P.get('pansou', 13390),
+    'pansou_secret': site.get('pansou', {}).get('path_secret', 'k7m2x9'),
+    'accel_play': P.get('accel_play', 8084),
+    'play_tunnel': D.get('play_tunnel', ''),
+    'play_port': P.get('play', 11500),
+    'jellyfin_tunnel': D.get('jellyfin_tunnel', 'jellyfin.' + D['base']),
+    'jellyfin_port': P.get('jellyfin', 8096),
+    'play_secret': site.get('play', {}).get('path_secret', ''),
 }
 def render_tpl(name):
     text = (ROOT / 'stacks/edge/templates' / name).read_text()
@@ -65,7 +75,7 @@ merge_env(ROOT/'stacks/transcription-manager/.env', {
     'MODEL_DIR': S.get('models_dir', f"{S['data_root']}/whisper-models"),
     'ABS_NETWORK': ABS,
     'WHISPER_MODEL_FILE': 'ggml-large-v3-turbo-q5_0.bin',
-    'WHISPER_LANGUAGE': 'en', 'WHISPER_THREADS': 4,
+    'WHISPER_LANGUAGE': 'en', 'WHISPER_THREADS': 2, 'TRANSCRIPTION_CPUS': '1.0',
     'AUTO_SCAN_SECONDS': 60, 'AUTO_SETTLE_SECONDS': 300,
     'NATIVE_ASR_URL': 'http://host.docker.internal:13385'})
 # econaudio：书库要可写（下载直接写挂载目录），因此没有 :ro
