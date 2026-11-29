@@ -38,6 +38,7 @@ vals = {
     'play_tunnel': D.get('play_tunnel', ''),
     'play_port': P.get('play', 11500),
     'jellyfin_tunnel': D.get('jellyfin_tunnel', 'jellyfin.' + D['base']),
+    'jellyfin6_domain': D.get('jellyfin6', 'jellyfin6.' + D['base']),
     'jellyfin_port': P.get('jellyfin', 8096),
     'play_secret': site.get('play', {}).get('path_secret', ''),
 }

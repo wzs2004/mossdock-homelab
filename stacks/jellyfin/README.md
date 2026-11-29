@@ -4,7 +4,8 @@
 
 ## 访问
 
-- 公网（学校/外网）：<https://jellyfin.mossdock.autos>
+- 公网 IPv6（学校/外网，推荐）：<https://jellyfin6.mossdock.autos>
+- 公网 Cloudflare（无 IPv6 时兜底）：<https://jellyfin.mossdock.autos>
 - 本机 / 局域网：<http://192.168.0.106:8096>
 - 容器内端口：8096
 - 管理账号：`a997`（密码见交付说明，登录后请自行修改）
@@ -12,6 +13,22 @@
 公网入口走现有 Cloudflare Tunnel：`jellyfin.mossdock.autos` → `jellyfin:8096`，
 DNS 为 CNAME 到 tunnel，不需要在路由器上开端口。VidHub / Kodi / Jellyfin 客户端
 服务器地址填 `https://jellyfin.mossdock.autos` 即可。
+
+## 远程观看（学校 / 外网）
+
+2026-11-29 实测：
+
+| 链路 | 速度 | 适用 |
+|---|---|---|
+| Cloudflare：`https://jellyfin.mossdock.autos` | 0.36–0.49 MB/s（约 3–4 Mbps） | 无 IPv6 时兜底，低码率播放 |
+| IPv6 直连 Jellyfin：`https://jellyfin6.mossdock.autos` | 3.4 MB/s（约 27 Mbps） | 学校有 IPv6，想用 Jellyfin App / 元数据 |
+| IPv6 直连 WebDAV：`https://dav6.mossdock.autos` | 5.3 MB/s（约 42 Mbps） | 学校有 IPv6 时最快，播放器直连 115 CDN |
+| 局域网：`http://192.168.0.106:8096` | 7.9 MB/s | 家里 |
+
+Cloudflare Tunnel 的连接落在 LAX，单流被 RTT 限制，所以慢；不是家里上传不够
+（本机上传 58 Mbps）。**学校网络有 IPv6 时，VidHub / Kodi 直接用 WebDAV 读
+`dav6.mossdock.autos` 的 `/media`，播放走 115 CDN 直连，最快。** 没有 IPv6 才走
+Jellyfin 隧道，建议在客户端里限制码率（720p / 3 Mbps 左右）。
 
 ## 关键设计
 

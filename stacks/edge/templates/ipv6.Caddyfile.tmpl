@@ -7,6 +7,11 @@
 
 {{dav_domain}} {
     tls /certs/{{cert_fullchain}} /certs/{{cert_key}}
+    # 115 直链 302 解析：播放请求走 IPv6 直连，不经 Cloudflare
+    # （CF 隧道单次往返 1.6~2.6s，会让播放器每个分片都卡一下）
+    handle_path /{{play_secret}}/* {
+        reverse_proxy host.docker.internal:{{play_port}}
+    }
     reverse_proxy mossdock-webdav:8080
 }
 
@@ -21,4 +26,9 @@
         reverse_proxy econaudio:{{econ_port}}
     }
     reverse_proxy mossdock-accelerator:{{accel_books}}
+}
+
+{{jellyfin6_domain}} {
+    tls /certs/jellyfin6.cer /certs/jellyfin6.key
+    reverse_proxy jellyfin:{{jellyfin_port}}
 }
