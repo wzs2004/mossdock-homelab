@@ -27,8 +27,3 @@
     }
     reverse_proxy mossdock-accelerator:{{accel_books}}
 }
-
-{{jellyfin6_domain}} {
-    tls /certs/jellyfin6.cer /certs/jellyfin6.key
-    reverse_proxy jellyfin:{{jellyfin_port}}
-}

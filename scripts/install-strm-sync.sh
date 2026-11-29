@@ -27,7 +27,6 @@ fi
 
 mkdir -p "$RUNTIME/bin" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 cp "$ROOT/scripts/strm_sync.py" "$RUNTIME/bin/strm_sync.py"
-cp "$ROOT/scripts/strm_jellyfin_mirror.py" "$RUNTIME/bin/strm_jellyfin_mirror.py"
 cp "$ROOT/site.json" "$RUNTIME/site.json"
 chmod +x "$RUNTIME/bin/strm_sync.py"
 
@@ -47,8 +46,7 @@ cat > "$PLIST" <<PLISTEOF
         <string>-v</string><string>$RUNTIME:/app</string>
         <string>-w</string><string>/app</string>
         <string>$IMAGE</string>
-        <string>/bin/sh</string><string>-c</string>
-        <string>python /app/bin/strm_sync.py &amp;&amp; python /app/bin/strm_jellyfin_mirror.py</string>
+        <string>python</string><string>/app/bin/strm_sync.py</string>
     </array>
     <key>StartCalendarInterval</key>
     <array>

@@ -27,7 +27,6 @@
 | WebDAV | mossdock-webdav | — | 8080 | edge |
 | 网盘搜索 PanSou | pansou | 127.0.0.1:13390 | 80（nginx）+ 127.0.0.1:8888（后端） | 默认 bridge |
 | PanSou 公网入口 | mossdock-accelerator:8083 | 经 Tunnel：pansou-7k3m.mossdock.autos/k7m2x9 | 8083 | edge |
-| Jellyfin（115 strm） | jellyfin | 0.0.0.0:8096 | 8096 | edge |
 
 ## 数据位置（NAS）
 
@@ -38,10 +37,6 @@
   audiobooks/    第一个书库
   audiobooks115/ 第二个书库
   meta-backups/                  匹配前元数据备份
-/Volumes/NAS/Apps/Jellyfin/
-  config/            Jellyfin 配置与数据库
-  cache/             元数据/图片缓存
-  media/             Jellyfin 专用 strm 镜像（内部 HTTP 地址）
 /Volumes/NAS/Apps/Immich/       Immich 上传目录
 /Volumes/NAS/WebDAV/            WebDAV 根
 /Volumes/NAS/Apps/whisper-models/  whisper ggml 模型

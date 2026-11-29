@@ -41,7 +41,6 @@ case "${ONLY}" in
   edge) start edge ;;
   webdav) start webdav ;;
   pansou) start pansou ;;
-  jellyfin) start jellyfin ;;
   all)
     start audiobookshelf
     start meta-bridge "--build"
@@ -51,7 +50,6 @@ case "${ONLY}" in
     start immich "--build"
     start webdav
     start pansou
-    start jellyfin
     start edge
     ;;
   *) echo "未知目标 $ONLY"; exit 1 ;;

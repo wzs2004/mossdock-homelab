@@ -26,7 +26,7 @@ def api(path, method='GET', config=None):
         raise ValueError('Cloudflare DNS update failed')
     return result['result']
 
-for name in ('dav6.mossdock.autos', 'photos6.mossdock.autos', 'books6.mossdock.autos', 'jellyfin6.mossdock.autos'):
+for name in ('dav6.mossdock.autos', 'photos6.mossdock.autos', 'books6.mossdock.autos'):
     records = api(path + '?name=' + name)
     config = dict(type='AAAA', name=name, content=address, proxied=False, ttl=120)
     if not records:

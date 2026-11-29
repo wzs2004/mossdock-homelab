@@ -12,6 +12,4 @@ ingress:
     service: http://mossdock-accelerator:8083
   - hostname: play.mossdock.autos
     service: http://mossdock-accelerator:8084
-  - hostname: jellyfin.mossdock.autos
-    service: http://jellyfin:8096
   - service: http_status:404

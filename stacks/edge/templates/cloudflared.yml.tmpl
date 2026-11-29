@@ -12,6 +12,4 @@ ingress:
     service: http://mossdock-accelerator:{{accel_pansou}}
   - hostname: {{play_tunnel}}
     service: http://mossdock-accelerator:{{accel_play}}
-  - hostname: {{jellyfin_tunnel}}
-    service: http://jellyfin:{{jellyfin_port}}
   - service: http_status:404
