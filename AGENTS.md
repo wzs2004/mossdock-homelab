@@ -9,6 +9,7 @@
 2. `scripts/render.py` — 由 site.json 生成 Caddy / cloudflared / .env / 扩展 config.js
 3. `docs/ARCHITECTURE.md` — 每个服务是什么、跑在哪
 4. `docs/SECRETS.md` — 密钥清单与获取方式（仓库里**没有**密钥）
+5. `docs/AI-WORKFLOW.md` — 交付物的做法与偏好；同类任务直接读 `skills/<名字>/SKILL.md`
 
 ## 1. 铁律
 

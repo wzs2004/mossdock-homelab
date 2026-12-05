@@ -1,0 +1,961 @@
+﻿编号,分类,文献类型,年份,期刊/来源,作者,英文题名,中文题名,DOI,材料,制作方法,刚度设置,细胞模型,实验方法,实验结果,结果图,结论,刚度—衰老方向,方向说明,局限,备注
+A1-01,A1 整合素与黏附,原始研究,2026,Collagen and Leather,"Song L 等 7 人：Song L, Wang X, Pu Y, Hu X, He J, Jin R, Nie Y",Tissue-specific regulation of cellular senescence on elastic hydrogels via the integrin α1-mediated mechanotransduction,弹性水凝胶上细胞衰老的组织特异性调控：整合素 α1 介导的力转导,10.1186/s42825-026-00237-w,聚丙烯酰胺（PAAm）水凝胶，二维平面基底,"以丙烯酰胺与 N,N'-亚甲双丙烯酰胺共聚成胶，预聚液按 2.5 mL/孔注入 6 孔板，37 ℃ 聚合 30 min，聚合后无菌去离子水冲洗去除未反应单体，再用 Sulfo-SANPAH 紫外接枝引入黏附位点、吸附血清蛋白。",刚度靠两组分配比调节，原文设 1、10、40、250 kPa 四档目标值；实测用 DMA（Q800）压缩加频率扫描，10 Hz 下 G′ 为 0.99、11.00、41.56、243.61 kPa（S1／S10／S40／S250），每样 3 次取均值±SD，属剪切模量，不与杨氏模量直接比较。,SH-SY5Y 神经母细胞瘤、NIH3T3 皮肤成纤维细胞、MC3T3-E1 成骨细胞；37 ℃、5% CO2、10% FBS；支原体 qPCR 阴性,"① 材料制备：按配比聚合四档 PAAm 水凝胶，Sulfo-SANPAH 活化后接枝血清蛋白。
+
+② 细胞接种：SH-SY5Y、NIH3T3、MC3T3-E1 三类细胞分别铺于四档基底，37 ℃、5% CO₂。
+
+③ 衰老诱导：紫外照射建立应激性衰老模型，各档平行处理。
+
+④ 指标检测：SA-β-gal 染色定量衰老，免疫荧光测 YAP 核质比，qPCR 测 YAP／Akt 下游基因。
+
+⑤ 通路验证：YAP 抑制剂 VP 处理，观察 YAP 表达与核质比是否回落。","① SA-β-gal（Fig.2B–D）：SH-SY5Y 在 10、40、250 kPa 约为 1 kPa 的 1.7、3.2、3.9 倍
+
+② NIH3T3 10 kPa 最低，1 kPa 高约 370%
+
+③ MC3T3-E1 反向，250 kPa 最轻
+
+④ 流式（Fig.2E）NIH3T3 衰老比例 1 kPa 73.7%、10 kPa 28.2%、40 kPa 47.2%、250 kPa 41.5%
+
+⑤ VP 4 μM 使 10 kPa 上 YAP 核质比由 1.81 降至 0.42，YAP 降约 72%。",,以 1、10、40、250 kPa 的聚丙烯酰胺水凝胶为基底，分别培养 SH-SY5Y、NIH3T3 与 MC3T3-E1 细胞，紫外诱导衰老后检测 SA-β-gal、YAP 核质比及下游基因表达。三类细胞反应并不一致：SH-SY5Y 的衰老程度随刚度升高，250 kPa 组约为 1 kPa 组的 3.9 倍；NIH3T3 在 10 kPa 组最低，向两侧回升；MC3T3-E1 呈相反趋势，250 kPa 组最轻。YAP 抑制剂 VP 处理后，10 kPa 组 YAP 表达下降约 72%，提示整合素 α1 介导的黏附信号经 YAP-Akt 通路调控衰老。该研究采用二维基底与紫外诱导模型，未设原代细胞与在体验证。,硬促衰老,硬促衰老（细胞类型依赖）,仅 2D 平板与水凝胶；紫外诱导属应激性衰老，非复制性衰老；三类细胞未做原代验证,
+A1-02,A1 整合素与黏附,原始研究,2026,Materials Today Bio,"Guo L 等 10 人：Guo L, Ge L, Li Y, Wang S, Li H, Wang X, Qian W, Zhang Y, Guo L, Gu L",Age-mimicking hydrogel stiffness recapitulates the mechanical niche of the hippocampus to regulate neural stem cell senescence,模拟年龄相关硬度的水凝胶重建海马力学微环境并调控神经干细胞衰老,10.1016/j.mtbio.2026.102985,透明质酸水凝胶，接枝层粘连蛋白，二维基底,"① 以透明质酸为骨架，EDC/HCl 在 pH 3–4 下活化己二酸二酰肼（ADH）交联成 HA@HA 网络，再用 CDI 把层粘连蛋白偶联上去，配体是层粘连蛋白而非血清蛋白
+
+② 凝胶在板内成胶后直接作二维基底，表面不再另做接枝。",刚度靠 ADH 用量即交联密度调节，按海马 SGZ 实测模量设 0.2、0.5、2 kPa 三档,海马神经干细胞（NSC）；C57BL/6J 小鼠 1、3、8、12 周龄（北京维通利华）；脑组织取自实验动物中心（注册号 CANS LA0029）,"① 材料制备：EDC/HCl 活化 ADH 交联透明质酸，CDI 偶联层粘连蛋白后成胶。
+
+② 细胞与分组：1、8、12 周龄小鼠海马神经干细胞（NSC）铺于三档基底。
+
+③ 指标检测：EdU 掺入、GFAP／DCX 免疫荧光、SA-β-gal 与分化比例。
+
+④ 力学标定：同法测 1、4、8、12 周龄小鼠海马模量，Hertz 模型换算。","① 海马 SGZ 模量从 1 周龄到 12 周龄持续升高（Fig.1h
+
+② 每组 4 只小鼠，测点 n=227、149、241、157）
+
+③ 同期 EdU+GFAP+ 放射状胶质样干细胞、EdU+DCX+ 神经母细胞与 DCX+ 新生神经元数量逐龄下降（Fig.1c–e）
+
+④ 0.2 kPa 档上 1 周龄 NSC 的 EdU 掺入与神经元分化比例最高，0.5 与 2 kPa 档依次减弱
+
+⑤ 2 kPa 档上 12 周龄 NSC 的 SA-β-gal 阳性率最高、增殖最低，换到 0.2 kPa 后增殖回升。",,以接枝层粘连蛋白的透明质酸水凝胶制备 0.2、0.5、2 kPa 三档基底，培养 1、8、12 周龄小鼠海马神经干细胞（NSC），基质模量按 Hertz 模型换算。小鼠海马模量自 1 周龄至 12 周龄持续升高，同期神经发生下降。老年 NSC 在 0.2 kPa 上增殖与神经元分化回升，2 kPa 上增殖最低、SA-β-gal 阳性率最高。结果提示海马基质硬化参与 NSC 衰老，软化可部分逆转该过程。该研究仅采用二维基底，回升幅度有限。,硬促衰老,,小鼠数据外推到人需谨慎；软化仅部分恢复，说明力学非唯一因素,
+A1-03,A1 整合素与黏附,原始研究,2026,Advanced Materials,"Lei J 等 10 人：Lei J, Xue R, Liang Q, Yang G, Pan X, Ren T, Zheng K, Wei Q, Gong Z, 等",Nanoscale adhesive architecture coordinates with matrix stiffness to regulate stem cell aging via focal adhesion-mediated chromatin remodeling and FOXO1 activation,纳米尺度黏附结构与基质刚度协同经黏附斑介导的染色质重塑和 FOXO1 激活调控干细胞衰老,10.1002/adma.73896,纳米图案化聚丙烯酰胺水凝胶，金纳米点阵列，二维基底,"① 以聚丙烯酰胺凝胶为基底，先用嵌段共聚物胶束纳米光刻在玻璃上做金纳米点阵列，再转印到凝胶表面，周期由胶束尺寸决定，SEM 与 AFM 确认 30 与 150 nm 两种间距，最后接 cycloRGDfK 提供整合素黏附
+
+② 细胞学每组 n≥50、3 次技术重复，给 mean±s.d.，单因素方差分析加 Tukey 检验，检验前先看正态性与方差齐性。",刚度由丙烯酰胺交联密度定 5 与 50 kPa，与两种间距正交成四组。Fig.1d 用纳米压痕实测确认约 5 与约 50 kPa，属设计值经实测核对,间充质干细胞（MSC）,"① 材料制备：胶束纳米光刻做 30 与 150 nm 金纳米点，转印到 5／50 kPa 凝胶。
+
+② 细胞与分组：人骨髓间充质干细胞（MSC）按两档硬度与两种间距四组接种。
+
+③ 干预：talin1 敲低验证黏附斑传递，FOXO1 与 FGF1 做功能验证。
+
+④ 指标检测：SA-β-gal、增殖、牵引力、转录组与染色质可及性，每组 n≥50。","① 四组中 50 kPa + 30 nm 的 SA-β-gal 阳性比例最低、增殖最高
+
+② 间距放宽到 150 nm 后方向反转，硬基底上衰老升高、软基底上降低（Fig.2、Fig.7）
+
+③ FOXO1 免疫荧光的总强度与核质比四组间差异明显（n≥50 细胞、3 次技术重复，mean±s.d.，单因素 ANOVA + Tukey）
+
+④ 染色质开放区以 FOXO1 结合 motif 富集为主，启动子与基因体均有组间差异（Fig.7e–h）
+
+⑤ 黏附斑面积、铺展与牵引力同样分层（n=15–50 细胞/组）
+
+⑥ GSEA 显示 PI3K-AKT、Hippo、MAPK 富集变化。",,以 5、50 kPa 聚丙烯酰胺水凝胶与 30、150 nm 金纳米点间距交叉设置四组，培养人骨髓间充质干细胞（MSC），每组 n≥50，并做转录组与染色质可及性检测。硬基底配合 30 nm 密排配体时衰老最轻、增殖最快。间距放宽至 150 nm 后，同一刚度转为促衰老，软基底上趋势相反。FOXO1 核内信号随间距改变，FGF1 表达同步变化。结果提示配体间距与刚度共同决定衰老方向。,双向或非单调,双向（随配体间距反转）,MSC 单一细胞类型；FOXO1 并非衰老特异分子，作者自述不宜过度解读（原文明确）,
+A1-05,A1 整合素与黏附,预印本,2026,bioRxiv（预印本，DOI 前缀 10.64898）,"Nisa IC, Chantachotikul P, Saito T, Bertocchi C, Deguchi S（5 人）",SERPINE1–AP2A1 interplay links substrate stiffness to fibroblast senescence,SERPINE1 与 AP2A1 的相互作用把基底刚度与成纤维细胞衰老联系起来,10.64898/2026.06.30.735455,聚丙烯酰胺水凝胶，纤连蛋白包被，二维基底,"① 盖玻片经 APTES 与戊二醛活化后原位聚合，四组配比为 8:0.48、8:0.264、5:0.3、5:0.1，APS/TEMED 引发，聚合 30–60 min 成胶
+
+② 成胶后 Sulfo-SANPAH 接枝，再以 10 μg/mL 纤连蛋白包被，另设玻璃与聚苯乙烯对照。",刚度靠两种单体配比调节，得 3、7、20、41 kPa 四档。AFM（NanoWizard II，qp-BioAC-Cl-10 探针，PBS）做力—压痕曲线，Hertz 模型算杨氏模量，每组 n=5，并验证 37 ℃ 下 5 天稳定；测的是基底杨氏模量，标准差原文未给。,成纤维细胞（摘要所述，具体种属与来源原文未交代）,"① 材料制备：四组配比原位聚合 PAAm 凝胶，Sulfo-SANPAH 接枝纤连蛋白，AFM 测四档杨氏模量。
+
+② 细胞与分组：HFF-1 以 P10–11 为年轻组、P30–31 为衰老组，铺四档基底。
+
+③ 干预：敲低 SERPINE1 与 AP2A1，并设过表达组做正反验证。
+
+④ 指标检测：免疫荧光测 paxillin 黏附斑与 SERPINE1，ELISA 测 PAI-1。","① 刚度升至 41 kPa 及玻璃：应力纤维数量与粗纤维比例上升、paxillin 黏附斑面积增大，衰老细胞反应更强（Fig.2A–C）
+
+② SA-β-gal 阳性率与 p53 升高（Fig.2D、E）
+
+③ SERPINE1 荧光与蛋白升高，与 F-actin 的 Pearson 系数递增（Fig.3A–E）
+
+④ P31 分泌的 PAI-1 高于年轻细胞，刚性塑料下差异最明显（Fig.7A）
+
+⑤ 敲低 SERPINE1 减少应力纤维，敲低 AP2A1 降低 SERPINE1，过表达则相反（Fig.4、5）。",,以 3、7、20、41 kPa 聚丙烯酰胺水凝胶包被纤连蛋白，培养年轻（P10–11）与衰老（P30–31）人成纤维细胞（HFF-1），并以玻璃板为最硬对照。刚度升至 41 kPa 及玻璃板时，应力纤维增多增粗，paxillin 黏附斑增大，SA-β-gal 阳性率与 p53 升高，SERPINE1 荧光及 PAI-1 蛋白同步上升，衰老细胞对刚度升高的反应更强。敲低 SERPINE1 后应力纤维减少，敲低 AP2A1 使 SERPINE1 下降，过表达则相反。结果提示刚度经 AP2A1 上调 SERPINE1。该文为预印本，全文尚未入库。,硬促衰老,硬促衰老（摘要表述，未经全文核实）,预印本，未经同行评审；实验细节仅见摘要，无法核对,与 A1-04 同一课题组；建议后续补全文后重抽
+A1-06,A1 整合素与黏附,学位论文,2025,University of Birmingham 学位论文,Patel L（Leena Patel，1 人，University of Birmingham 博士论文）,"Investigating the influence of substrate stiffness and cardiovascular ageing: structural, functional and metabolic responses using induced pluripotent stem cell-derived cardiomyocytes",基底刚度与心血管衰老：利用诱导多能干细胞来源心肌细胞研究结构、功能与代谢响应,—,聚二甲基硅氧烷（PDMS）基底，二维培养，塑料与玻片作对照,原文未交代,PDMS 按基料与交联剂配比调刚度，20 kPa 对应健康心肌、130 kPa 对应纤维化心肌，预聚液浇注成膜固化后作二维基底接种人心室 iPSC-CM。原文只写做成 20 与 130 kPa 的 PDMS 水凝胶，未交代用流变、压痕还是拉伸实测，也没有误差与重复数，两档属设计值。塑料与玻片作远硬对照，模量按厂家标称、未重测；两档间无中间刚度。,人 iPSC 来源心肌细胞（iPSC-CM），含野生型与 ALMS1 敲除株,"① 材料制备：PDMS 按配比做成 20 与 130 kPa 两档基底，塑料与玻片作对照。
+
+② 细胞与分组：人心室 iPSC-CM 与 ALMS1 敲除株在各档基底长期培养。
+
+③ 指标检测：免疫荧光测结构排列与心肌标志物，测收缩、代谢与钙处理。
+
+④ 代谢分析：测糖酵解与乳酸生成，比较塑料板与生理刚度下的代谢表型。
+
+⑤ 临床旁证：以 Alström 综合征患者 Phenoage 高于实际年龄作人群对照。","① 20 kPa 上 iPSC-CM 的结构排列更整齐、心肌标志物表达升高、Ca2+ 处理动力学改变，作者判为成熟度提高
+
+② 塑料基底上细胞转向糖酵解、乳酸生成增加，并出现病态特征
+
+③ Alström 综合征患者 Phenoage 高于实际年龄，ALMS1 敲除 iPSC-CM 出现 Ca2+ 处理异常、生物能量学改变与衰老增加
+
+④ 这些指标均以定性表述出现，原文未给数值、n 与 P 值，比较依赖组间趋势。",,以 20、130 kPa 聚二甲基硅氧烷（PDMS）基底分别模拟健康与纤维化心肌，培养人心室肌细胞（iPSC-CM），塑料板与玻片作超生理刚度对照。20 kPa 上细胞排列更整齐，心肌标志物表达更高，钙处理更成熟。塑料板上细胞转向糖酵解，乳酸生成增多。ALMS1 敲除株复现钙处理异常、能量代谢改变与衰老增加。130 kPa 组原文未展开。该研究仅设两档刚度，检测方法未交代，无在体验证。,硬促衰老,硬促衰老（塑料板过硬；生理刚度更优）,学位论文，部分章节未在库中索引；单一细胞模型，缺少在体验证,
+A1-07,A1 整合素与黏附,原始研究,2025,Journal of Materials Chemistry B,"Wang X, Song L, Zhao J, Xiong Y, Jin R, He J（6 人）",Matrix viscoelasticity drives cell cluster formation to counteract cellular senescence,基质黏弹性驱动细胞成簇以对抗细胞衰老,10.1039/D5TB00174A,聚丙烯酰胺与海藻酸钠互穿的黏弹性基质，二维培养,"① 以 40% 丙烯酰胺、2% 双丙烯酰胺、5% 海藻酸钠（30 kDa）、TEMED 与 10% APS 混合，3.5 mL/孔注入腔室，聚合 20 min 成互穿基质，海藻酸钠线性链主司应力松弛
+
+② 未见额外表面处理。",刚度不设档，储能模量 G′ 固定在约 3 kPa，只把损耗模量 G″ 调为 0、100、200、300 Pa。DMA2980 压缩（Ø5 mm×1 mm，1 Hz）与 MCR302 流变仪应变、频率扫描测两模量，37 ℃ 反应 5 min 后测，三复孔，n=3、mean±SD；G′ 为剪切模量，原文未报杨氏模量。,NIH3T3 小鼠胚胎成纤维细胞，常规培养后接种于 48 孔板（每孔 4×10⁴）,"① 材料制备：丙烯酰胺与海藻酸钠一步混合，3.5 mL/孔聚合 20 min 成互穿基质。
+
+② 分组：固定 G′≈3 kPa，按 G″ 0、100、200、300 Pa 分 V_0 至 V_300 四组。
+
+③ 衰老诱导：NIH3T3 三次紫外照射，48、72、96 h，灯距 15 cm，0.9 mW/cm²。
+
+④ 指标检测：流式与 SA-β-gal 测衰老比例，免疫荧光测 YAP 定位与成簇。
+
+⑤ 通路分析：基因芯片查通路变化，Cx43 与间隙连接功能验证。","① 流式（Fig.2D）：衰老细胞比例 Cell_UV 91.4%、V_0 90.5%、V_100 83.0%、V_200 69.6%、V_300 22.7%，G'' 从 0 到 300 Pa 使比例由 90.5% 降至 22.7%
+
+② FITC 均值 1563→627
+
+③ SA-β-gal 染色同向，V_0 最深、V_300 几乎无信号
+
+④ 黏弹组更早成簇（Fig.3）
+
+⑤ V_300 组 Vegfa、IL1r1 等 SASP 基因下调约两倍，Wnt/β-catenin、MAPK、NF-κB、TGF-β 通路受抑（Fig.5）。",,以聚丙烯酰胺与海藻酸钠互穿基质固定储能模量 G′≈3 kPa，仅改变损耗模量 G″，设 0、100、200、300 Pa 四组，培养 NIH3T3 成纤维细胞并经三次紫外照射诱导衰老。流式检测衰老细胞比例由纯弹性组 90.5% 降至 G″ 300 Pa 组 22.7%，紫外对照为 91.4%，SA-β-gal 染色同向变浅。高黏弹组细胞更早成簇，YAP 入核，基因芯片显示 Wnt/β-catenin、MAPK、NF-κB 与 TGF-β 通路受抑。该模型仅用紫外应激与一种细胞，未做在体验证。,硬促衰老,黏弹性增强抑制衰老（软/黏弹促存活，硬促衰老）,紫外诱导为应激性衰老,
+A1-11,A1 整合素与黏附,原始研究,2022,Experimental Cell Research,"Zhao R, Yang L, He S, Xia T（4 人）",Nucleus pulposus cell senescence is regulated by substrate stiffness and is alleviated by LOX possibly through the integrin β1-p38 MAPK signaling pathway,髓核细胞衰老受基底刚度调控，赖氨酰氧化酶（LOX）可能经整合素 β1-p38 MAPK 通路缓解,10.1016/j.yexcr.2022.113230,聚乙烯醇（PVA）水凝胶，纤连蛋白包被，二维基底,"① 成胶后 sulfo-SANPAH 紫外接枝，再以 10 μg/mL 纤连蛋白 4 ℃ 包被 12 h
+
+② 两档分别对应正常与重度退变髓核。",8% PVA 溶液 96 ℃ 溶解 40 min，加盐酸与戊二醛，37 ℃ 聚合 48 h 成胶，戊二醛浓度定刚度：8% 得 4 kPa，25% 得 20 kPa。基底模量沿用本组前期方案，原文原文未交代实测手段与误差；细胞自身杨氏模量另用 AFM 测，每档 100 个细胞、重复 4 次。,原代大鼠髓核（NP）细胞，取大鼠尾段髓核按原代方法分离培养,"① 材料制备：PVA 加戊二醛交联成胶，sulfo-SANPAH 接枝后包被纤连蛋白。
+
+② 细胞与分组：髓核细胞铺于 4 与 20 kPa 两档水凝胶，培养 48 h。
+
+③ 干预：外源 LOX 处理，并以 BAPN 抑制 LOX 做反向验证。
+
+④ 指标检测：EdU、CCK-8、SA-β-gal、流式周期、qPCR 与 AFM 测细胞模量。
+
+⑤ 在体验证：大鼠尾椎穿刺模型植入 PLGA／LOX 微球，测退变与 p38 MAPK。","① 20 kPa 较 4 kPa：EdU 阳性细胞减少
+
+② CCK-8 活力 24 h、48 h 下降（P=0.0102、P<0.001）
+
+③ SA-β-gal 阳性率升高（P=0.0038）
+
+④ G0/G1 65.31%→88.79%，S 期 23.13%→6.21%（Fig.1D）
+
+⑤ p21 升高，KRT18、GLUT1 与 II 型胶原、aggrecan 下降
+
+⑥ AFM 显示 20 kPa 上细胞杨氏模量更高
+
+⑦ 外源 LOX 使指标回落，BAPN 逆转
+
+⑧ 大鼠尾椎穿刺模型中 PLGA/LOX 微球减轻退变并降低 p38 MAPK。",,以 4 kPa 与 20 kPa 的聚乙烯醇水凝胶分别模拟正常与退变髓核基质，原代大鼠髓核细胞培养 48 h。硬基质组 EdU 阳性率下降，CCK-8 活力在 24 h 与 48 h 降低（P=0.0102、P<0.001），SA-β-gal 阳性率升高（P=0.0038），G0/G1 期由 65.31% 升至 88.79%，S 期由 23.13% 降至 6.21%。加入 LOX 后上述指标回落，BAPN 抑制 LOX 可逆转其作用。大鼠尾椎穿刺模型中植入 PLGA/LOX 微球减轻椎间盘退变，并降低 p38 MAPK 表达。结果提示基质硬化经整合素 β1-p38 MAPK 通路促进髓核细胞衰老，LOX 对该过程具有干预作用；研究仅设两档刚度，细胞来源信息亦不完整。,硬促衰老,,仅两档刚度,
+A2-02,A2 离子通道（Piezo/TRP）,原始研究,2024,Neuroscience Letters,"Liang J 等 11 人：Liang J, Zhang N, Li G, Zhou X, Li Z, Zhan Z, Fan J, Zheng C, Zhu Q, Qi J, Yan L",Piezo1 promotes peripheral nerve fibrotic scar formation through Schwann cell senescence.,Piezo1 经施万细胞衰老促进周围神经纤维化瘢痕形成,10.1016/j.neulet.2024.137916,PDMS（Sylgard 527）涂层培养板，二维基底,Sylgard 527 的 A、B 组分按比例混合涂板，每孔 2 mL，60 ℃ 过夜固化，再以 1 μg/mL 纤连蛋白 37 ℃ 包被 4 h。,刚度靠 A:B 配比调：1.2 得 0.2 kPa，0.3 得 50 kPa，配比沿用既有方案，未重新标定，未给测量方法与误差。体内用剪切波弹性成像测神经，伤后 90 天由 5.20 升至 13.72 kPa，同点重复 3 次取均值。,原代大鼠施万细胞（SCI），取自 1–3 日龄大鼠坐骨神经，培养 5 天后 S100β 免疫染色鉴定；另用伤后大鼠神经组织与人神经标本做免疫组化,"① 按 A:B 配比制 0.2 与 50 kPa 两块 PDMS 板，纤连蛋白包被。
+
+② 取 1–3 日龄大鼠坐骨神经培养原代施万细胞，S100β 鉴定。
+
+③ 建立坐骨神经损伤模型，剪切波弹性成像测神经刚度。
+
+④ 以 Yoda1 激活、GsMTx4 抑制 Piezo1，另做 EdU 与迁移。
+
+⑤ 筛查机械敏感通道 mRNA，用 RNA-seq 做 GO／KEGG 富集。
+
+⑥ 免疫组化检测伤后神经与人神经标本的 Piezo1 表达。","① 伤后 90 天神经剪切模量 5.20→13.72 kPa
+
+② 施万细胞机械敏感通道 mRNA 以 Trpm7 最高（28.17±0.93），Piezo1 次之（21.41±0.15）
+
+③ Yoda1 处理 12 h 后 EdU 阳性细胞减少，GsMTx4 使其增加
+
+④ RNA-seq 中 Mmp10 log2FC 6.42（padj 1.58×10⁻⁴¹）与 Klf4 log2FC 1.73 上调，KEGG 富集黏附与 TGF-β 通路
+
+⑤ Ca²⁺ 成像 AUC 18.19±1.49（N=4）。",,以 Sylgard 527 按 1.2 与 0.3 配比制备 0.2 与 50 kPa 的 PDMS 基底，纤连蛋白包被后培养原代大鼠施万细胞。坐骨神经损伤后 90 天，神经剪切模量由 5.20 升至 13.72 kPa，免疫组化显示伤后神经与人体标本的 Piezo1 表达上调。50 kPa 组中 Yoda1 使 12 h 的 EdU 阳性细胞减少，GsMTx4 使其增多。机械敏感通道筛查以 RNA-seq 做 GO 与 KEGG 富集，指向 Piezo1。结果提示瘢痕硬化经 Piezo1 促进施万细胞衰老。两档基底的配比沿用既有方案，未重新标定。,硬促衰老,,作者自述：以遗传学与药理学手段为主，缺少体内 Piezo1 条件敲除与衰老标志物的系统定量，需进一步动物实验。不足在于仅两档 PDMS（0.2 与 50 kPa），与实测神经刚度 5.20–13.72 kPa 不对应，剂量—反应关系弱；衰老仅以转录组基因表达推断，未做 SA-β-gal 或 p16/p21 蛋白定量,
+A2-03,A2 离子通道（Piezo/TRP）,原始研究,2023,ACS Applied Materials & Interfaces,"Lai A 等 9 人：Lai A, Zhou Y, Thurgood P, Chheang C, Chandra Sekar N, Nguyen N, Peter K, Khoshmanesh K, Baratchi S",Endothelial response to the combined biomechanics of vessel stiffness and shear stress is regulated via Piezo1,内皮细胞对血管刚度与剪切应力复合力学响应由 Piezo1 调控,10.1021/acsami.3c07756,PDMS（Sylgard 184）微流控通道，二维基底,"① Sylgard 184 的 base 与固化剂先按 10:1 混匀，再按 1:25 或 1:45 调比，浇注于模具，室温固化 48 h
+
+② 通道打孔，PDMS 片煮沸 1 h 后紫外灭菌，与玻片夹紧，50 μg/mL 纤连蛋白包被 2 h
+
+③ 剪切另设 10 与 2 dyn/cm²。",刚度靠固化剂比例调：1:45 得 40 kPa，1:25 得 200 kPa，由 HR-3 流变仪压缩标定，未给标准差。,人主动脉内皮细胞（HAEC，Lonza），在通道内过夜贴壁后实验；Piezo1 siRNA 50 nM 转染 72 h（每 24 h 换液），阴性对照为 50 nM 非靶向 siRNA,"① 浇注 40 与 200 kPa 两条 PDMS 通道，纤连蛋白包被。
+
+② 人主动脉内皮细胞在通道内过夜贴壁，按 2×2 分组。
+
+③ 以 10 与 2 dyn/cm² 两种剪切叠加两档刚度灌流。
+
+④ 用 50 nM Piezo1 siRNA 转染 72 h，设非靶向对照。
+
+⑤ Ki67、BrdU、γ-H2AX 焦点与 β-半乳糖苷酶测增殖和衰老。
+
+⑥ 测 NFκB p65 核质比、ICAM-1 与 THP-1 黏附。","① 硬基底使 Ki67 阳性率在高剪切下升 9.0±2.6%（P<0.001）、低剪切下升 10.7±2.7%（P<0.001）
+
+② 低剪切下 BrdU 掺入增 2.1±0.3 倍
+
+③ 高剪切下 1–3 个 γ-H2AX 焦点细胞比例升 18.5±4.8%（P<0.001）
+
+④ 低剪切下 THP-1 黏附升 1.26±0.09 倍（P<0.01）、ICAM-1 升 1.14±0.06 倍（P<0.05）
+
+⑤ Piezo1 敲低只逆转高剪切组的增殖与衰老变化。",,以 Sylgard 184 制备 40 与 200 kPa 的 PDMS 微流控通道，纤连蛋白包被后接种人主动脉内皮细胞，按刚度与剪切 2×2 分组，剪切取 10 与 2 dyn/cm²。200 kPa 通道使 Ki67 阳性率在高剪切下升高 9.0±2.6%、低剪切下升高 10.7±2.7%，高剪切下带 1–3 个 γ-H2AX 焦点的细胞增加 18.5±4.8%。50 nM Piezo1 siRNA 转染 72 h 仅逆转高剪切组的变化。实验另测 BrdU、β-半乳糖苷酶、NFκB p65 核质比与 THP-1 黏附。结果提示基质硬化经 Piezo1 促进内皮细胞衰老。刚度由压缩法标定，原文原文未交代标准差。,硬促衰老,硬促衰老（两种剪切下衰老标志物均随刚度升高，但仅高剪切组依赖 Piezo1）,不足在于仅两档刚度，200 kPa 远高于文献报道的老年主动脉内膜 20–30 kPa；PDMS 为二维平面，无基底膜、平滑肌层与搏动性血流，衰老以 γ-H2AX 与 β-gal 两项指标代表,
+A2-04,A2 离子通道（Piezo/TRP）,原始研究,2021,Oxidative Medicine and Cellular Longevity,"Wang B 等 15 人：Wang B, Ke W, Wang K, Li G, Ma L, Lu S, Xiang Q, Liao Z, Luo R, Song Y, Hua W, Wu X, Zhang Y, Zeng X, Yang C",Mechanosensitive ion channel Piezo1 activated by matrix stiffness regulates oxidative stress-induced senescence and apoptosis in human intervertebral disc degeneration,基质刚度激活的机械敏感离子通道 Piezo1 调控人椎间盘退变中的氧化应激性衰老与凋亡,10.1155/2021/8884922,商品化刚度聚苯乙烯培养板，二维平面,"① 不用自配凝胶，直接换商品化不同刚度聚苯乙烯板实现两档：软 1 kPa、硬 25 kPa，板的配方、表面处理与灭菌方式原文未交代
+
+② 硬档有取材依据：AFM（INNOVA，Bruker）测人椎间盘 20 μm 切片，Pfirrmann I 级约 2 kPa、IV–V 级约 23 kPa（P<0.001），据此取 25 kPa
+
+③ 板子本身未做压缩或流变复测，标定、误差与重复次数均原文未交代。",不用自配凝胶，直接换商品化不同刚度聚苯乙烯板实现两档：软 1 kPa、硬 25 kPa，板的配方、表面处理与灭菌方式原文未交代。硬档有取材依据：AFM（INNOVA，Bruker）测人椎间盘 20 μm 切片，Pfirrmann I 级约 2 kPa、IV–V 级约 23 kPa（P<0.001），据此取 25 kPa。板子本身未做压缩或流变复测，标定、误差与重复次数均原文未交代。,人髓核细胞（NP cells）；髓核组织取自 Pfirrmann I 级特发性脊柱侧凸患者手术标本,"① 取商品化 1 与 25 kPa 聚苯乙烯板，人髓核细胞平行接种。
+
+② 两档培养 24 h，另设 6、12、48 h 时间点。
+
+③ 用 siPiezo1 敲低 Piezo1，与对照序列平行比较。
+
+④ Fura-4-AM、DCFH-DA 与流式测 Ca²⁺、ROS 与凋亡率。
+
+⑤ SA-β-gal 染色与 WB 测 GRP78、CHOP、p53、p16、Bax。
+
+⑥ 大鼠尾椎穿刺造退变模型，沉默 Piezo1 后测组织学与模量。","① 硬 25 kPa 较软 1 kPa（24 h）：Piezo1 mRNA 与蛋白升高
+
+② 胞内 Ca²⁺ 升高（Fig.2a–f）
+
+③ ROS 与 GRP78、CHOP 升高（Fig.2g–j）
+
+④ SA-β-gal 阳性率与 Annexin V 凋亡率同步上升，cleaved caspase-3、Bax、p53、p16 升高、Bcl-2 下降（Fig.3）
+
+⑤ siPiezo1 后上述指标回落
+
+⑥ 大鼠尾椎穿刺模型中沉默 Piezo1 减轻退变、降低髓核组织弹性模量
+
+⑦ 百分比仅见图 3，正文未给数值。",,以商品化 1 与 25 kPa 聚苯乙烯板培养人髓核细胞，硬档依据 AFM 测得椎间盘 Pfirrmann I 级约 2 kPa、IV–V 级约 23 kPa（P<0.001）设定，检测时点含 6、12、24 与 48 h。25 kPa 组 Piezo1 表达升高，胞内 Ca²⁺ 与 ROS 增加，p16、p53 升高而 Bcl-2 下降，SA-β-gal 阳性率与凋亡率同步上升。siPiezo1 处理后上述指标回落，研究另在大鼠尾椎穿刺模型中沉默 Piezo1 观察组织学与模量。结果提示硬基质经 Piezo1-Ca²⁺-ROS-内质网应激通路促进髓核细胞衰老。所用板材未做模量复测。,硬促衰老,,作者自述：Pfirrmann I 级髓核取自特发性脊柱侧凸患者，潜在基因改变可能影响 Piezo1 相关结论；氧化应激与 ECM 硬化的动态过程尚不清楚，需补不同时间点组织学评估。不足在于仅两档刚度，且为平面聚苯乙烯，基底刚度与表面化学未解耦,
+A3-01,A3 核骨架与染色质,原始研究,2026,Cell Communication and Signaling,"Lin C-R 等 12 人：Lin C-R, Woranam K, Hayek H, Jeger J, Karim L, Kosmider B, Kaminski R, Schultz CW, Bolla S, Marchetti N, Criner GJ, Bahmed K",Stiffness-dependent alveolar type II cell senescence in idiopathic pulmonary fibrosis,特发性肺纤维化中肺泡 II 型细胞的刚度依赖衰老,10.1186/s12964-026-02881-5,PDMS 硅胶（Sylgard 527），二维基底,每孔铺 67 μL，60 ℃ 过夜固化，再铺 20% Matrigel 与 80% 大鼠尾胶原的薄层，供 ATII 细胞黏附。,Sylgard 527 两组分按比例混合，配比 1.2 与 0.3 分别对应 2 kPa 与 50 kPa。刚度靠混合比调节，2 kPa 模拟软组织、50 kPa 模拟纤维化。原文原文未交代实测模量与测量方法，也未给误差与重复次数，两个数值只能算设计标称值。,人 ATII 细胞，原代新鲜分离自对照器官供体与 IPF 患者移植切除肺；培养 24 或 48 h（N=3 肺）,"① 按 1.2 与 0.3 配比制 2 与 50 kPa PDMS，铺胶原薄层。
+
+② 从对照供体与 IPF 患者肺分离原代 ATII 细胞，N=3 肺。
+
+③ 两档基底分别培养 24 与 48 h，平行比较。
+
+④ 免疫荧光测 H3K27me3、H3K9me3、emerin 与 γH2AX。
+
+⑤ 彗星实验与 WB 测 DNA 损伤及 NHEJ 相关蛋白。
+
+⑥ 2.5 nM YAP/TAZ 抑制剂处理 48 h，看 H3K27me3。","① 50 kPa 上 ATII 细胞的 H3K9me3 与 H3K27me3 荧光强度高于 2 kPa（Fig.7A,B）
+
+② 48 h 时 10q、15q、Xq-Yq、Xp-Yp 染色体 TERRA 转录本升高，DNA-RNA 杂合 R-loop 增多（Fig.7G）
+
+③ 2.5 nM YAP/TAZ inhibitor-2 处理 48 h 使 50 kPa 上的 YAP 与 H3K27me3 回落（Fig.7C）
+
+④ IPF 来源的 ATII 本身 P21、P16、P53、ROS 与 DNA 损伤升高（Fig.1）
+
+⑤ 荧光强度以图呈现，正文未给具体数值。",,以 Sylgard 527 按 1.2 与 0.3 配比制备 2 与 50 kPa 的 PDMS 基底，铺 Matrigel 与鼠尾胶原薄层后培养人肺泡 II 型上皮细胞，细胞来自对照供体与 IPF 患者肺组织，N=3 肺。50 kPa 组 H3K27me3 与 H3K9me3 荧光强于 2 kPa 组，48 h 时 R-loop 与 γH2AX 焦点增多，彗星实验显示 DNA 损伤加重。2.5 nM YAP/TAZ 抑制剂处理后 YAP 与 H3K27me3 同步回落。结果提示基质硬化先改变核纤层与异染色质状态，再促进衰老。两档模量为设计标称值，原文原文未交代实测数据。,硬促衰老,,作者自述：机制仍以相关性与体外刚度模拟为主，未在体内直接操纵基质刚度。不足在于仅 2 与 50 kPa 两档、48 h 内短时培养，原文未交代 ATII 细胞传代与供体年龄匹配；PDMS 二维培养使 ATII 细胞失去肺泡三维结构,
+A3-02,A3 核骨架与染色质,会议摘要,2026,Biophysical Journal（BPS2026 会议摘要，编号 2125-Pos）,"Joshi R, Vinayak V, Shenoy VB（3 人）",BPS2026 – Matrix stiffness drives cellular senescence through disruption of nuclear architecture and chromatin remodeling,BPS2026：基质刚度经破坏核结构与染色质重塑驱动细胞衰老,10.1016/j.bpj.2025.11.2343,无自有材料（综述／摘要）,不适用,见材料制作方法,人间充质干细胞与供体皮肤成纤维细胞（含老年与年轻供体，摘要所述）,"① 人间充质干细胞与不同年龄供体皮肤成纤维细胞接种于硬、软基底。
+
+② 硬、软两组平行培养，比较衰老表型出现快慢。
+
+③ 用 HAT 抑制剂促染色质凝聚、HDAC 抑制剂促解聚。
+
+④ STORM 成像测 lamin B1、核纤层相关域与异染色质灶。
+
+⑤ 测 DNA 损伤、核皱褶与核孔异常，另做理论模型分析。","① 摘要给的定性结果：硬基底加速衰老、软基底延缓
+
+② HAT 抑制剂造成染色质凝聚后，硬基底上的衰老减少，HDAC 抑制剂造成解聚后，软基底上的衰老加速
+
+③ 硬基底引发 DNA 损伤、核皱褶、肌动球蛋白收缩性升高、lamin A/B 排列紊乱与核孔异常
+
+④ STORM 显示 lamin B1 减少、核纤层相关域丢失、异染色质灶增多
+
+⑤ 老年供体成纤维细胞呈相似表型，年轻细胞在硬基质上较快获得老化特征
+
+⑥ 摘要未给任何数值、倍数或统计量。",,该研究将人间充质干细胞与不同年龄供体皮肤成纤维细胞接种于硬、软两类基底，摘要未给出模量数值。硬基底加速衰老表型出现，软基底延缓。HAT 抑制剂促进染色质凝聚后，硬基底上的衰老随之减少。HDAC 抑制剂促染色质解聚则起相反作用。硬基底组伴 DNA 损伤、核皱褶、lamin B1 减少与异染色质灶增多。结果提示核结构与染色质状态是刚度调控衰老的关键环节。原文为摘要，原文未交代基底模量与样本量。,硬促衰老,,仅一页会议摘要，无材料配方、模量数值与统计量。判断：以 HAT/HDAC 抑制剂改变染色质状态来论证因果，无法排除药物的染色质外效应；STORM 与测序数据在摘要中无数值,
+A3-03,A3 核骨架与染色质,学位论文,2026,University of Pennsylvania 学位论文,Vinayak V（1 人，University of Pennsylvania 博士论文）,Stuck in the Matrix: How Chromatin Records and Replays Mechanical History,困于基质：染色质如何记录并重放力学历史,—,原文未交代（学位论文，仅摘要，无材料种类与形态）,"① 摘要原文未交代制备细节：没有基底材料、浓度、交联方式与包被蛋白的记载，也没有刚度档位、配比与标定手段
+
+② 只能确认研究用不同刚度的基底对细胞施加力学扰动，配合 STORM、Hi-C、RNA-seq 与药物干预。",摘要原文未交代制备细节：没有基底材料、浓度、交联方式与包被蛋白的记载，也没有刚度档位、配比与标定手段。只能确认研究用不同刚度的基底对细胞施加力学扰动，配合 STORM、Hi-C、RNA-seq 与药物干预。,原文未交代,"① 用不同刚度基底对间充质干细胞施加力学扰动。
+
+② 按分钟至小时、数天至数周、数月三个尺度分段观察。
+
+③ 硬基质预适应后回到软基底，检验程序是否保留。
+
+④ STORM、Hi-C 与 RNA-seq 测染色质域、构象与转录。
+
+⑤ 用药物扰动改变异染色质状态，做因果验证。
+
+⑥ 测 DNA 损伤、核纤层重塑与衰老样转录轨迹。","① 按三个时间尺度给结果，均无数字：分钟至小时，刚度扰动改变纳米尺度染色质域，转录改变发生在域边界而非域内部，由 STORM、Hi-C、RNA-seq 与药物扰动互相印证
+
+② 数天至数周，硬基质预适应的 MSC 回到软基底后仍保留硬基质式的染色质与转录程序，软预适应易被覆盖，原因是 H3K9me3 异染色质恢复受损
+
+③ 数月，异染色质恢复失败累积为 DNA 损伤、核纤层重塑与衰老样转录轨迹
+
+④ 摘要未给任何倍数、P 值或样本量。",,该学位论文将间充质干细胞置于不同刚度基底，按分钟至小时、数天至数周与数月三个尺度观察染色质变化。摘要显示刚度先改变纳米尺度染色质域，转录改变出现在域边界。经硬基底预适应后回到软基底的细胞仍保留硬基底的染色质与转录程序，H3K9me3 异染色质未恢复，随后累积 DNA 损伤与衰老样转录。结果提示刚度经异染色质状态留下可延续的结构记忆。摘要原文未交代基底材料与模量数值。,硬促衰老,硬促衰老（摘要所述，未经全文核实）,摘要未述局限。判断：以物理建模与图像反演为主，缺少在体力学干预验证；实验细节仅见摘要，无法核对,
+A3-04,A3 核骨架与染色质,原始研究,2025,Respiratory Research,"Ba J 等 10 人：Ba J, Zheng C, Lai Y, He X, Pan Y, Zhao Y, Xie H, Wu B, Deng X, Wang N",High matrix stiffness promotes senescence of type II alveolar epithelial cells by lysosomal degradation of lamin a/C in pulmonary fibrosis,高基质刚度经溶酶体降解 lamin A/C 促进肺纤维化中 II 型肺泡上皮细胞衰老,10.1186/s12931-025-03201-0,原文未交代（仅摘要，仅标高刚度基质，无材料种类）,"① 体内用小鼠肺纤维化模型，取材时点为第 21 天
+
+② 另收集 IPF 患者肺标本做临床对照。",摘要只写在高刚度基质上培养 II 型肺泡上皮细胞，未给基底材料、浓度、交联方式与包被蛋白，也没有刚度档位、配比与标定手段。体外是否设软基质对照、模量取值多少，摘要均未交代。刚度数值、误差与重复次数都无法核实。,原文未交代,"① 在高刚度基质上培养 II 型肺泡上皮细胞，与对照比较。
+
+② 建立小鼠肺纤维化模型，第 21 天取肺组织。
+
+③ 收集 IPF 患者肺标本，与对照标本并列观察。
+
+④ SA-β-gal 等指标测 AEC II 衰老，WB 测 lamin A/C。
+
+⑤ siRNA 敲低与过表达 lamin A/C，验证因果方向。
+
+⑥ 用氯喹阻断自噬溶酶体降解，看衰老是否减轻。","① 摘要的定性结果：体外高刚度基质促 AEC II 衰老
+
+② 小鼠肺纤维化模型第 21 天 AEC II 明显衰老
+
+③ IPF 患者标本中衰老细胞的 lamin A/C 偏低
+
+④ siRNA 敲低与过表达实验确认 lamin A/C 低的细胞更易衰老
+
+⑤ 高刚度下 lamin A/C 经自噬溶酶体途径降解，氯喹处理可减弱衰老
+
+⑥ 摘要未给刚度数值、衰老阳性率、倍数或 P 值。",,将 II 型肺泡上皮细胞接种于高刚度基质，并设小鼠肺纤维化模型（第 21 天取材）与 IPF 患者肺标本对照。体外高刚度促进细胞衰老，模型组第 21 天 AEC II 衰老明显，IPF 标本中衰老细胞的 lamin A/C 偏低。lamin A/C 低表达者更易衰老，高刚度下该蛋白经自噬溶酶体途径降解，氯喹阻断后衰老减弱。结果提示硬化经清除核纤层蛋白 A/C 促进衰老。摘要未给出基质的模量与材料。,硬促衰老,硬促衰老（摘要所述）,摘要未述局限。不足在于仅摘要可用，刚度档位、细胞来源、供体信息与统计量均无法核实，无法判断对照与剂量设置是否充分,
+A3-05,A3 核骨架与染色质,预印本,2025,bioRxiv（预印本）,"Monroe L, Kaonis S, Ghosh S（3 人）",Mechanoepigenetic Targeting of Histone Methyltransferase EZH2 Increases Potential of Scalable Manufacturing in Human Derived Primary Mesenchymal Stromal Cells,靶向组蛋白甲基转移酶 EZH2 的力学表观遗传策略提升人原代间充质基质细胞的规模化制备潜力,10.64898/2025.12.10.693526,Sylgard 527 PDMS 软胶与培养塑料，二维基底,细胞为单一成年供体的人骨髓原代 MSC，P2 传至 P5，每代接种 24 h 后给药：GSK343 2 与 1 μM、GSK126 5 μM、ML324。,软组用 Sylgard 527 PDMS，硬组直接用组织培养塑料，两者取厂家或文献标称值：软组杨氏模量约 5 kPa，硬组约 1 GPa，原文未做压痕或流变复测，误差与重复次数原文未交代。刚度不设梯度，变量是传代次数与药物，无逐档实测 kPa。,人骨髓来源原代间充质干细胞（MSC）；另用原代软骨细胞验证条件培养基的疗效,"① 以 Sylgard 527 软胶与组织培养塑料作软、硬两组基底。
+
+② 人骨髓原代 MSC 从 P2 传至 P5，每代接种 24 h 后给药。
+
+③ 设 GSK343 2 μM 与 1 μM、GSK126 5 μM、ML324 四组。
+
+④ WB 与免疫荧光测 H3K27me3 与含 ARID1A 的 SWI/SNF 灶。
+
+⑤ 流式测 CD73、CD90、CD105，ATAC-seq 测染色质开放度。
+
+⑥ 条件培养基处理原代软骨细胞，测增殖。","① P3→P5 在 TCP 上传代使 CD73、CD90、CD105 与 VEGF 下降，H3K27me3 累积，含 ARID1A 的 SWI/SNF 灶变弥散（Fig.1–5）
+
+② GSK343 2 μM 显著降低 H3K27me3、维持 CD73/CD105 与形态，接近软基底（Fig.1、2）
+
+③ ATAC-seq 显示 53 个峰上调、78 个下调，上调峰富集 TEAD2，下调峰富集 MYOG、TFCP2、NFYB（Fig.4）
+
+④ 多数组间差异基因超 700 个
+
+⑤ 其条件培养基促进原代兔软骨细胞增殖（Fig.8）。",,以约 5 kPa 的 Sylgard 527 软胶与约 1 GPa 的组织培养塑料为基底，取单一成年供体的人骨髓间充质干细胞自 P2 传至 P5，每代接种 24 h 后给药，设 GSK343 2 与 1 μM、GSK126 5 μM 与 ML324 四组，刚度不设梯度。硬塑料组 CD73、CD90、CD105 表达下降，H3K27me3 累积，含 ARID1A 的 SWI/SNF 灶变弥散，GSK343 处理后 H3K27me3 降低。研究另以 ATAC-seq 测染色质开放度，并用条件培养基处理原代软骨细胞。结果提示基底硬度经 EZH2 引起表观遗传漂移。两组模量取文献标称值，未做复测。,硬促衰老,硬促衰老（摘要所述：硬基底经 EZH2 累积促表观漂移与衰老相关基因表达）,预印本，未经同行评审。判断：以 TCP 与药物抑制为变量，缺少明确的软基底对照与模量数值，抗衰老结论主要依赖基因表达谱而非 SA-β-gal、p16/p21 等衰老表型定量,
+A3-06,A3 核骨架与染色质,预印本,2025,bioRxiv（预印本）,"Bouhrira N, Pizarro S, Senf V, Margulies KB（4 人）",Matrix Stiffening Induces Mechanical Memory and Nuclear Fragility in Cardiomyocytes via Microtubule-Lamin Coupling,基质硬化经微管—核纤层偶联诱导心肌细胞的力学记忆与核脆性,10.1101/2025.07.17.665449,磁流变弹性体（Sylgard 527 硅胶），二维基底,Sylgard 527 的 A、B 等质量混合，与羰基铁粉按 1:1 质量比混匀，取 5 g 注入 35 mm 皿，60 ℃ 烘过夜成膜，再以纤连蛋白包被，供 hiPSC 心肌细胞贴附。,刚度靠磁场切换：无磁时 9 kPa，加钕铁硼磁体硬化至 56 kPa，撤磁回到 9 kPa，双向可逆。9 与 56 kPa 为设计值，标定手段、各档配比与误差原文均原文未交代，该值指基底刚度而非细胞自身模量。,人诱导多能干细胞（hiPSC）分化的心肌细胞（hiPSC-CM），经 RPMI 加 ROCK 抑制剂贴壁诱导,"① 制 9–56 kPa 磁流变弹性体，纤连蛋白包被后种 hiPSC 心肌细胞。
+
+② 软基底预适应 36 h，再硬化 6 h 或 48 h，随后软化 24 h。
+
+③ 比较 6 h 与 48 h 两组的记忆是否随软化消退。
+
+④ 测铺展面积、lamin A/C、γH2AX 焦点与 KU80 胞质漏出。
+
+⑤ 用 ADV-TTL 抑制微管去酪氨酸化，或破坏 LINC 复合体。
+
+⑥ 敲低 lamin A/C 或 DNA 修复组分，看记忆出现时间。","① 6 h 硬预适应后软化，面积回基线，γ-h2ax 无变化
+
+② 48 h 预适应形成持续记忆：软化后面积仍偏高，lamin A/C 升高，γ-h2ax 灶增多，KU80 漏至胞质（Fig.1–3）
+
+③ 48 h 组软化后仍超 19% 细胞呈不规则、衰老或凋亡形态，6 h 组约 98% 正常
+
+④ RNA-seq（正文一处写 72 h，与 48 h 不符）得 25 上调、4 下调基因，约 40% 与 DNA 损伤修复相关
+
+⑤ 破坏 α-tubulin 去酪氨酸化或 LINC 可阻断记忆
+
+⑥ 敲低 lamin A/C 使 6 h 即出现记忆。",,以磁流变弹性体在 9 与 56 kPa 间可逆切换，培养 hiPSC 心肌细胞，软基底预适应 36 h 后硬化 6 h 或 48 h，再软化 24 h。6 h 组软化后铺展面积回到基线，48 h 组仍偏高，lamin A/C 升高，KU80 漏至胞质，超过 19% 的细胞形态不规则。抑制微管去酪氨酸化或破坏 LINC 复合体可阻断该记忆。结果提示短暂硬化经微管与 LINC 复合体留下持久的核力学记忆。两档模量为设计值，原文原文未交代标定方法。,硬促衰老,硬促衰老（摘要以 DNA 损伤与衰老为终点，未给衰老标志物定量）,预印本，未经同行评审。不足在于仅 6 h 与 48 h 两个预适应时长，衰老终点只有间接证据，摘要未给 SA-β-gal 或 p16/p21 数据；磁流变弹性体为二维基底，与心肌三层结构差异大,
+A3-08,A3 核骨架与染色质,原始研究,2019,Biology Open,"Kureel SK、Mogha P（共同第一）等 8 人：Kureel SK, Mogha P, Khadpekar A, Kumar V, Joshi R, Das S, Bellare J, Majumder A（通讯 Majumder A）",Soft substrate maintains proliferative and adipogenic differentiation potential of human mesenchymal stem cells on long-term expansion by delaying senescence,软基底经延迟衰老维持长期扩增中人间充质干细胞的增殖与成脂分化潜能,10.1242/bio.039453,聚丙烯酰胺（PAA）凝胶，二维基底，胶原包被,凝胶液夹在疏水玻璃与 3-APTMS 透明片之间成型，厚度由加样体积控制，揭板后经 sulfo-SANPAH 偶联，25 μg/mL 大鼠尾 I 型胶原 4 ℃ 过夜。,40% 丙烯酰胺与 2% 双丙烯酰胺按目标模量配比，APS 1:100、TEMED 1:1000 引发。刚度只一档 5 kPa 杨氏模量，配方取 Tse 与 Engler 2010 方案，未做本地标定，未给误差与 n。,人脐带来源（UC-hMSCs）与骨髓来源（BM-hMSCs）间充质干细胞；P3 至 P18 连续传代 45 天,"① 按已发表配方制 5 kPa 聚丙烯酰胺凝胶，胶原包被。
+
+② 脐带与骨髓来源 hMSC 在凝胶与培养塑料上并行传代。
+
+③ P3 至 P18 连续传代 45 天，每日计数算群体倍增。
+
+④ SA-β-gal 染色与 Lamin A、Lamin B1、波形蛋白检测。
+
+⑤ 测铺展面积、细胞刚度与牵引力，做成脂与成骨分化。
+
+⑥ 流式测表面标志物，比较两种来源细胞的一致性。","① 5 kPa 上 45 天（P3→P18）累积群体倍增数为塑料对照的 9 倍
+
+② TCP 晚代 SA-β-gal 阳性率超过 20%，早代不足 5%，5 kPa 组不随代次升高
+
+③ 铺展面积随传代由约 3000 增至 4500 μm²
+
+④ TFM 显示凝胶上晚代细胞牵引力低于 TCP 组
+
+⑤ 软凝胶组晚代仍保留成脂分化与 PPAR-γ 表达，塑料组丢失
+
+⑥ 两种来源细胞结果一致
+
+⑦ 贴壁效率在两种基底间无显著差异，排除黏附差异解释 CPD 差别。",,以 5 kPa 聚丙烯酰胺凝胶与组织培养塑料为基底，人脐带与骨髓来源间充质干细胞自 P3 传至 P18，共 45 天，逐日计数算群体倍增。5 kPa 组群体倍增数为塑料组的 9 倍。塑料组晚代 SA-β-gal 阳性率超过 20%，早代不足 5%，5 kPa 组不随代次升高，晚代仍保留成脂分化能力。免疫荧光同时检测 Lamin A、Lamin B1 与波形蛋白。结果提示生理量级的软基底可延缓复制性衰老。凝胶配方取自既有方案，未做本地标定。,硬促衰老,硬促衰老（5 kPa 软基底延迟衰老，塑料/TCP 上衰老提前出现）,作者自述：最优刚度具细胞类型特异性，如皮肤角质细胞所需刚度与 MSC 不同，细胞类型与最优刚度的关联待研究。不足在于仅 5 kPa 单一软档与 TCP 对照，缺中间刚度梯度；TCP 与凝胶模量相差 5–6 个数量级，表面化学与配体密度差异未单独排除,
+A4-01,A4 细胞骨架张力,原始研究,2026,Advanced Healthcare Materials,"Wang W 等 8 人：Wang W, Pan K, Li AX, Zhang K, Xu B, Chen X, Li Z, Yang J",Stiff extracellular matrix rejuvenates aged mesenchymal stem cells via PI3K-AKT signaling,硬基质经 PI3K-AKT 信号使老龄间充质干细胞年轻化,10.1002/adhm.71944,人脐带脱细胞基质（dECM）水凝胶，二维薄膜基底,"① 以人脐带脱细胞基质为唯一原料，配成前驱液后铺板成膜
+
+② 交联剂与固化条件原文未给
+
+③ 表面不另做功能化，dECM 自带胶原与糖胺聚糖提供黏附位点
+
+④ 离散度与重复数原文原文未交代。",刚度靠 dECM 浓度调节：低浓度得 7–9 kPa，高浓度得 39–41 kPa，全区间约 1–60 kPa。模量用 Piuma 纳米压痕仪实测，球形探针 3.31 N/m、针尖半径 28 μm，5×5 网格、间距 50 μm，峰值载荷 1–30 μN、压入速度 3 μm/s，按泊松比 0.5 由有效模量换算杨氏模量，非剪切模量,人脐带间充质干细胞（UC-MSC）；早期传代 P4–6 与晚期传代 P14–16 对照；供体信息原文未交代,"① 材料制备：按 dECM 浓度配两档前驱液，铺板成膜，Piuma 压痕测模量。
+
+② 细胞与分组：UC-MSC 传至 P14–16 建立复制性衰老，分两档凝胶与 TCPS。
+
+③ 干预：LY294002 抑制 PI3K，另设 H2O2 诱导衰老模型平行验证。
+
+④ 指标检测：SA-β-gal 计数、Ki67 免疫荧光、qPCR 测 p21／p19／p53。
+
+⑤ 蛋白与组学：Western blot 测 p-PI3K、p-AKT，RNA-seq 做 KEGG 富集。","① 形态（Fig.4）：39–41 kPa 上细胞面积与周长下降、长宽比升高，拐点在 7–9 与 39–41 kPa（n>30，P<0.0001 vs TCPS，P<0.05 vs 7–9 kPa）
+
+② SA-β-gal 阳性率随刚度下降（n=3，P<0.05，P<0.0001）
+
+③ qPCR 显示 p21、p53、p19 mRNA 同向下降（n=3）
+
+④ RNA-seq 高刚度组 1247 个基因上调、983 个下调（|log2FC|>0.5，Padj<0.05）
+
+⑤ LY294002 使 SA-β-gal 阳性率回到空白水平（n=3，P<0.0001）。",,以脐带脱细胞基质水凝胶设 7–9 与 39–41 kPa 两档，培养 P14–16 脐带间充质干细胞。硬基质上 p21、p19、p53 转录与 SA-β-gal 阳性率下降，Lamin A/C 恢复，p-PI3K、p-AKT 升高。LY294002 阻断后改善消失。结果提示刚度经 PI3K-AKT 通路减轻复制性衰老。仅两档，未做在体验证。,软促衰老,软促衰老（硬基质逆转衰老）,不足在于仅二维水凝胶，衰老模型限于复制性与 H2O2 诱导两类，未做体内验证,
+A4-02,A4 细胞骨架张力,原始研究,2025,Scientific Reports,"Kuboki T, Kidoaki S（2 人）",Surface-elastic hydrogels delay senescence via the modulation of redox homeostasis and cytoskeletal tension,表面弹性水凝胶通过调节氧化还原稳态与细胞骨架张力延缓衰老,10.1038/s41598-025-04779-7,光固化明胶水凝胶（StG），二维基底，无需额外表面功能化,"① 以 30% w/w 光固化明胶水溶液配 2.5–3% w/v 水性磺酰基樟脑醌作光引发剂，灌入乙烯基硅烷化玻璃与聚（N-异丙基丙烯酰胺）涂层玻璃之间，488 nm LED（5.2 mW/cm²）光照成胶
+
+② 表面不接枝黏附蛋白，明胶自身提供贴壁位点。",刚度靠光照时间与引发剂浓度调节，得软 3–5、中 7–10、硬 20–40 kPa 三档。数值由 AFM 纳米压痕按 Hertz 模型拟合表面杨氏模量实测，三档中心值、标准差与测点数为原文未报。,人骨髓间充质干细胞（MSC）；早期传代 EP 与晚期传代 LP（≥P12）；组织培养板连续传代作 RP 对照；种植密度 4000 个/cm²；供体信息原文未交代,"① 材料制备：StG 加光引发剂，488 nm LED 光照成胶，AFM 测表面模量。
+
+② 细胞与分组：人骨髓 MSC 早传代与 ≥P12 晚传代，按 4000 个/cm² 接种。
+
+③ 干预：NRF2 siRNA 敲低，Y-26732 抑 ROCK，另加 H2O2 氧化应激。
+
+④ 指标检测：SA-β-GAL 染色与 SPiDER-GAL 流式，qPCR 测衰老基因。
+
+⑤ 功能验证：划痕迁移与成骨诱导，线粒体形态与 ROS 检测。","① SA-β-GAL（Fig.1B,C）：晚期传代 MSC 在 S/M/H 三档凝胶上的染色均弱于 TC，SPiDER-GAL 流式荧光同步降低，接近 1 mM NAC 处理的 TC 组，三档之间未见组间差异报告
+
+② 衰老基因 galβ1、p21、p53 相对 TC 下调（P<0.05–P<0.0001）
+
+③ 倍增时间 EP 约 30 h、LP 约 46 h，单档凝胶上 LP 延长至 50–60 h，SMH 序贯组约 40 h（Fig.5C）
+
+④ NRF2 敲低后保护效应减弱（Fig.2H、S8）。",,以光固化明胶水凝胶设 3–5、7–10、20–40 kPa 三档，培养 P12 后的人骨髓间充质干细胞。三档上 SA-β-GAL 与 SPiDER-GAL 信号低于塑料板，晚期细胞接近 NAC 对照。敲低 NRF2 后保护减弱，ROCK 抑制剂可复制该表型。结果提示刚度经 NRF2 与 ROCK 通路延缓衰老。原文未报模量实测值。,硬促衰老,硬促衰老（顺应性水凝胶延缓衰老）,作者未系统自述局限；判断：单一细胞来源的人骨髓 MSC、二维体系，未做体内长期安全性验证,
+A4-03,A4 细胞骨架张力,原始研究,2025,Materials Today Bio,"Sohrabi Molina M, Brauer E, Günther R, Diederich S, Petersen A（5 人）",Increased substrate stiffness disrupts nuclear-cytoskeletal mechanical coupling in senescent cells,基底刚度升高破坏衰老细胞的核—细胞骨架力学耦联,10.1016/j.mtbio.2025.102472,聚丙烯酰胺（PAA）凝胶，胶原包被的二维基底,"① 以丙烯酰胺与双丙烯酰胺按两组配比配前驱液，在盖玻片上聚合
+
+② 表面用 1 mg/mL Sulfo-SANPAH 经 365 nm 紫外（10 mW/cm²，2×200 s）活化，接 38.4 μg/mL 单体胶原，4 ℃ 过夜，接种前至少洗 5 次。",5%／0.075% 配 1.7 kPa，12%／0.145% 配 48.3 kPa。刚度靠两单体配比调节，只做两档，凝胶为无图案的平整薄膜。AFM 主要用于测细胞核模量，不是测基底。,人原代真皮成纤维细胞（hdFs），取自人皮肤活检；三个衰老模型：多西环素诱导 p16 过表达、传代 >P16 复制性衰老、丝裂霉素 C 处理,"① 材料制备：两档配比 PAA 凝胶聚合，Sulfo-SANPAH 活化后接单体胶原。
+
+② 细胞与分组：人原代真皮成纤维细胞，分 p16 诱导、传代、MMC 三模型。
+
+③ 干预：多西环素 0.5 μg/mL 诱导 p16，或 1 μg/mL MMC 处理 24 h。
+
+④ 指标检测：SA-β-gal、Western blot 测 p21／p16／γH2A.X，AFM 测核模量。
+
+⑤ 形态检测：免疫荧光测 F-actin、vinculin、Lamin A、SUN2 与 YAP。","① 增殖与标志物（Fig.1）：三个衰老模型的群体倍增均下降，p21、p16 升高，MMC 组磷酸化 H2A.X 升高，SA-β-gal 阳性增加
+
+② 核模量（Fig.5g,h）衰老 0.81 kPa 对对照 1.92 kPa，降约 2.70 倍
+
+③ 黏附斑（Fig.5）TCP 上衰老细胞中位面积超过 1.8 μm²（Q1 1.5–1.7、Q3 1.9–2.1）
+
+④ 48.3 kPa 上核经 actin 介导渐进变扁，越过阈值与骨架解耦，骨架各向异性丧失。",,以 1.7 与 48.3 kPa 聚丙烯酰胺凝胶包被胶原，培养人原代真皮成纤维细胞，经多西环素诱导 p16、传代超 P16 与丝裂霉素 C 建立三种衰老模型。衰老细胞核模量由 1.92 降至 0.81 kPa。硬基底上核经 actin 牵拉变扁，越过阈值后与骨架解耦，YAP 核定位改变。结果提示衰老细胞对高刚度的适应存在上限。原文未给基底模量测法。,硬促衰老,硬促衰老（高刚度超越衰老细胞的机械适应阈值）,作者自述需在三维环境中进一步验证，尤其核迁移与转位；不足在于仅两档刚度、单一细胞类型，AFM 核模量样本量小（N≥7、2 次独立实验）,
+A4-06,A4 细胞骨架张力,原始研究,2008,Tissue Engineering Part A,"Winer JP, Janmey PA, McCormick ME, Funaki M（4 人）",Bone Marrow-Derived Human Mesenchymal Stem Cells Become Quiescent on Soft Substrates but Remain Responsive to Chemical or Mechanical Stimuli,人骨髓间充质干细胞在软基底上进入静息状态，但仍对化学或力学刺激保持响应,10.1089/ten.tea.2007.0388,聚丙烯酰胺（PAA）凝胶，二维基底，包被胶原与纤连蛋白,表面包被 I 型胶原与纤连蛋白按 10:1 的混合配体，胶原单独不足以支持黏附。,以 3.0% 丙烯酰胺／0.1% 双丙烯酰胺配 250±25 Pa，7.5%／0.5% 配 7500±250 Pa，单体溶液在两片 25 mm 钢平行板间于水化腔中聚合。刚度靠单体与交联剂配比调节，得 0.25 与 7.5 kPa 两档，凝胶模量用应变控制流变仪实测（RFS III，2% 振荡剪切、10 rad/s），属剪切储能模量 G′，不与杨氏模量直接比较。组织实测：牛骨髓 G′ 约 220 Pa、大鼠脂肪约 150 Pa，每种 3 个样本。,"人骨髓来源 MSC（购自 Cambrex，Walkersville, MD）；供体信息原文未交代；关键结果用第二批细胞重复验证","① 材料制备：两档配比 PAA 凝胶于平行板间聚合，流变仪测储能模量。
+
+② 细胞与分组：人骨髓 MSC 稀疏接种于 0.25、7.5 kPa 与玻璃三组。
+
+③ 干预：盖上配体化玻片构成准三维，检验周期停滞是否可逆。
+
+④ 指标检测：BrdU 掺入加 DAPI 计数，台盼蓝排除死细胞。
+
+⑤ 分化验证：油红 O 测脂肪诱导，茜素红 S 测成骨诱导 24 天。","① BrdU 掺入：0.25 kPa 上 hMSC 退出细胞周期，7.5 kPa 上约半数细胞复制 DNA，玻璃上超过 80%
+
+② 台盼蓝阴性，排除死亡所致
+
+③ 盖上硬基底或配体化凝胶后重入周期
+
+④ 脂肪诱导 8 天油红 O 见大量脂滴（P<0.02），无化学诱导则无
+
+⑤ 软基底培养 2 天后转玻璃、成骨诱导 24 天，茜素红见钙沉积（两次独立实验）
+
+⑥ 胶原单独不足支持黏附，需加纤连蛋白。",,以 0.25 与 7.5 kPa 聚丙烯酰胺凝胶为基底，设玻璃对照，稀疏接种人骨髓间充质干细胞。0.25 kPa 上细胞退出周期，台盼蓝阴性，排除死亡。7.5 kPa 上约半数掺入 BrdU，玻璃上超过 80%。覆盖硬基底后细胞重新进入周期，脂肪与成骨诱导仍见脂滴与钙沉积。凝胶模量为 G′，牛骨髓约 220 Pa。结果提示软基质引起可逆静息而非衰老。,硬促衰老,硬促衰老（软基底致可逆静息而非衰老，硬基底促使进入周期）,判断：全文未直接检测 SA-β-gal 与 p16/p21，静息与衰老的区分依赖增殖和分化能力，且仅一对模量,模量原文以 Pa 报告，已换算为 0.25 kPa 与 7.5 kPa，并在 stiffness 字段同时保留原值
+A5-01,A5 YAP/TAZ,原始研究,2026,Journal of Biomedical Materials Research Part A,"Skelton ML, Bhat T, Yu E, Ofori A, Caliari SR（5 人）",Substrate stiffness and viscoelasticity influence fibroblast senescence,基底刚度与黏弹性影响成纤维细胞衰老,10.1002/jbm.a.70111,光交联透明质酸（HA）水凝胶，孔板内二维基底,"① 以 1H NMR 定 NorHA 修饰度 25%，DTT 作交联剂、1 mM LAP 作光引发剂，UV 引发硫醇—烯加成
+
+② 96 孔板玻璃经 95% 硅烷化、100 ℃ 烘 1 h，贴硅胶垫片，每孔加 18 μL 前驱液，用疏水玻璃压平成型
+
+③ 表面以 1 mM RGD 经肽上半胱氨酸硫醇—烯接枝，各组自由半胱氨酸未饱和以保持等密度配体
+
+④ 黏弹组用 4 wt% CDHANorHA 加金刚烷肽，tan δ 约 0.15
+
+⑤ 统计为双因素方差加 Tukey，N=3–5 块胶、每组 327–1501 个细胞。",刚度靠 NorHA 浓度与硫醇／降冰片烯比调节：2 wt%／0.2 得 2 kPa，3 wt%／0.4 得 10 kPa，6 wt%／0.4 得 40 kPa；三档模量的测法与误差原文未报,人肺成纤维细胞 IMR-90（成纤维细胞系，常用于衰老研究）,"① 材料制备：NorHA 与 CDHA 前驱液注入 96 孔板，UV 硫醇—烯光交联。
+
+② 细胞与分组：IMR-90 接种于 2、10、40 kPa 弹性组与黏弹组。
+
+③ 干预：博来霉素诱导基因毒性应激，先定 24 h 剂量与时序。
+
+④ 指标检测：SA-β-gal 与 DAPI 计数，Ki67、qPCR 测 p21 与 SASP。
+
+⑤ 力学读取：免疫荧光测 YAP/TAZ 核质比与核 DAPI 强度。","① SA-β-gal（Fig.1）：博来霉素后阳性率由对照<5% 升高，细胞与核面积增大，Ki67 下降，p21 与 SASP 组分 RNA 上调
+
+② YAP/TAZ 核质比随衰老下降，与 p21 升高相关（P=0.035）
+
+③ 衰老细胞在较硬凝胶上核质比回升，力感知保留
+
+④ 2 kPa 黏弹组无基因毒性应激即出现衰老启动与放大，伴核 DAPI 强度降低
+
+⑤ 10 kPa 组该指标下降无统计学差异。",,以光交联透明质酸水凝胶为基底，设 2、10、40 kPa 三档刚度与 tan δ 约 0.15 的黏弹组，培养人肺 IMR-90 细胞。博来霉素后 SA-β-gal 阳性率由不足 5% 升高，YAP/TAZ 核质比下降，与 p21 相关（p=0.035）。2 kPa 黏弹组未加应激即启动衰老，核 DAPI 强度降低。结果提示黏弹性本身驱动衰老。测法未报。,双向或非单调,双向或非单调（纯弹性 2→40 kPa 未见单纯硬促衰老；2 kPa 黏弹性基底促衰老）,作者自述需进一步研究松弛时间尺度与更硬的黏弹性基底，体内黏弹性与衰老的关系可能比体外更复杂；判断：单一细胞系，以博来霉素为主要诱导手段，未做体内,与 2025 年 bioRxiv 预印本（DOI 10.1101/2025.08.22.671571，年份 2025）为同一工作，已合并为一行，正式版字段优先；预印本摘要写 YAP，正式版写 YAP/TAZ
+A5-03,A5 YAP/TAZ,预印本,2026,SSRN（预印本）,"Guo Y, Yang T, Li Y, Wu D, Wan J, Zhu B（6 人）",Matrix stiffness reinforces malignancy of pancreatic ductal epithelial cells via mechanotransduction mediated cellular senescence suppression,基质刚度经力转导抑制细胞衰老从而强化胰腺导管上皮细胞的恶性表型,10.2139/ssrn.6755347,甲基丙烯酰化明胶（GelMA）水凝胶，二维基底,"① 原文只报告用 GelMA 制成软、硬两组水凝胶，分别模拟正常胰腺与胰腺癌组织的基质
+
+② 单体浓度、取代度、光引发剂与固化条件均未给出，成型方式与表面处理方式也原文未交代。",刚度靠什么参数分档未说明，软、硬两组都没有 kPa 数值，既无实测值也无厂家标称，只作定性对照。,原文未交代（摘要称胰腺导管上皮细胞，种属、来源与代次未给出）,"① 材料制备：GelMA 制成软、硬两组水凝胶，模拟正常与癌组织基质。
+
+② 细胞与分组：胰腺导管上皮细胞接种于两组，比较恶性表型差异。
+
+③ 干预：D-半乳糖诱导衰老做救援，检验 EMT 样改变是否减弱。
+
+④ 指标检测：观察 EMT 形态与标志物，RNA-seq 找差异通路。
+
+⑤ 通路验证：验证 YAP 核转位在刚度抑制衰老中的作用。","① 原文未交代（仅摘要层面）：硬组出现上皮—间质转化（EMT）样改变并促恶性转化，RNA-seq 提示细胞衰老参与该过程
+
+② 用 D-半乳糖诱导衰老后，刚度诱导的 EMT 样改变明显减弱
+
+③ YAP 核转位参与刚度介导的衰老抑制
+
+④ 摘要未给模量、基因表达倍数、P 值与样本量，也未标注图表。",,以甲基丙烯酰化明胶制成软、硬两组水凝胶，模拟正常胰腺与胰腺癌基质，培养胰腺导管上皮细胞。硬组出现上皮—间质转化（EMT）样改变，向恶性表型偏移，RNA-seq 将细胞衰老列为差异通路。以 D-半乳糖提高衰老水平后，硬基质引起的 EMT 样改变减弱。结果提示刚度可能经抑制衰老促进恶性表型，YAP 核转位参与其间。原文仅提供摘要，两组刚度无 kPa 数值。,软促衰老,软促衰老（硬基质抑制衰老、促 EMT 样改变）,预印本未经同行评审；实验细节仅见摘要，细胞来源与数值无法核对,SSRN 为预印本平台，非刊名；DOI 前缀 10.2139 为 SSRN
+A5-04,A5 YAP/TAZ,会议摘要,2026,Cancer Research（AACR Annual Meeting 2026 摘要）,"Deng G, Luo Y, Pan Y, Lin X, Zhang Y, Lin Y, Wang F, Wang J, Fang S（9 人）",Abstract 570: Soft extracellular matrix orchestrates gastric cancer progression by triggering RNF146-mediated AMOT degradation and YAP/TAZ-driven senescence in macrophages.,摘要 570：软细胞外基质经 RNF146 介导的 AMOT 降解与 YAP/TAZ 驱动的巨噬细胞衰老编排胃癌进展,10.1158/1538-7445.am2026-570,无自有材料（摘要）,不适用,见材料制作方法,肿瘤相关巨噬细胞（TAM）为主，配合共培养的肿瘤细胞；髓系特异 RNF146 敲除模型；种属与细胞来源原文未交代,"① 模型构建：以软 ECM 培养肿瘤相关巨噬细胞，配合肿瘤细胞共培养。
+
+② 干预：髓系特异敲除 RNF146，观察 AMOT 与 SASP 变化。
+
+③ 指标检测：F-actin 与 AMOT 定位、YAP/TAZ 核转位、SASP 因子分泌。
+
+④ 体内验证：原位胃癌模型评估 RNF146 缺失对肿瘤进展的影响。","① 机制链（摘要层面）：软 ECM 引起 F-actin 解聚，AMOT 脱离 actin 网络并在胞质蓄积，E3 连接酶 RNF146 泛素化降解 AMOT，YAP/TAZ 随之核转位
+
+② SASP 因子 CCL2、IL-8、MMP-12、TGF-β 分泌升高，促侵袭、血管生成与免疫抑制
+
+③ 髓系特异 RNF146 敲除稳定 AMOT、抑制 SASP 并抑制肿瘤进展
+
+④ 全文无数值、P 值与样本量。",,软基质培养肿瘤相关巨噬细胞（TAM），与胃癌细胞共培养。F-actin 解聚使 AMOT 在胞质积聚，RNF146 将其泛素化降解，YAP/TAZ 入核启动 SASP，CCL2、IL-8、MMP-12、TGF-β 升高。髓系敲除 RNF146 可稳定 AMOT，抑制 SASP 与肿瘤生长。结果提示 RNF146-AMOT 轴介导软基质诱导的 TAM 衰老。,软促衰老,软促衰老（软 ECM 促巨噬细胞衰老与 SASP）,仅为会议摘要，无全文；材料刚度无具体数值，细胞来源、分组与统计均未给出,正式出处为 AACR 2026 年会摘要，非完整论文
+A6-01,A6 炎症与分泌信号,原始研究,2026,Advanced Science,"Song J 等 7 人：Song J, Rindone AN, Guan Y, Amelung CD, Daswani PS, Elisseeff JH, Gerecht S",Matrix stiffness induces endothelial network senescence,基质刚度诱导内皮网络衰老,10.1002/advs.76304,胶原与透明质酸甲基丙烯酰化互穿网络水凝胶，三维包埋内皮网络,"① 胶原 I 与透明质酸等浓度配液，HA 甲基丙烯酰化度 14 mol% 得中档、64 mol% 得高档，光交联成胶，凝胶盘 140 µL、直径 8 mm
+
+② 每档 N=3，平衡溶胀比 397.01±47.68、254.62±46.92、184.19±7.62。",成型后以流变仪 HR20、8 mm 沟纹夹具、500 µm 间隙、37 ℃、0.25 Hz 振幅扫描取线性区 G′，刚度靠甲基丙烯酰化度调。原文只给相对值，Stiff 的杨氏模量为 Soft 的 2.28 倍、IM 为 1.43 倍，按 E=2G(1+ν)、ν=0.5 由 G′ 换算，绝对 kPa 未给,人内皮细胞（EC）三维网络,"① 材料制备：胶原与透明质酸等浓度配液，按三种甲基丙烯酰化度光交联成胶盘。
+
+② 细胞接种：人内皮细胞按同一密度铺于软、中、硬三档，长成三维网络。
+
+③ 指标检测：qRT-PCR 测 CDKN1A／CDKN2A，免疫荧光测 p16 与 SA-β-gal。
+
+④ 分泌与形态：PicoGreen 测第 4 天 dsDNA，Luminex 测 SASP，定量网络总长、表面积与体积。
+
+⑤ 机制与在体：nirogacestat 抑制 γ-分泌酶，另测乳房包膜组织与单细胞测序。","① p21 蛋白随刚度升高（Figure 2C,D）
+
+② p16 与 SA-β-gal 活性升高（Figure 2E–H）
+
+③ 第 4 天 dsDNA 下降（Figure 2B，N=2）
+
+④ Luminex 上清归一到 dsDNA：IL-33、IL-1α、IFN-γ、CCL3、CCL26、MMP1、MMP3 升高，IL-6、IL-8、CXCL1 反而下降（Figure 2I–K）
+
+⑤ nirogacestat 压低 p16 与 SA-β-gal（Figure 2M–P）
+
+⑥ scRNA-seq 中 CDKN2A+ 内皮 132/1836
+
+⑦ 倍数与 P 值未给，统计为单因素方差加 Tukey。",,以胶原与甲基丙烯酰化透明质酸（HA-MA）互穿网络水凝胶包埋人内皮细胞，经 14 与 64 mol% 甲基丙烯酰化度形成软、中、硬三档，配体密度保持一致，绝对刚度原文未交代，硬档杨氏模量为软档的 2.28 倍。硬胶上 p21、p16 与 SA-β-gal 升高，第 4 天 dsDNA 下降，网络总长、表面积与体积均降低。IL-33、IL-1α、IFN-γ 分泌上升，IL-6 与 IL-8 下降。γ-分泌酶抑制剂可部分回落 p16 与 SA-β-gal，提示经 Notch 通路。人乳房假体包膜中 CD31+p16+Notch1+ 内皮比例亦升高。,硬促衰老,,作者未在摘要中列局限；判断：模型仍为体外 3D，缺在体因果验证，Notch 抑制仅部分减轻衰老表型,与 2025 年 bioRxiv 预印本（DOI 10.1101/2025.10.05.680536，2025 年）为同一工作，已合并为一行；预印本把通路写作 Notch-JNK-FOS 轴，正式版改为 γ-分泌酶抑制剂表述
+A6-03,A6 炎症与分泌信号,预印本,2026,bioRxiv（预印本）,"Romagnoli C 等 7 人：Romagnoli C, Tsimbouri PM, Ciccone G, Oliva MAG, Shafti TZN, Vassalli M, Gourdon D",Stiffness Drives Endothelial Senescence and Inflammation in Aging and Doxorubicin-Induced Vascular Dysfunction,刚度在衰老与多柔比星诱导的血管功能障碍中驱动内皮衰老与炎症,10.64898/2026.01.30.702284,聚丙烯酰胺水凝胶与玻璃基底，胶原包被，二维培养,"① 丙烯酰胺与双丙烯酰胺按原文 Table 1 配比，在硅烷化盖玻片与 RainX 处理载玻片之间聚合，milliQ 水中脱片
+
+② 随后 sulfo-SANPAH 200 µg/mL、UV 365 nm 照 20 min 活化，再包被胶原
+
+③ 测量在胶原包被前完成，玻璃未单独测。",刚度靠单体与交联剂配比调，另设玻璃作 GPa 级硬对照。实测用 AFM 纳米压痕，压痕深度 2 µm、速度 100 µm/s、2000 数据点，力-位移曲线按 Hertz 模型（ν=0.5）拟合，得软 3.3±0.3 kPa、生理 29.8±1.7 kPa，每组 N=2 块胶,人脐静脉内皮细胞 HUVEC（Caltag Medsystem），内皮生长培养基（PromoCell）加生长因子，37 ℃、5% CO2，仅用 P<7 代；培养皿 1.5% 明胶包被 1 h,"① 材料制备：PAAm 按配比聚合脱片，sulfo-SANPAH 接枝后包被胶原，玻璃作硬对照。
+
+② 细胞分组：HUVEC（P<7 代）分别铺于 3.3 kPa、30 kPa 与玻璃三档。
+
+③ 衰老诱导：多柔比星 65–250 nM 处理 24 h；另以 >P18 代建立复制性衰老。
+
+④ 指标检测：SA-β-gal、γH2AX 与 p21 免疫荧光，第 7 天 ELISA 测 IL-6、IL-8。
+
+⑤ 补充检测：RNA 测序与 Cellpose 形态定量，纳米压痕测衰老细胞胞质与核硬度。","① 多柔比星 65 nM 处理 24 h 使约 70% 细胞 β-gal 阳性，DNA 损伤灶增加 2.5 倍，IL-6 与 IL-8 分别升高 18 倍与 4.5 倍（Fig.1D–F）
+
+② 复制性衰老（>P18）同样出现增殖停滞与约 50% β-gal 阳性（Fig.2）
+
+③ 铺到三档基底后，衰老群体的 β-gal 阳性率始终高于对照并随刚度上升（Fig.3B）
+
+④ IL-6 与 IL-8 分泌呈刚度依赖的双相变化，多柔比星组高于对照与复制性衰老组（Fig.4，ELISA，N=3、n=3，双因素方差加 Tukey）
+
+⑤ 衰老细胞胞质杨氏模量高于对照、复制性衰老组最高，核硬度无显著差异（Fig.5）。",,以聚丙烯酰胺（PAAm）水凝胶制备 3.3 kPa 与 29.8 kPa 两档基底，胶原包被，并以玻璃作 GPa 级对照，培养人脐静脉内皮细胞（HUVEC）。多柔比星 65 nM 处理 24 h 后约 70% 细胞 SA-β-gal 阳性，DNA 损伤灶增加 2.5 倍，IL-6 与 IL-8 分别升高 18 倍与 4.5 倍。铺于三档基底后 SA-β-gal 阳性率随刚度上升，IL-6 与 IL-8 呈双相变化、30 kPa 组最低。结果提示硬化放大既有的衰老程序，而非另启一套。刚度测量于胶原包被前完成，每组仅 2 块胶。,双向或非单调,,预印本未经同行评审；不足在于仅用纯弹性 PAAm 二维基底，缺黏弹性与在体血流验证,DOI 前缀非 bioRxiv 传统 10.1101，按 PDF 页脚标注为 bioRxiv 预印本
+A6-04,A6 炎症与分泌信号,原始研究,2026,Journal of Endodontics,"Ghaffari M, Shrestha A（2 人）",Mechanical Memory and NF-κB Signaling in Dental Pulp Stem Cell Odontogenic Differentiation.,牙髓干细胞成牙本质分化中的力学记忆与 NF-κB 信号,10.1016/j.joen.2026.01.001,聚二甲基硅氧烷薄膜与盐析多孔支架，纤连蛋白包被,"① 三维支架同用 0.3 配比，以 1 g 碳酸氢钾盐析、1 M 盐酸洗一周造孔，孔隙率 81.3±3.1%、孔径 311±80 µm
+
+② 成型后纤连蛋白 1 µg/mL 包被 45 min。",乙烯基封端 PDMS 加铂催化剂，按基础液与催化剂配比调模量，0.3 得 50±2 kPa、1.2 得 2±0.5 kPa，65 ℃ 过夜固化。二维样用 Instron 单轴压缩测杨氏模量，10 mm 立方、1 mm/s、至 10% 应变、n=3；三维样用 20 mN 微压痕，实测 22±5 kPa，与图注标称的 50 kPa 不符；对照培养板 10 GPa。,人牙髓干细胞 hDPSCs（Lonza），MEM α + 10% FBS + 1% 抗生素，37 ℃、5% CO2,"① 材料制备：PDMS 按固化比制 2 kPa、50 kPa 薄膜与 50 kPa 多孔支架，纤连蛋白包被。
+
+② 细胞分组：hDPSC 按 6×10³ cells/cm² 接种四组，含对照培养板。
+
+③ 力学预激：先在基底上 priming 7 天，再换成牙本质诱导培养基。
+
+④ 指标检测：qRT-PCR 测成牙、干性、衰老与表观基因，免疫荧光与矿化定量。
+
+⑤ 通路观察：免疫荧光分析 p65 核质分布，原文未做 NF-κB 抑制实验。","① 2 kPa 上 Osteocalcin、DSPP、DMP-1 在 14 天达峰、21 天仍高，50 kPa 与三维组延至 21 天才升高（Fig.2A）
+
+② 2 kPa 的 NANOG、SOX-2 从 7 天升至 21 天最高，OCT-4 在 14 天达峰（Fig.3A–C）
+
+③ 三维组 21 天 HAT-1、HDAC-1、XRCC5 与 P16 显著升高（Fig.3G,H, S3）
+
+④ SA-β-gal 阳性率 2 kPa 为 7 天约 40%、14 天约 60%、21 天约 40% 最低，培养板 21 天约 80%（Fig.S3）
+
+⑤ 2 kPa 的 p65 核定位 14 天显著升高、21 天回落（P<0.05，Fig.4C）
+
+⑥ 单因素方差加 Tukey，每组三个复孔。",,以聚二甲基硅氧烷（PDMS）制备 2 kPa 与 50 kPa 薄膜及 50 kPa 多孔支架，纤连蛋白包被，接种人牙髓干细胞，预培养 7 天后转入牙本质诱导。2 kPa 组 Osteocalcin、DSPP 与 DMP-1 于 14 天达峰、21 天仍高，NANOG 与 SOX-2 在 21 天最高，SA-β-gal 阳性率 21 天最低。50 kPa 与三维组相应指标至 21 天才升高。2 kPa 组 p65 核定位于 14 天增强、21 天回落，指向 NF-κB 通路，原文未做通路抑制实验。三维支架实测 22±5 kPa，与图注标称的 50 kPa 不符。该研究为二维与三维体外模型，未做在体验证。,硬促衰老,,作者未在摘要中列局限；判断：单一商品化细胞来源（Lonza）、仅两档 2D 刚度，缺在体验证,固化比与培养条件细节因此缺失
+A6-06,A6 炎症与分泌信号,原始研究,2025,Journal of Endodontics,"Ghaffari M, Shrestha A（2 人）",Optimizing stem cell expansion: the role of substrate stiffness in enhancing dental pulp stem cell quiescence and regeneration,优化干细胞扩增：基底刚度在促进牙髓干细胞静息与再生中的作用,10.1016/j.joen.2025.01.004,聚二甲基硅氧烷薄膜与三维盐析多孔支架，纤连蛋白包被,"① 三维支架加碳酸氢钾 1 g 致孔、1 M HCl 浸 7 天去盐，孔隙率 82.4±2.1%、孔径 310±63 µm，SEM 测孔径后用 ImageJ 统计
+
+② 紫外与 70%–80% 乙醇灭菌，再以纤连蛋白包被 45 min。",PDMS 基础液与固化剂按比例混合调模量，二维设 2 kPa 与 50 kPa，三维名义 50 kPa。刚度靠配比调，压缩用 Instron 100 N 载荷、1 mm/s、10% 形变取应力-应变线性段斜率；三维经等效模量分析给出 0.46–46.9 kPa 的力学异质性。二维两档的实测均值与误差原文未给，更接近设计标称值。,人牙髓干细胞 hDPSC（Lonza），MEM α + 10% FBS + 1% 抗生素，37 ℃、5% CO2；按 6×10³ cells/cm² 接种，培养 7 或 14 天，每 3 天换液,"① 材料制备：PDMS 按配比制 2 kPa、50 kPa 薄膜与三维多孔支架，纤连蛋白包被。
+
+② 细胞分组：hDPSC 按 6×10³ cells/cm² 接种四组，含对照板，培养 7 或 14 天。
+
+③ 指标检测：SA-β-gal 计数、phalloidin 免疫荧光、RT-qPCR 测干性与衰老基因。
+
+④ 形态分析：Imaris 量化核形态与 p65 核质分布，比较静息与衰老差异。","① 50 kPa 在二维与三维均使细胞核增大、SA-β-gal 阳性率与染色质凝聚升高（Fig.2A,B）
+
+② 衰老以对照板最高、50 kPa 居中、2 kPa 与三维最低
+
+③ p16INK4A 在 2 kPa 上从 7 天到 14 天显著升高（P<0.05），对照板与 50 kPa 两时间点无差异
+
+④ BMI-1 与 NANOG、SOX-2、OCT-4 在 14 天高于硬基底与对照板（P<0.05）
+
+⑤ 2 kPa 上 p65 核转位增强、NF-κB 通路基因上调
+
+⑥ 百分比与倍数以柱状图给出，摘要未列具体数值
+
+⑦ 统计先做 Shapiro-Wilk 检验，再用单因素方差分析与 Tukey。",,以聚二甲基硅氧烷（PDMS）制备 2 kPa 与 50 kPa 薄膜及三维多孔支架，纤连蛋白包被，接种人牙髓干细胞，观察 7 天与 14 天的静息、干性与衰老状态。50 kPa 在二维与三维条件下均使细胞核增大、SA-β-gal 阳性率与染色质凝聚上升。2 kPa 组衰老程度最低，BMI-1 升高，第 14 天 NANOG、SOX-2、OCT-4 与 c-MYC 高于硬基底与对照板。2 kPa 组 p65 核转位增强，NF-κB 通路基因同步升高。p16INK4A 在 2 kPa 上随时间升高，与衰老程度最低的结果不一致。,硬促衰老,,作者自述 p16INK4A 的解读需谨慎（其升高未必等同促衰老）；不足在于仅两档 2D 刚度与单一商品细胞来源，缺在体扩增验证,
+A6-07,A6 炎症与分泌信号,原始研究,2025,GeroScience,"Du H 等 18 人：Du H, Rose JP, Bons J, Guo L, Valentino TR, Wu F, Burton JB, Basisty N, Manwaring-Mueller M, Makhijani P, Chen N, Chang V, Winer S, Campisi J, Furman D, Nagy A, Schilling B, Winer DA",Substrate stiffness dictates unique doxorubicin-induced senescence-associated secretory phenotypes and transcriptomic signatures in human pulmonary fibroblasts,基底刚度决定人肺成纤维细胞多柔比星诱导衰老相关分泌表型与转录组特征,10.1007/s11357-025-01507-x,聚二甲基硅氧烷水凝胶涂层，纤连蛋白包被，二维基底,"① 纤连蛋白 1 µg/mL 于 PBS、37 ℃ 包被 1 h，随后洗两遍
+
+② 原文注明两档均经 AFM 验证（引文献 17 方法），但未给验证数值、标准差与重复数。",Sylgard 527 的 A、B 两组分按比例混合，2 kPa 组 A:B 为 1.2、50 kPa 组为 0.3，60 ℃ 固化 24 h，直接聚合在聚苯乙烯培养板上成涂层。刚度靠 A:B 混合比调，两档相差约 25 倍，分别对应生理肺与纤维化肺；对照为塑料培养板，约 3 GPa，属超生理量级，不与 kPa 档按等距尺度比较。,人原代肺成纤维细胞 IMR-90,"① 材料制备：Sylgard 527 按 A:B 1.2 与 0.3 在板上固化，纤连蛋白包被。
+
+② 细胞分组：人肺成纤维细胞 IMR-90 铺于 2 kPa、50 kPa 与塑料三档。
+
+③ 衰老诱导：多柔比星 50、100、250 nM 处理 24 h，6 天后染色。
+
+④ 指标检测：SA-β-gal 染色与 EdU 计数，qPCR 测 CDKN1a／2a／2b，4 天生长曲线。
+
+⑤ 分泌组：无血清 24 h 收集条件培养基，DIA 质谱与转录组分析。
+
+⑥ 在体验证：小鼠博来霉素纤维化模型 p21 免疫组化，人 ILD 单细胞数据元分析。","① 250 nM 多柔比星处理 24 h、6 天后染色，2 kPa 上 SA-β-gal 阳性率低于塑料板（n=6，p<0.0001，Fig.1A）
+
+② 50 nM 与 100 nM 下塑料板的 SA-β-gal 活性同样高于 2 kPa（n=5，Fig.1D）
+
+③ CDKN1a（p21）mRNA 随基质变硬呈升高趋势（n=3，Fig.1C）
+
+④ EdU 计数见 Fig.1B
+
+⑤ 4 天生长曲线显示各剂量下 2 kPa 与塑料无差异（n=4），排除增殖速率解释
+
+⑥ 高刚度驱动独特分泌谱与转录特征、富集胶原蛋白，2 kPa 独有上调 GPC6 与 MASP1
+
+⑦ 统计用非配对 t 检验，误差棒为 SEM。",,以 Sylgard 527 在培养板上固化形成 2 kPa 与 50 kPa 水凝胶涂层，纤连蛋白包被，并以约 3 GPa 的塑料板作对照，培养人肺成纤维细胞 IMR-90。多柔比星 250 nM 处理 24 h、6 天后检测，2 kPa 组 SA-β-gal 阳性率低于塑料板（n=6，P<0.0001），50 与 100 nM 剂量下趋势一致。CDKN1a mRNA 随基底变硬而升高。高刚度组呈现独特分泌谱与转录特征并富集胶原，2 kPa 组独有 GPC6 与 MASP1 上调。两档刚度虽经原子力显微镜验证，原文未给数值与重复数。,硬促衰老,,判断：只用单一细胞系 IMR-90、分泌组基于体外条件培养基，刚度仅三档且塑料远超生理范围,"期刊卷页信息：GeroScience 2025, 47:3941–3963"
+A6-08,A6 炎症与分泌信号,原始研究,2024,Journal of Biomedical Materials Research Part A,"Gresham RCH 等 8 人：Gresham RCH, Filler AC, Fok SW, Czachor M, Schmier N, Pearson C, Bahney C, Leach JK",Compliant substrates mitigate the senescence associated phenotype of stress induced mesenchymal stromal cells,柔性基底减轻应激诱导间充质基质细胞的衰老相关表型,10.1002/jbm.a.37657,商品化聚丙烯酰胺水凝胶基底，胶原 I 共价接枝，二维基底,"① 取 Matrigen easy coat 50 kPa 聚丙烯酰胺基底，经酰胺-醌反应共价接枝 10 µg/cm² 大鼠尾胶原 I，偶联 1 h 后接种，细胞按 2×10⁴ cells/cm² 铺板
+
+② 刚度只有一档 50 kPa，为厂家标称，原文未做压痕或流变复测，无实测均值、误差与批次差异
+
+③ 对照为胶原包被的组织培养塑料，正文写约 1 GPa，同为标称
+
+④ 因无低刚度组，给不出配比到 kPa 的逐档对应，只能读作固定 50 kPa 与塑料的对比，跨度大且中间无锚点。",取 Matrigen easy coat 50 kPa 聚丙烯酰胺基底，经酰胺-醌反应共价接枝 10 µg/cm² 大鼠尾胶原 I，偶联 1 h 后接种，细胞按 2×10⁴ cells/cm² 铺板。刚度只有一档 50 kPa，为厂家标称，原文未做压痕或流变复测，无实测均值、误差与批次差异；对照为胶原包被的组织培养塑料，正文写约 1 GPa，同为标称。因无低刚度组，给不出配比到 kPa 的逐档对应，只能读作固定 50 kPa 与塑料的对比，跨度大且中间无锚点。,人骨髓来源间充质基质细胞 MSC：健康组（MSC）、10 Gy 照射应激诱导衰老组（siMSC）、以及健康与衰老 3:1 混合组（MSC + siMSC，含 25% 衰老细胞）,"① 材料制备：取 50 kPa 商品化 PA 基底，共价接枝 10 µg/cm² 大鼠尾胶原 I。
+
+② 细胞分组：人骨髓 MSC 分健康、10 Gy 照射诱导衰老、3:1 混合三组。
+
+③ 培养与干预：三组在 GM 与 OM 两种培养基下培养，第 2 周取样。
+
+④ 指标检测：γH2AX 与 p21 免疫荧光定量，qPCR 测 CDKN2A、CDKN1A，测 SASP。
+
+⑤ 功能验证：条件培养基促成骨细胞矿化，alamarBlue 与 caspase 3/7 测活性。","① 50 kPa 上 siMSC 的 γH2AX 较 TCP 显著降低（Fig.3B，n=3）
+
+② SASP 九种可测蛋白中八种在 50 kPa 显著下降（Fig.5A，P<0.001，n=4），混合群与健康 MSC 无差异
+
+③ p21 蛋白定量无显著差异（Fig.6B），CDKN2A 各组相近，CDKN1A 在 siMSC-50 kPa 最高（正文又称软基底使其趋势升高，表述自相矛盾），EGFR 在 siMSC-50 kPa 近三倍（Fig.6C–E）
+
+④ YAP 核转位无差异（Fig.7B）
+
+⑤ siMSC 条件培养基促成骨细胞矿化高于 TCP 来源（Fig.7E）
+
+⑥ 双因素方差分析，P<0.05。",,以 50 kPa 商品化聚丙烯酰胺（PA）基底共价接枝 10 µg/cm² 大鼠尾胶原 I，与胶原包被的组织培养塑料对照，培养人骨髓间充质基质细胞（MSC），分健康、10 Gy 照射衰老与 3:1 混合三组。50 kPa 组衰老相关分泌表型九种可测蛋白中八种下降（P<0.001，n=4），γH2AX 亦降低。p21、CDKN2A 与 CDKN1A 无统计学差异，提示该基底作用于分泌与 DNA 损伤而非细胞周期阻滞，衰老细胞条件培养基促成骨矿化增多。该研究仅设一档刚度，未做低刚度对照。,硬促衰老,,作者自述仅用单一 50 kPa 刚度、骨髓腔刚度随年龄异质，需刚度梯度库；判断：2D 培养、应激诱导衰老不等同复制性衰老,
+A6-09,A6 炎症与分泌信号,原始研究,2023,American Journal of Physiology-Heart and Circulatory Physiology,"Felisbino MB 等 8 人：Felisbino MB, Rubino M, Travers JG, Schuetze KB, Lemieux ME, Anseth KS, Aguado BA, McKinsey TA","Substrate stiffness modulates cardiac fibroblast activation, senescence and proinflammatory secretory phenotype",基底刚度调控心脏成纤维细胞活化、衰老与促炎分泌表型,10.1152/ajpheart.00483.2023,聚乙二醇水凝胶，硫醇-烯与光二聚两套体系，二维薄膜,"① PEG-Nb 体系用 8 臂 40 kDa 前体 4% 与 10%（w/v）、5 kDa 二硫醇、0.99:1 硫醇-烯比、2 mM CRGDS、1.7 mM LAP，365 nm 4 mW/cm² 照 3 min 交联
+
+② PEG-Ant 体系用 8 臂 20 kDa、13% 前体、1 mM Ant-GRGDS，4.4 mW/cm² 照 4 min 27 s 光聚合。",刚度靠前体浓度与光交联密度调：PEG-Nb 的 4% 与 10% 经平行板流变得 E=6 与 41 kPa；PEG-Ant 得 4.2±0.6 kPa，二次以 10 mW/cm² 照 80 s 升至 25.6±4.0 kPa，静态胶 6.4±2.6 与 36.7±9.0 kPa。均为杨氏模量，由 G′ 按 E=2G′(1+ν)、ν=0.5 换算。,"成年大鼠心室成纤维细胞（ARVFs）；在 TCPS 上传代至 P2 或 P5（转接水凝胶后计为 P3 与 P6），按 100,000 cells/孔接种","① 材料制备：两套 PEG 前体光交联成 4 kPa 与 25 kPa 薄膜，肽配体共价接入。
+
+② 细胞分组：大鼠心室成纤维细胞在 TCPS 传至 P2／P5，转接软、硬胶与 TCPS。
+
+③ 动态硬化：培养 48 h 后原位二次光照，把 4 kPa 拉到 25 kPa，再养 2 天。
+
+④ 指标检测：SA-β-gal 定量，qRT-PCR 测 p16、p21，免疫荧光测 α-SMA 与 F-actin。
+
+⑤ 通路与测序：软胶上 p65 入核，BAY11-7082 阻断；P3 与 P6 做 RNA 测序与 IPA。","① P2 在软、硬胶上 α-SMA 与 F-actin 均降（Fig.2A,B），两种胶都促 P2 早衰、软胶最强（Fig.2C,D）
+
+② P2 软胶上 p16 未升而 p21 mRNA 升，P5 软胶使 p16、p21 同升（Fig.2E–J），P0 无反应（Fig.2K–N）
+
+③ P2 光硬化后 SA-β-gal 降、p21 显著回落而 p16 未达显著（Fig.3A–D），P5 无法逆转（Fig.3F–I）
+
+④ RNA-seq 中 P6 对 P3 上调 993、下调 784 个基因，P6 软胶对 TCPS 上调 992、下调 858（Fig.4B,5A）
+
+⑤ 软胶使 p65 入核，5 µM BAY11-7082 阻断 CXCL1、CX3CL1 诱导（Fig.6A–C）。",,以聚乙二醇（PEG）光交联水凝胶制备 4 kPa 与 25 kPa 两档，分别采用硫醇-烯与光二聚两套交联体系，共价接入肽配体，培养大鼠心室成纤维细胞。两档基底均使 α-SMA 与 F-actin 下降，即细胞去活化。二者又均促进 P2 代细胞早衰，以 4 kPa 组最强，p21 mRNA 升高而 p16 未升。培养 48 h 后原位二次光照将 4 kPa 升至 25 kPa，P2 代细胞 SA-β-gal 与 p21 回落，P5 代细胞无此变化。4 kPa 组 p65 入核，BAY11-7082 可阻断 CXCL1 与 CX3CL1 诱导。低刚度同时导致去活化与早期衰老启动。,软促衰老,,作者自述 12 mm 凝胶生长面积有限、细胞匀浆蛋白量常低于免疫印迹检测阈值，需在成本与可操作性间权衡；不足在于仅大鼠 ARVF 与两档刚度，缺在体验证,
+A6-10,A6 炎症与分泌信号,学位论文,2021,University of Groningen（学位论文）,Blokland KEC（1 人，博士学位论文）,The ECM as a driver of fibroblast senescence and disrupted epithelial repair in IPF,细胞外基质作为 IPF 中成纤维细胞衰老与上皮修复障碍的驱动因素,10.33612/diss.177953737,原文未交代（摘要仅称模拟 IPF 刚度的基质）,原文原文未交代。,摘要只写用模拟 IPF 肺组织刚度的基质，没有给成分、配比、交联与固化条件，也没说表面是否包被蛋白。刚度靠什么调、每档多少 kPa 同样缺，既无实测值也无测量方法，误差与重复数都没有，因此无法判断硬基质与传统塑料培养皿差多少，也无法核对档位。,人肺成纤维细胞（IPF 与非 IPF 来源）及肺泡上皮细胞（摘要所述）；供体、代次与培养条件原文未交代,"① 材料准备：取模拟 IPF 肺组织刚度的硬基质，或以 IPF／非 IPF 成纤维细胞沉积的 ECM 作底物。
+
+② 细胞与分组：人肺成纤维细胞按 IPF 与非 IPF 来源分开培养，另设肺泡上皮细胞。
+
+③ 指标检测：测 α-SMA、collagen 1α1、fibulin-1、IL-6、decorin 与衰老标志物。
+
+④ 上皮验证：评估成纤维细胞衰老对肺泡上皮细胞增殖与迁移的影响。","① 目录显示研究分三部分：第三章题为「硬基质诱导促纤维化反应但不诱导衰老」，第四章题为「细胞衰老的调控与促纤维化成纤维细胞沉积的 ECM 无关」
+
+② 据此，硬基质驱动的是促纤维化表型，而衰老程序与之一并解耦
+
+③ 该判断基于章节题名，需正文核实后再定方向。",,该博士论文以模拟特发性肺纤维化（IPF）肺组织刚度的基质，或以 IPF 与非 IPF 成纤维细胞沉积的细胞外基质（ECM）为底物，培养人肺成纤维细胞并与肺泡上皮细胞共培养。硬基质上调 α-SMA、collagen 1α1、fibulin-1、IL-6 与 decorin。IPF 来源 ECM 未改变衰老标志物，但升高 TGF-β1 与 CTGF。衰老及 IPF 成纤维细胞降低上皮细胞增殖，成纤维细胞存在时则促进其迁移。原文原文未交代刚度数值与统计量，硬基质是否诱导衰老在摘要与章节题名间表述不一。,硬促衰老,,作者未在摘要中列局限,
+A7-02,A7 线粒体与自噬,原始研究,2026,Cells,"An JY 等 8 人：An JY, Jang SW, Goo YD, Kim JH, Kim DH, Park SA, Warkiani ME, Lee JH；通讯作者未在抽取片段中标出",Reversible mechano-regulation of cellular senescence: effects of substrate stiffness on cells,细胞衰老的可逆力学调控：基底刚度对细胞的作用,10.3390/cells15151380,聚丙烯酰胺水凝胶，二维基底，表面 I 型胶原包被,"① 以丙烯酰胺与亚甲双丙烯酰胺共聚成胶，软胶取 40% 丙烯酰胺 1.25 mL 加 2% 双丙烯酰胺 0.75 mL，硬胶取 2 mL 加 1.32 mL，终浓度 20.2% 与 33.6%，APS 与 TEMED 催化聚合
+
+② 成胶后 I 型胶原 60 μL 过夜包被。",刚度由两组分终浓度决定，20.2% 约 4 kPa、33.6% 约 19 kPa，数值来自 UTM 压缩试验（20 kgf、1 mm/min、4×2 mm 样、n=12），报 mean±SEM，为杨氏模量。,HEK293（人胚肾 293 细胞）；12 孔板 5×10⁴ 细胞/孔，培养 4 天；代次与供体原文未交代,"① 按 20.2% 与 33.6% 配比聚合两档水凝胶，胶原包被后平衡
+
+② HEK293 以 5×10⁴/孔接种 12 孔板，设对照、19 kPa、4 kPa 三组
+
+③ 各组培养 4 天，另做硬软切换实验看衰老表型能否逆转
+
+④ SA-β-gal 染色配合 ImageJ 阈值法测阳性面积占比
+
+⑤ qPCR 测 TP53、CDKN1A 与自噬基因，荧光成像测铺展面积","① SA-β-gal 阳性面积占比：常规培养皿对照 20.85%、19 kPa 12.89%、4 kPa 1.26%（Fig.3，n=3，one-way ANOVA 加 Holm–Sidak，***p<0.001）
+
+② 4 kPa 上增殖最慢
+
+③ 自噬基因相对变化：ULK1 升 411.4%、MAP1LC3B 升 365.4%、ATG14 升 296.2%、BECN1 升 155.4%，SQSTM1 降 52.9%（Fig.6）
+
+④ 软基底上 SIRT1、AMPK 上调，TP53、CDKN1A、MKI67 下调。",,以 4 kPa 与 19 kPa 两档聚丙烯酰胺水凝胶培养 HEK293 细胞，对照组为常规培养，观察基质刚度对衰老与自噬的影响。SA-β-gal 阳性面积占比分别为对照 20.85%、19 kPa 组 12.89%、4 kPa 组 1.26%，软基质组最低。软基质上 ULK1、MAP1LC3B、ATG14 与 BECN1 表达升高 155%–411%，SQSTM1 下降 52.9%。将细胞由硬基质移至软基质，衰老表型可部分回退，但软基质上增殖速率最低。结果提示低刚度经自噬途径减轻 HEK293 细胞衰老。该研究为二维基底、单一细胞系，未做在体验证。,硬促衰老,,仅 HEK293 一种细胞系，非原代、未做衰老诱导；以 SA-β-gal 面积占比为主要终点；软基底上增殖下降被作者解释为可能转向静息。,
+A7-03,A7 线粒体与自噬,原始研究,2025,Cell Proliferation,"Wang K 等 8 人：Wang K, Ho C, Li X, Hou J, Luo Q, Wu J, Yang Y, Zhang X；通讯作者未在抽取片段中标出","Matrix stiffness regulates mitochondria-lysosome contacts to modulate the mitochondrial network, alleviate the senescence of MSCs",基质刚度调控线粒体—溶酶体接触以改变线粒体网络并减轻间充质干细胞衰老,10.1111/cpr.13746,原文未交代：仅知为刚度可调的基质，种类与形态未说明,所挂 PDF 实为另一篇论文，配制、成型与标定均无法核对。,原文未交代：摘要未给聚合物种类、交联剂与配比，成型固化方式、表面处理与包被蛋白均无交代，刚度靠什么参数调、调成几档也未说明。可确认的只有按刚度分组、以原子力显微镜与单细胞 RNA 测序观察这一框架，全文未给 kPa 数值、误差与重复次数，刚度如何标定同样缺失。,原文未交代,"① 按基质刚度设软、硬两组，接种间充质干细胞培养
+
+② 加线粒体—溶酶体接触抑制剂 ML282，与未处理组对照
+
+③ 单细胞 RNA 测序比较各组转录组差异
+
+④ 原子力显微镜测基质刚度
+
+⑤ 观察接触位点数、线粒体氧化应激与外周分裂","① 摘要层面可摘录的只有方向性结论：老年个体基质刚度下降，伴 MSC 衰老与成骨能力减弱
+
+② 低刚度下线粒体—溶酶体接触增多，线粒体氧化应激与外周分裂加剧，衰老加速
+
+③ 软基质下细胞骨架重排使溶酶体移动加快
+
+④ 接触抑制剂 ML282 经恢复线粒体网络与功能减轻 MSC 衰老
+
+⑤ 原文未给数值、倍数、P 值或样本量，也没有图号。",,以刚度可调的基质培养间充质干细胞，分软、硬两组，并加入线粒体—溶酶体接触抑制剂 ML282 作对照。老年个体基质变软，间充质干细胞衰老程度升高，成骨能力下降。低刚度条件下线粒体—溶酶体接触位点增多，线粒体氧化应激与外周分裂加剧，衰老进程加快。ML282 恢复线粒体网络后衰老减轻。该结果与多数硬基质促衰老的报道方向相反，作者据此认为刚度效应取决于细胞类型。原文仅见摘要，未给出 kPa 数值、误差与统计量。,软促衰老,,无法核实作者自述局限（无全文）；以单细胞测序与 AFM 为主的关联证据，缺少刚度特异性阻断实验。,
+A7-04,A7 线粒体与自噬,原始研究,2025,Aging Cell,"Zeng X 等 9 人：Zeng X, Li J, Wang J, Zhang J, Wang Y, Wang Y, Wang Y, Tian L, Zhu Z；通讯作者未在抽取片段中标出",Matrix stiffness promotes DRP1-mediated myofibroblast senescence to drive silica-induced pulmonary fibrosis,基质刚度经 DRP1 介导的肌成纤维细胞衰老推动硅尘诱导的肺纤维化,10.1111/acel.70275,脱细胞小鼠肺基质切片，天然三维 ECM 基底,方法段写 mean±SD、图注写 mean±SEM，两处不一致。,刚度不靠配方调配，由硅尘气管滴注 0、4、8 周改变肺基质自身力学性质，取肺组织经肺动脉灌流脱细胞，切 10 μm 冰冻片，按来源分低、中、高三档，无外源交联剂，细胞直接种于切片，未做包被。刚度以 AFM 力映射标定，每组 16 点、n=16，结果只给热图与箱线图，正文与图注均未给 kPa 数值与误差，仅注明组间差异有统计学意义,原代新生小鼠肺成纤维细胞与 NIH/3T3；经 TGF-β1 诱导活化为肌成纤维细胞；体内用 p16 启动子驱动 mRFP 的衰老报告小鼠,"① 硅尘气管滴注 0、4、8 周建模，取肺组织脱细胞制冰冻切片
+
+② 原代肺成纤维细胞经 TGF-β1 活化为肌成纤维细胞
+
+③ 细胞接种于低、中、高三档基质切片，培养 48 h
+
+④ 加 MitoQ10 干预，与未处理组平行比较
+
+⑤ AFM 测基质模量，免疫荧光测 p16/mRFP、Ki67 与 SA-β-gal
+
+⑥ 体内用 p16-mRFP 报告小鼠，流式分选衰老肌成纤维细胞","① Ki67 阳性率随刚度升高而下降（Fig.3g,h，***p<0.001，n=6）
+
+② 高刚度组 p53（n=6）、p21、p16、磷酸化 Rb（n=3）升高，SA-β-gal 增加（Fig.3i,j、Fig.6c）
+
+③ 衰老报告小鼠流式显示 mRFP⁺ 肌成纤维细胞在硅尘肺内蓄积（Fig.2c）
+
+④ 高刚度上调 DRP1，线粒体碎片化、mtROS（n=3）与 γ-H2AX（n=5）升高，MitoQ10 可回落（n=3）
+
+⑤ 衰老细胞条件培养基促进成纤维细胞活化与胶原沉积（Fig.4）
+
+⑥ 普通成纤维细胞增殖随刚度升高而增加，方向相反。",,以硅尘气管滴注 0、4、8 周的小鼠肺制备脱细胞基质切片，按来源分低、中、高三档，接种经 TGF-β1 活化的原代肺肌成纤维细胞，培养 48 h。滴注时间延长，肺基质刚度升高。高刚度组 Ki67 阳性率下降，p16、p21、磷酸化 Rb 与 SA-β-gal 升高。DRP1 上调引起线粒体碎片化与 mtROS 蓄积，MitoQ10 可减轻上述改变。衰老肌成纤维细胞的分泌物又促进邻近成纤维细胞活化。原文以热图与箱线图给出刚度分档，原文未交代 kPa 数值。,硬促衰老,,脱细胞基质在改变刚度的同时也改变配体与生化组成，力学效应难以单独分离；体外仅培养 48 h；作者未讨论成纤维细胞与肌成纤维细胞增殖方向相反的差异。,
+A7-05,A7 线粒体与自噬,原始研究,2025,International Journal of Molecular Sciences,"Guvatova ZG 等 10 人：Guvatova ZG, Kudasheva ER, Efremov YM, Timashev PS, Fedorova MS, Pudova EA, Snezhkina AV, Kudryavtseva AV, Kobelyatskaya AA, Moskalev AA；通讯 Moskalev AA（原文标注 *）",Changes in gene expression patterns in young and senescent fibroblasts in glycated three-dimensional collagen matrices,糖化三维胶原基质中年轻与衰老成纤维细胞的基因表达模式变化,10.3390/ijms26104769,I 型胶原三维凝胶，细胞包埋其中,"① 胶原母液稀释至 10 mg/mL，0.2 N NaOH 中和后与培养基混成 5 mg/mL，混入细胞后聚合 1 h 形成三维包埋
+
+② 聚合后换含 D-核糖培养液处理 5 天，浓度 0、15、30 mM。",刚度靠 D-核糖经糖化交联调节。流变学用 Physica MCR 302，0.1% 应变下做 0.1–30 Hz 频率扫描，取储能模量 G′（n=3）；G′ 属剪切模量，不与杨氏模量比较。G′ 随核糖浓度上升，多数组间不显著，正文未列 Pa 值。,人真皮成纤维细胞 HdFb（d75），来源为 N.K. Koltzov 发育生物学研究所细胞库；第 12 代与第 20 代；EMEM＋10% FBS＋1% 青霉素/链霉素，37 ℃、5% CO₂,"① 胶原中和后混入 HdFb 聚合 1 h，形成三维包埋凝胶
+
+② 设 P12 与 P20 两代细胞，各配 0、15、30 mM 核糖
+
+③ 核糖处理 5 天后改无核糖培养液，培养 10 与 17 天
+
+④ 流变学测储能模量 G′，荧光法测 AGEs 累积
+
+⑤ RNA 测序做差异表达分析，qPCR 验证关键基因","① 差异表达基因数（|LogFC|≥1、LogCPM>1、FDR<0.05
+
+② 图注写 LogCPM>0.5，与正文冲突）：15 mM 核糖使年轻细胞 36 个、衰老细胞 772 个基因改变，30 mM 分别为 556 与 1396 个（Fig.4）
+
+③ 荧光性 AGEs 与 G′ 随核糖浓度剂量依赖上升，糖化结束后 AGEs 仍累积，第 17 天 30 mM 达峰（Fig.2）
+
+④ SASP 基因与 CDKN1A 上调，LMNB1、EZH2 下降
+
+⑤ 第 10 天变化幅度大于第 17 天。",,将 I 型胶原中和后与培养基混合至 5 mg/mL，包埋人真皮成纤维细胞聚合 1 h 形成三维凝胶，再以 0、15、30 mM D-核糖处理 5 天，换无核糖培养液后培养 10 天与 17 天。核糖浓度升高，AGEs 累积与储能模量 G′ 同步上升，多数组间差异不显著。15 mM 下年轻与衰老细胞分别有 36 个和 772 个基因差异表达，30 mM 下为 556 个和 1396 个，第 10 天反应强于第 17 天。G′ 属剪切模量，未换算为杨氏模量。,硬促衰老,硬促衰老（糖化交联提高基质刚度并上调 SASP；刚度与 AGEs 生化信号未分离）,多数组刚度升高未达统计学显著，力学结论偏弱；糖化的生化配体改变与刚度效应混杂，无法单独归因；仅一种细胞、单一供体（d75）。,
+A7-06,A7 线粒体与自噬,原始研究,2024,Bone Research,"Fu B 等 9 人：Fu B, Shen J, Zou X, Sun N, Zhang Z, Liu Z, Zeng C, Liu H, Huang W；共同通讯 Liu H、Huang W（原文标注 ✉）",Matrix stiffening promotes chondrocyte senescence and the osteoarthritis development through downregulating HDAC3,基质硬化经下调 HDAC3 促进软骨细胞衰老与骨关节炎进展,10.1038/s41413-024-00333-9,聚二甲基硅氧烷（PDMS）二维基底，厚 1 mm,"① Sylgard 184 基胶与固化剂按 40:1、10:1、5:1（w/w）配比，脱气后浇入培养皿铺平，60 ℃ 固化 2 h、厚 1 mm
+
+② 乙醇浸泡 3 h 灭菌，PBS 洗 3 次后纤连蛋白包被。",刚度由基胶与固化剂配比调节，三档经 AFM 测得约 180、750、1515 kPa（n=5），为弹性模量。体内以 AFM（n=20）测胫骨平台软骨：DMM 术后 4 周 537.9 kPa、8 周 1040.5 kPa，为正常的 3 倍与 6 倍。,原代小鼠软骨细胞（分离步骤原文未说明）；DMEM-F12＋15% FBS，每日换液，刺激前无血清饥饿 24 h；体内 C57BL/6 小鼠 DMM 模型,"① 三档 PDMS 基底经乙醇灭菌、PBS 洗后纤连蛋白包被
+
+② 原代小鼠软骨细胞接种，无血清饥饿 24 h 后刺激
+
+③ 分 24、48、72 h 三个时点，比较三档刚度
+
+④ AFM 测基底与软骨模量，SA-β-gal 与免疫荧光测衰老标志
+
+⑤ 免疫共沉淀与透射电镜查 PINK1/Parkin 互作与自噬体
+
+⑥ 体内 DMM 模型 4、8 周，关节腔注射 AAV-HDAC3 验证","① DMM 术后 4、8 周软骨模量 537.9 与 1040.5 kPa，约为正常 3 倍与 6 倍（n=20）
+
+② SA-β-gal 比例在 40:1、10:1、5:1 三档随刚度升高（24 到 72 h，n=5）
+
+③ p16、p21、p53 随刚度升高（Fig.1i,j）
+
+④ HDAC3 下调，Parkin 乙酰化升高、PINK1 与 Parkin 互作增强（Fig.6e）
+
+⑤ MFN1/2 下降、DRP1 上升（Fig.3）
+
+⑥ 注射 AAV-HDAC3 后 p16、p21、p53 回落、OARSI 评分降低（Fig.5）。",,以 40:1、10:1、5:1 配比的 PDMS 制备 180、750、1515 kPa 三档基底，包被纤连蛋白后接种原代小鼠软骨细胞，并于 DMM 术后 4、8 周取胫骨平台软骨。AFM 测得术后软骨模量由 537.9 kPa 升至 1040.5 kPa，分别为正常的 3 倍与 6 倍。高刚度基底上 SA-β-gal 阳性比例升高，p16、p21、p53 上调，HDAC3 下降，PINK1/Parkin 介导的线粒体自噬过度激活。关节腔注射 AAV-HDAC3 可部分逆转上述表型，提示该过程经 HDAC3—Parkin 轴实现。该研究仅设三档基底，未验证人软骨细胞。,硬促衰老,,仅小鼠原代软骨细胞与 DMM 模型；PDMS 刚度区间（180–1515 kPa）整体偏硬、与正常软骨量级的对应关系作者未充分讨论；高刚度端超出常见生理范围，软端对照代表性有限。,"同文重复已合并：2023 Research Square 预印本（DOI 10.21203/rs.3.rs-3714960/v1，item H4NL6L4W，年份 2023，作者顺序 Huang W, Fu B 等 7 人）与本行同一工作，本行取 Bone Research 2024 正式版字段"
+A7-08,A7 线粒体与自噬,原始研究,2023,The FASEB Journal,"He H 等 11 人：He H, Zeng B, Wu X, Hou J, Wang Y, Wang Y, Lin Y, Wu P, Zheng C, Yin H, Wang N；通讯作者未在抽取片段中标出",Higher matrix stiffness promotes VSMC senescence by affecting mitochondria–ER contact sites and mitochondria/ER dysfunction,更高基质刚度经影响线粒体—内质网接触位点及线粒体/内质网功能障碍促进血管平滑肌细胞衰老,10.1096/fj.202301198RR,聚丙烯酰胺水凝胶，二维基底，软硬两档,"① 40% 丙烯酰胺加 2% 双丙烯酰胺，APS 与 TEMED 催化，软档 1.25/0.75 mL、硬档 2.5/0.75 mL，VSMC 种于胶面
+
+② 方法段另称种在 matrigel 上，与 PAAm 不一致，包被未给。",刚度靠体积配比调节，两档按文献预期值 4.47 与 16.70 kPa，未自行标定，无实测值与误差，未说明是杨氏还是剪切模量。AFM 只测人腹主动脉冰冻切片（n=16），未给 kPa 数值，数据报 mean±SD。,血管平滑肌细胞（VSMC）；种属、来源与代次原文未说明；组织学部分用人腹主动脉样本,"① 按体积配比聚合软、硬两档 PAAm 水凝胶
+
+② 小鼠 VSMC 接种两组，硬基质模拟老化与 AAA 硬化
+
+③ 棕榈酸加重处理，CI-981 干预后与对照组比较
+
+④ 免疫荧光与 Western blot 测 p16、p21、p53 与 pRB
+
+⑤ PLA 量化线粒体—内质网接触，流式测 ROS 与膜电位
+
+⑥ 生物信息学分析 AAA 小鼠 VSMC 差异基因富集通路","① 硬基质组 p16、p21、p53 蛋白升高、pRB 降低，p16、p21、IL-6、IL-8 mRNA 升高，SA-β-gal 阳性细胞增加（Fig.2）
+
+② 线粒体与内质网共定位下降、PLA 评分降低（Fig.3B，n=30）
+
+③ ROS 最大荧光强度升高，JC-1 单体比例由 15.9% 升到 31.1%，加棕榈酸后 42.9%（Fig.4D,E，n=3，**p<0.01、***p<0.001）
+
+④ 抗氧化基因下调、ER 应激基因与 CHOP 上调（Fig.5）
+
+⑤ 棕榈酸加重、CI-981 逆转（Fig.6）。",,以软、硬两档聚丙烯酰胺水凝胶（4.47 与 16.70 kPa）培养小鼠血管平滑肌细胞，模拟腹主动脉瘤中的基质硬化，并以棕榈酸加重、CI-981 干预。硬基质组 p16、p21、p53 与 IL-6、IL-8、SA-β-gal 均升高。线粒体—内质网接触减少，活性氧升高，JC-1 单体比例由 15.9% 升至 31.1%，加入棕榈酸后达 42.9%。两档刚度取文献预期值，未自行标定，原文亦未说明其为杨氏模量还是剪切模量。该研究未做在体验证。,硬促衰老,,机制链条以相关性指标（MERC 间距、PLA 评分）为主，缺刚度特异性阻断实验。,
+A8-01,A8 DNA 损伤与端粒,原始研究,2024,Circulation Research,"Faleeva M 等 10 人：Faleeva M, Ahmad S, Theofilatos K, Lynham S, Watson G, Whitehead M, Marhuenda E, Iskratsch T, Cox S, Shanahan CM；通讯 Shanahan CM",Sox9 accelerates vascular aging by regulating extracellular matrix composition and stiffness,Sox9 通过调控细胞外基质成分与刚度加速血管老化,10.1161/CIRCRESAHA.123.323365,细胞来源脱细胞 ECM，二维铺展底物,"① 刚度不靠配比调配，由细胞自身合成：原代 VSMC 分年轻与衰老两代，各自体外产 ECM 后脱细胞，AFM 测刚度（年轻 n=352、衰老 n=354，各 3 个细胞批次），衰老 ECM 更硬，正文未给 kPa 数值
+
+② 外源对照分档明确：水凝胶 10 与 250 kPa，PDMS 1–60 kPa 与 500 kPa，包被塑料为 GPa 级最硬端，水凝胶聚合物种类原文未给
+
+③ Sox9 经腺病毒过表达与 shRNA 敲低双向操控后再测 ECM 刚度。",刚度不靠配比调配，由细胞自身合成：原代 VSMC 分年轻与衰老两代，各自体外产 ECM 后脱细胞，AFM 测刚度（年轻 n=352、衰老 n=354，各 3 个细胞批次），衰老 ECM 更硬，正文未给 kPa 数值。外源对照分档明确：水凝胶 10 与 250 kPa，PDMS 1–60 kPa 与 500 kPa，包被塑料为 GPa 级最硬端，水凝胶聚合物种类原文未给。Sox9 经腺病毒过表达与 shRNA 敲低双向操控后再测 ECM 刚度。,原代人血管平滑肌细胞（VSMC），年轻（early passage）与衰老配对；人主动脉样本取自年轻与老年患者；以腺病毒过表达或敲低 Sox9,"① 原代 VSMC 分年轻与衰老两代，体外合成 ECM 后脱细胞
+
+② 腺病毒过表达或 shRNA 敲低 Sox9，改变 ECM 成分
+
+③ 在脱细胞 ECM、水凝胶与 PDMS 上接种细胞并分组
+
+④ AFM 测 ECM 刚度，蛋白质组学分析基质成分
+
+⑤ 人主动脉切片免疫组化查 Sox9、p16 与钙化
+
+⑥ 免疫荧光测 p16、p21、IL6、γH2AX 与 EdU 掺入","① 人主动脉：Sox9 与钙化无关、与 p16 相关
+
+② 衰老细胞与硬基质上 Sox9 表达及核转位升高，1–60 kPa 内不响应、到 500 kPa 与塑料才升高（Fig.2I–M）
+
+③ 衰老 ECM 比年轻 ECM 硬（n=352/354）
+
+④ Sox9 过表达使年轻 ECM 变硬、纤维平行度下降（Fig.3C–E）
+
+⑤ 年轻 VSMC 接种于过表达 Sox9 的 ECM 后 p16、p21、IL6 升高，γ-H2AX 灶增多
+
+⑥ 衰老细胞接种于 Sox9 敲低的衰老 ECM 后 EdU 掺入回升而 DNA 损伤不变（Fig.4）。",,以原代血管平滑肌细胞自身合成的脱细胞细胞外基质为底物，分年轻与衰老两代，并用腺病毒过表达或 shRNA 敲低 Sox9 改变基质成分。外源对照包括 10 与 250 kPa 水凝胶、1–60 kPa 与 500 kPa 的 PDMS 以及包被塑料。衰老细胞来源的基质刚度高于年轻组。Sox9 在衰老细胞与硬基质上升高并向核内转位。刚度在 1–60 kPa 内细胞无明显反应，500 kPa 与包被塑料方引起变化。Sox9 过表达使年轻基质变硬，其上培养的年轻细胞 p16、p21、IL6 升高。,硬促衰老,,以细胞来源 ECM 为主要底物，刚度与配体/成分同时改变，力学效应难以单独归因；人主动脉样本量原文未交代。,同文重复已合并：2023 bioRxiv 预印本（DOI 10.1101/2023.05.03.539285，item H8JS85VP，题名用 ageing，年份 2023，作者 7 人）与本行同一工作，本行取 Circulation Research 2024 正式版字段
+A9-04,A9 ECM 重塑与交联,原始研究,2022,Frontiers in Pharmacology,"Blokland KEC 等 10 人：Blokland KEC, Nizamoglu M, Habibie H, Borghuis T, Schuliga M, Melgert BN, Knight DA, Brandsma CA, Pouwels SD, Burgess JK；通讯作者 Burgess JK（原文标注 *）",Substrate stiffness engineered to replicate disease conditions influence senescence and fibrotic responses in primary lung fibroblasts,复现疾病状态的基底刚度影响原代肺成纤维细胞的衰老与纤维化反应,10.3389/fphar.2022.989169,GelMA（明胶甲基丙烯酰化）水凝胶，二维基底,"① 三批 GelMA 合成后合并为单一批次，甲基丙烯酰化效率 88.22±1.32%，按 5% 与 8% 配比光交联成胶，细胞直接铺于凝胶表面，未见额外包被蛋白
+
+② 细胞实验 7 例供体）。",刚度靠 GelMA 浓度调，5% 得软组、8% 得硬组。流变实测软组 3.94±0.87 kPa、硬组 11.34±3.82 kPa（mean±SD，n=3；原文记作 ±5 与 ±15 kPa，是约数不是误差范围。,人原代肺成纤维细胞，取自 UMCG 手术切除的正常肺组织，7 名供体（6 女 1 男，平均 51.6±7.87 岁，FEV1/FVC 均高于 70%，4 例现吸烟、2 例既往吸烟、1 例不吸烟），使用第 3–5 代，常规支原体 PCR 检测,"① 合成 GelMA，按 5%、8% 光交联成两档胶。
+
+② 接种 7 例供体原代肺成纤维细胞，分软硬组。
+
+③ 培养 1 天与 7 天，live/dead 排除凋亡。
+
+④ 免疫荧光测 YAP 核转位与 Fbln1 沉积。
+
+⑤ qPCR 与 ELISA 测纤维化基因及 SASP 因子。","① 硬（11.34 kPa）较软（3.94 kPa）基底、培养 7 天：YAP 核内比例升高（Fig.3A，未给倍数与 P 值）
+
+② ELISA 显示 RANKL 分泌升高，TGF-β1 与 CTGF 无变化
+
+③ decorin 蛋白沉积升高
+
+④ qPCR 显示 ACTA2、COL1A1、Fbln1 升高而 FBLN1C 无差异（Fig.6D–F）
+
+⑤ 免疫荧光显示 Fbln1 蛋白沉积升高（Fig.6G）
+
+⑥ 第 1 天与第 7 天两组形态相似，live/dead 未见死亡细胞（Fig.2D–E）
+
+⑦ 细胞来自 7 例供体（6 女 1 男，平均 51.6±7.87 岁）
+
+⑧ 统计用 SPSS 25，必要时对数转换，相关性用 Pearson 系数
+
+⑨ 上述指标均按软、硬两档直接比较，没有中间梯度，也未见凋亡增加的报道。",,三批 GelMA 合成后合并为单一批次，甲基丙烯酰化效率 88.22±1.32%，按 5% 与 8% 配比光交联成两档基底，流变实测 3.94±0.87 与 11.34±3.82 kPa（n=3）。接种 7 例供体原代肺成纤维细胞，培养 1 天与 7 天。硬胶组 YAP 核内比例升高，RANKL 与 decorin 表达增加，ACTA2、COL1A1、Fbln1 上调，TGF-β1 与 CTGF 未见变化。结果提示纤维化刚度同时激活纤维化程序与衰老相关分泌表型，两者形成正反馈。该研究为二维基底上的体外实验，仅设两档刚度。,硬促衰老,硬促衰老（SASP 部分阳性；经典衰老标志物变化有限）,作者自述：p21 可能在检测日之前已达峰、蛋白表达与酶活不等价需测酶活；仅两档刚度、单一时间窗 7 天、供体 7 例，未见 SA-β-gal 定量与衰老细胞的清除实验,原文刚度记作 ±5 kPa 与 ±15 kPa，意为约 5 与 15 kPa，非误差范围。
+A9-05,A9 ECM 重塑与交联,会议摘要,2020,The FASEB Journal（会议摘要增刊，34 卷 S1）,"Schnellmann R, Zhao W, Choudhury MI, Sun SS, Gerecht S（5 人）",Vascular Phenotype is Compromised in Dynamically Stiffening Hydrogel,动态硬化水凝胶中血管表型受损,10.1096/fasebj.2020.34.s1.09492,透明质酸与Ⅰ型胶原纤维状水凝胶，三维包埋,"① 以透明质酸与Ⅰ型胶原做成纤维状水凝胶，内皮细胞在其中形成血管网络，属三维包埋体系
+
+② 摘要未给两种组分的浓度配比、交联方式与包被蛋白，也未提灭菌步骤
+
+③ 动态提升的幅度、测量方法与时间点均未在摘要中出现，剂量关系无法判断。",刚度靠培养过程中提高基质刚度的动态处理调节，先低后高，不设固定档位，因此没有逐档的 kPa 值可报，也没有 AFM 或流变读数、误差与重复数。,不适用（摘要述内皮细胞形成血管网络，未报种属、来源与代次）,"① 用透明质酸与Ⅰ型胶原制备纤维状水凝胶。
+
+② 接种内皮细胞，待血管网络成熟。
+
+③ 在培养过程中动态提高基质刚度。
+
+④ 观察血管长度、管腔与黏附连接。
+
+⑤ 用 blebbistatin 抑制收缩作回补验证。","① 摘要自报的结果按指标分三组：形态上，刚度升高后血管长度下降、管腔增大
+
+② 连接上，黏附连接解体
+
+③ 信号上，细胞收缩性与 pFAK 改变，且这种改变进一步推高基质刚度、加重黏附连接解体
+
+④ 干预用 blebbistatin 抑制收缩，血管形态与黏附连接完整性部分恢复
+
+⑤ 摘要没给刚度数值与提升幅度，也没有倍数、P 值与重复数，剂量关系无法判断，只能确认方向上硬化损害已形成的血管网络。",,以透明质酸与Ⅰ型胶原制成纤维状水凝胶，内皮细胞在三维网络中形成血管网络后，于培养过程中动态提高基质刚度，不设固定档位。血管长度缩短、管腔扩大、黏附连接解体，细胞收缩性与 pFAK 信号改变，这些改变又进一步推动基质硬化，形成正反馈。以 blebbistatin 抑制收缩后，血管形态与连接完整性部分恢复。原文为摘要，原文未交代刚度数值、测量方法与重复数，动态加硬的幅度与时间点亦缺。,硬促衰老,硬促衰老（摘要测血管表型与黏附连接，未直接测衰老标志物）,仅为会议摘要，无全文；摘要未给刚度数值、内皮来源与统计量,记录为 FASEB Journal 34 卷 S1 会议摘要。
+A9-06,A9 ECM 重塑与交联,原始研究,2017,Theranostics,"Mano SS, Uto K, Ebara M（3 人）；通讯作者 Ebara M（据作者上标推断）",Material-induced Senescence (MIS): Fluidity Induces Senescent Type Cell Death of Lung Cancer Cells via Insulin-Like Growth Factor Binding Protein 5,材料诱导衰老（MIS）：流动性经胰岛素样生长因子结合蛋白 5 诱导肺癌细胞的衰老型死亡,10.7150/thno.20582,P(CL-co-DLLA) 四臂共聚物薄膜，二维基底,"① 大分子单体经热交联成固态膜，未交联者保持准液态，均以旋涂成膜，细胞直接接种，两种基底表面粗糙度与水接触角一致
+
+② 原文未给各值的标准差与重复数。",刚度不靠浓度梯度而靠是否化学交联：交联膜拉伸测杨氏模量 261 kPa（EZ-S 500N），未交联膜流变测储能模量 G′ 10.8 kPa、损耗模量 G″ 33 kPa。G′ 为剪切模量，与 261 kPa 的杨氏模量不可直接比大小。,人肺腺癌细胞 NCI-H23（ATCC CRL-10317），RPMI 1640 培养；正常人乳腺上皮细胞 MCF 10A 作对照；另用肿瘤球（CSC）模型,"① 热交联与未交联两组基底旋涂成膜。
+
+② 接种 NCI-H23，另设 MCF 10A 与肿瘤球。
+
+③ 48、72 h 用 CCK-8 测活力与细胞周期。
+
+④ 基因芯片筛差异基因，qPCR 复核。
+
+⑤ 加 rhIGFBP5 验证 p53 与 p21 的上游作用。","① 未交联流体基底上 NCI-H23 发生非凋亡性死亡，细胞周期累积于 G0/G1
+
+② 交联基底上 G0/G1 仅 13.87%、S 期 75.55%（Fig.4A）
+
+③ PCR array 相对交联基底：IGFBP5 13.6 倍、MAP2K3 5.62 倍、IGFBP7 4.66 倍、GPD2 6.25 倍、LPL 4.38 倍（Table 2，n=3，p<0.05），CASP7 下调 5.63 倍（Table 3）
+
+④ qPCR 复核 GPD2 7.5 倍、LPL 4 倍，IGFBP5 在 72 h 显著升高（Fig.3A）
+
+⑤ 细胞以 1×10⁴ 个/cm² 接种于 24 孔板插入式基底，48 与 72 h 用 CCK-8 测活力（相对玻璃对照）
+
+⑥ rhIGFBP5 在两种基底上均诱导 p53，MCF 10A 未见显著 p53，正常细胞活力不降低，流体基底上肿瘤球体积缩小
+
+⑦ 细胞周期在培养 3 天内连续测定（Fig.4A），活力以玻璃基底为对照归一。",,以同一四臂共聚物 P(CL-co-DLLA) 旋涂成膜，热交联者呈固态，未交联者保持准液态，两种基底表面粗糙度与水接触角一致。交联膜拉伸杨氏模量 261 kPa，准液态膜储能模量 G′ 10.8 kPa，二者不可直接比较。NCI-H23 在准液态膜上发生非凋亡性死亡，周期阻滞于 G0/G1，IGFBP5 上调 13.6 倍，交联膜上 G0/G1 比例仅 13.87%。外源 rhIGFBP5 在两种膜上均诱导 p53，准液态膜经 IGFBP5-p53-p21 通路将细胞阻滞于 G1。原文未给标准差与重复数。,软促衰老,软促衰老（流动性驱动；交联 260 kPa 不诱导衰老）,交联状态与模量混杂，无法区分流动性效应与刚度效应；仅一株癌细胞系，缺体内验证；衰老判定以基因表达与形态为主，缺 SA-β-gal 定量,G' 与 G'' 为流变学模量，与 260 kPa 杨氏模量非同一物理量，不能直接换算比较。；交联基底模量原文为 261 kPa（拉伸测试），此处按原文修正
+A9-07,A9 ECM 重塑与交联,综述,2016,Ageing Research Reviews,"Moreau JF 等 11 人：Moreau JF, Pradeu T, Grignolio A, Nardini C, Castiglione F, Tieri P, Capri M, Salvioli S, Taupin JL, Garagnani P, Franceschi C",The emerging role of ECM crosslinking in T cell mobility as a hallmark of immunosenescence in humans,ECM 交联通过限制 T 细胞迁移成为人类免疫衰老标志物的新观点,10.1016/j.arr.2016.11.005,无自有材料（综述／摘要）,不适用,见材料制作方法,不适用,"① 提出衰老 ECM 交联限制 T 细胞迁移的假说。
+
+② 对照外周血研究与组织驻留 T 细胞分布。
+
+③ 把 CMV 暴露等环境因素并入力学解释。
+
+④ 以演化-发育视角归入人类免疫衰老标志。","① 归纳的证据：既往免疫衰老研究几乎都基于外周血，忽略了 ECM 的年龄性变化
+
+② TRM 不再循环，驻留并穿行于屏障上皮的 ECM
+
+③ CMV 暴露等环境因素与 ECM 力学变化被放进同一解释框架
+
+④ 作者推断衰老 ECM 使 T 细胞穿越时细胞质与细胞核承受更大机械应力，迁移能力进行性下降，最终导致 T 细胞死亡与免疫缺陷
+
+⑤ 原文为定性推演，未汇总任何刚度数值、倍数或统计量，也未引述直接的迁移实验数据。",,该理论综述将免疫衰老的解释由外周血转向组织。组织驻留记忆 T 细胞（TRM）不再循环，驻留于屏障上皮、穿行于细胞外基质（ECM）之间，而既有研究多局限于外周血，未纳入 ECM 的年龄性变化。作者推断衰老 ECM 刚度与交联程度升高，T 细胞穿越时承受更大机械应力，迁移能力进行性下降，最终导致细胞死亡与免疫缺陷。ECM 交联由此被列为免疫衰老的候选标志。该文为理论推演，未提供直接力学测量数据。,硬促衰老,硬促衰老（假说，未经实验验证）,文中为假说，无自有实验数据；未做定量估计，缺少直接验证 T 细胞在硬化 ECM 中迁移下降的实验,本文为理论综述，材料与刚度字段不适用。
+A10-01,A10 材料干预,原始研究,2026,International Journal of Molecular Sciences,"Yamashita A 等 4 人：Yamashita A, Yongvongsoontorn N, Chung JE, Kurisawa M（通讯作者 Kurisawa M）",Mechanically Soft Phase-Separated Gelatin/Hyaluronic Acid Hydrogels Support Long-Term Expansion of Human Mesenchymal Stem Cells While Preserving Multipotency,力学柔软的相分离明胶/透明质酸水凝胶支持人间充质干细胞长期扩增并保持多能性,10.3390/ijms27072932,明胶-苯酚／透明质酸-苯酚酶交联水凝胶，二维基底,Gtn-Ph 与 HA-Ph 按 90:10 体积比混合，总固含 5.0 wt%，H2O2 2.2 mM 固定，HRP 6.9–29.4 mU/mL 酶交联，相分离出富 HA 微区。,刚度靠 HRP 浓度调，七档 G′ 0.54±0.10 至 3.27±0.35 kPa（流变，1% 应变、1 Hz）；0.5 kPa 档 E′ 1.63±0.30 kPa 由 2G′(1+ν) 换算。,人骨髓来源 hMSC（Lonza PT-2501，lot 000423370）；每 10 cm 皿接种 2.4×10^5 个，每 3 天用 0.25% 胰酶-EDTA 传代，长期培养至 24 代；MSCGM（含 10% FBS）或 MesenCult-ACF 无动物源培养基,"① 按 90:10 混合两组分，HRP 交联原位成胶。
+
+② 接种人骨髓 hMSC，四档 G′ 与 TCPS 对照。
+
+③ 第 1、3、5、7 天计数，连续传至 24 代。
+
+④ qPCR 测干性标志与 ACTA2／α-SMA。
+
+⑤ 油红 O、茜素红、阿尔新蓝评三系分化。","① 第 7 天细胞数 GH0.5k 比 TCPS 高 1.2–1.5 倍（Fig.2A）
+
+② 24 代累积产量为 TCPS 的 68–195 倍（Fig.5A）
+
+③ 同刚度单组分 Gtn-Ph（约 0.6 kPa）几乎不支持增殖（Fig.2B），其增殖随刚度单调上升并在约 3.2 kPa 以上进入平台
+
+④ TCPS 上 ACTA2/α-SMA mRNA 自 15 代起升高，GH0.5k 24 代内维持近基线
+
+⑤ 均质软胶上 OCT4、CD90 随刚度升高而下降，CD44、CD73 不敏感（Fig.S3）
+
+⑥ 三系分化（油红 O、茜素红、阿尔新蓝）保持。",,以明胶-苯酚与透明质酸-苯酚按 90:10 体积比混合，总固含 5.0 wt%，辣根过氧化物酶交联成胶，相分离形成富透明质酸微区。储能模量分七档，由 0.54±0.10 至 3.27±0.35 kPa，接种人骨髓间充质干细胞（hMSC）。0.5 kPa 软胶第 7 天细胞数为聚苯乙烯（TCPS）组的 1.2–1.5 倍，连续传至 24 代产量高 68–195 倍，同刚度均质明胶胶几乎不支持增殖。α-SMA 在 TCPS 上自第 15 代升高，软胶至 24 代仍接近基线。富 HA 微区与低刚度共同维持 hMSC 的干性。,硬促衰老,,作者指出尚需直接观察细胞-基质界面以阐明黏附斑与骨架如何被相分离结构调控（原文）；仅一种 hMSC 来源、两批培养基、无体内验证，衰老判定以 ACTA2/α-SMA 为主而未做 SA-β-gal,stiffness 原文以储能模量 G′ 报告，E′ 由原文 E′=2G′(1+ν)（ν=0.5）换算
+A10-03,A10 材料干预,原始研究,2024,Biomaterials Advances,"Zhang Y 等 8 人：Zhang Y, Dai J, Hang R, Yao X, Bai L, Wang H, Huang D, Hang R（通讯作者 Yao X、Bai L、Hang R）",Tailoring surface stiffness to modulate senescent macrophage immunomodulation: implications for osteo-/angio-genesis in aged bone regeneration,定制表面刚度以调控衰老巨噬细胞的免疫调节作用：对老龄骨再生中成骨与成血管的启示,10.1016/j.bioadv.2024.214010,聚丙烯酰胺（PAAm）水凝胶薄膜，接枝Ⅰ型胶原,"① 40% 丙烯酰胺与 2% 双丙烯酰胺按 250/50、300/150、500/400 μL 配比，加 2 M AHA 24 μL，10% APS 10 μL 引发，65 ℃ 聚合 7 min 成膜
+
+② 0.2 M EDC/0.48 M NHS 活化 30 min 后接枝Ⅰ型胶原 50 μg/cm²，γ 射线灭菌。",刚度靠两组分配比调，压缩测 18±1.77、76±6.08、295±26 kPa。,RAW264.7 巨噬细胞（中科院上海细胞库）；人脐静脉内皮细胞 HUVEC（Shanghai Cell Bank，编号 80016）；6 周龄雄性 SD 大鼠（约 100 g）骨髓来源 BMSC；S-MΦ 以 1.0–1.4 mM H2O2 处理 2 h 诱导，接种密度 1.5×10^5 cells/cm²,"① 三档 PAAm 膜聚合后接枝Ⅰ型胶原。
+
+② 用 H2O2 诱导 RAW264.7 衰老后接种。
+
+③ 免疫荧光测 iNOS 与 CD206/ARG-1。
+
+④ 条件培养基处理衰老内皮与 BMSC。
+
+⑤ 测成管、ALP、矿化与 ROS。","① 三档模量 18±1.77、76±6.08、295±26 kPa（Table 1）
+
+② S-MΦ 在 295 kPa 上 iNOS 荧光最强、76 kPa 最低，CD206 在 18 kPa 最高（Fig.4–5，原文未给百分比）
+
+③ H2O2 诱导后 S-MΦ 的 iNOS/CD206 荧光约为正常细胞的 3 倍
+
+④ 76 kPa 上 M2 型 S-MΦ 条件培养基促 HUVEC 成管与 S-BMSC 成骨（ALP 活性、I 型胶原分泌、茜素红矿化）效果最佳，并降低 S-EC 与 S-BMSC 的 ROS 累积（降幅未给数值）
+
+⑤ S-MΦ 自身增殖与自噬荧光随刚度改变，图上未标数值。",,接枝 50 μg/cm² Ⅰ型胶原的聚丙烯酰胺（PAAm）膜经 EDC/NHS 活化，压缩实测 18±1.77、76±6.08、295±26 kPa，设三档刚度。以 H2O2 诱导 RAW264.7 巨噬细胞衰老后接种，比较三档上的极化状态。295 kPa 组 iNOS 表达最强，18 kPa 组 CD206 最高。以 76 kPa 组的 M2 条件培养基处理衰老内皮与骨髓 MSC，成管与成骨效果最佳，靶细胞活性氧（ROS）下降。刚度将衰老巨噬细胞分别推向 M1 与 M2 两端，中间档更利于老龄骨再生，该研究未对自噬作定量。,硬促衰老,,仅用 RAW264.7 细胞系、无原代巨噬细胞与体内植入验证，H2O2 诱导属应激性衰老,正文 H2O2 浓度存在 mM 与 M 两种写法（2.2.1 节为 1.0–1.4 mM），按 mM 采用；模量原单位为 kPa，无需换算
+A10-04,A10 材料干预,原始研究,2024,Journal of Applied Polymer Science,"Wang J 等 7 人：Wang J, Dai J, Shen X, Zhu J, Pang X, Lin Z, Tang B",Regulating chondrocyte senescence through substrate stiffness modulation,通过基底刚度调控软骨细胞衰老,10.1002/app.56032,聚二甲基硅氧烷（PDMS）基底，多聚赖氨酸包被,"① 预聚体与固化剂按 1:5、1:20、1:60 质量比混合，成膜固化后以多聚赖氨酸（PLL）包被提供黏附位点
+
+② 固化温度与时间、PLL 浓度与时长原文原文未交代
+
+③ 每组给标准差，探针型号、加载速率与温度原文未交代。",刚度靠固化剂比例调，比例越高越软，AFM 纳米压痕实测 504±193、221±49、28±1 kPa，正文简写为 504、221、28 kPa。,原代软骨细胞，取自 3 例（N=3）行全膝关节置换的膝骨关节炎患者，珠江医院（广州），伦理批号 2017-GJGBK-001；高糖 DMEM + 10% FBS + 1% 双抗，37 ℃、5% CO2,"① 按三种配比制 PDMS 膜并 PLL 包被。
+
+② 接种 3 例 OA 患者原代软骨细胞。
+
+③ 用 100 μM H2O2 处理 1 h 诱导早衰。
+
+④ 培养 5 天数 SA-β-gal 阳性率。
+
+⑤ qRT-PCR 测 p16INK4a、MMP13 与 IL-1β。","① 未处理软骨细胞 SA-β-gal 阳性率在 504、221、28 kPa 上分别为 18.2%、15.9%、12.1%，软基底较 1:5 硬基底低约 33%（Fig.3）
+
+② H2O2 处理后 p16INK4a 相对表达量（以 1:60 组为参照）504 kPa 为 94.8、221 kPa 为 48.7（Fig.4，*p<0.05）
+
+③ IL-1β 相对分泌量 1.83±0.238 对 1.15±0.131（Fig.5a）
+
+④ MMP13 相对表达 1.85±0.749 对 1.12±0.293
+
+⑤ 统计为三次独立重复、mean±SD、ANOVA 加 Tukey 检验，p<0.05 为显著。",,以 1:5、1:20 与 1:60 三种配比的聚二甲基硅氧烷（PDMS）基底经多聚赖氨酸包被，原子力显微镜纳米压痕实测 504±193、221±49 与 28±1 kPa，固化剂比例越高越软。接种 3 例膝骨关节炎患者原代软骨细胞，以 100 μM H2O2 处理 1 h 诱导早衰，第 5 天检测。SA-β-gal 阳性率由 18.2% 降至 15.9% 与 12.1%，最软组较最硬组低约 33%。p16INK4a 由 94.8 降至 48.7，IL-1β 与 MMP13 同步下降。刚度降低可减轻软骨细胞衰老程度，原文原文未交代探针型号与加载速率。,硬促衰老,,作者指出个体差异与样本中衰老细胞比例偏低限制了关于刚度效应的结论强度（原文明确）；仅 3 例 OA 患者来源、无正常供体对照、H2O2 模型与体内 OA 状态存在距离,模量按原文 kPa 记录，无需换算
+A10-08,A10 材料干预,原始研究,2020,Tissue Engineering Part A,"Ogle ME 等 4 人：Ogle ME, Doron G, Levy MJ, Temenoff JS（通讯作者 Temenoff JS）",Hydrogel culture surface stiffness modulates mesenchymal stromal cell secretome and alters senescence,水凝胶培养表面刚度调节间充质基质细胞分泌组并改变衰老,10.1089/ten.tea.2020.0030,聚乙二醇二丙烯酸酯水凝胶面，二维基底,"① 8.5 wt% 3.4 kDa 与 20 wt% 600 Da 的 PEG-DA 溶于 PBS，光交联成胶
+
+② RGD 经 acryl-PEG-NH2 连接子接枝，另接 HAVDI、透明质酸与肝素，配体与 GAG 密度在两档间对齐。",刚度靠分子量与终浓度调，压缩试验得 33.0±6.8 kPa（记作 30 kPa）与 102.4±1.1 kPa（记作 100 kPa），TCPS 为 GPa 级。,人骨髓 MSC（RoosterBio，lot 139、182 两个供体）；接收后扩增 2 个群体倍增再冻存；分泌组筛选以 p1–p3 连续传代，每代 4 天，衰老分析连续培养 3 代共 12 天,"① 配 10 种 PEG-DA 配方并光交联成胶。
+
+② 接种两例供体人骨髓 MSC，与 TCPS 对照。
+
+③ 每 4 天传代，连续培养 3 代 12 天。
+
+④ Luminex 测 41 种因子，PicoGreen 测增殖。
+
+⑤ SA-β-gal 计阳性率，做成管与趋化验证。","① 30 kPa 各配方的免疫调节与再生因子分泌普遍高于 100 kPa 与 TCPS，但终末细胞数接近接种密度，基本不支持增殖
+
+② 100 kPa 表面增殖与 TCPS 相当（p<0.05）
+
+③ SA-β-gal 阳性率 TCPS 组 p1 为 5.27%±3.04%、p2 为 13.67%±4.02%、p3 为 25.06%±6.60%，100 kPa RGD 组显著更低（Fig.7）
+
+④ 30 kPa 条件培养基增强 HUVEC 成管与 THP-1 跨孔迁移，对 C2C12 肌管形成无影响
+
+⑤ VEGF、IL-8、GRO 等代表性因子分泌量比其他分析物高约 10 倍（Fig.3）。",,以 10 种聚乙二醇二丙烯酸酯（PEG-DA）配方光交联成胶，取 33.0±6.8 与 102.4±1.1 kPa 两档，记为 30 与 100 kPa，表面接枝 RGD、HAVDI、透明质酸或肝素，配体与糖胺聚糖密度在两档间对齐。接种 2 例供体人骨髓 MSC，与 GPa 级培养板对照，每 4 天传代，连续培养 3 代 12 天。30 kPa 组分泌普遍升高但几乎不增殖。100 kPa 组增殖如常、分泌改变有限，SA-β-gal 阳性率低于培养板第 3 代的 25.06%。主导因素为刚度而非生化修饰。,硬促衰老,,作者未系统讨论本研究局限；仅两个供体、体外二维体系、30 kPa 组增殖停滞使产量与分泌难以兼顾、缺体内验证,原文以 33.0±6.8 kPa 与 102.4±1.1 kPa 报告，正文简称 30、100 kPa
+A10-09,A10 材料干预,学位论文,2020,Nanyang Technological University,Yang H（Yang Haibo，1 人，Nanyang Technological University 学位论文）,"Exploiting material softness to regulate mesenchymal stem cells secretome production for ""cell-free"" regenerative medicine",利用材料柔软度调控间充质干细胞分泌组生产以服务无细胞再生医学,10.32657/10356/139672,聚丙烯酰胺（PAAm）水凝胶，接枝纤连蛋白,丙烯酰胺/双丙烯酰胺按 4%/0.15% 与 10%/0.1% 配比，0.4% APS 加 0.04% TEMED 引发，硅烷化玻片间聚合，sulfo-SANPAH 接 50 μg/mL 纤连蛋白。,刚度靠单体与交联剂浓度调，对应脑（0.15–1.5 kPa）与心肌（10–17.7 kPa）量级。MCR501 流变仪测柱样 G′，按 E=2G′(1+ν)、ν=0.45 换算，n=5、mean±SD。,原代 MSC 与永生化 MSC（摘要所述；种属、组织来源、代次原文未交代）,"① 按两组配比制 PAAm 胶并接枝纤连蛋白。
+
+② 原代与永生化 MSC 分软硬两组接种。
+
+③ 测铺展、骨架与胞内 ROS。
+
+④ 42 种因子芯片筛刚度敏感因子。
+
+⑤ 划痕与小鼠全层创面验证疗效。","① 1.5 kPa 上 MSC 胞内 ROS 约为 GPa 组的 3 倍，铺展与骨架随刚度下降（n>30）
+
+② 42 种细胞因子中 15 种对刚度敏感（>2 倍），9 种随刚度升高、5 种双相、IL-6 反向
+
+③ 小鼠全层创面第 5 天闭合率 PBS 60%、CM_GPa 71%、CM_1.5 kPa 76%、CM_17.7 kPa 79%（n=7）
+
+④ hTERT-ADMSC 在 0.15 kPa 上 VEGF mRNA 升逾 4 倍、bFGF 逾 6 倍（n=4），HUVEC 成管节点 140 对 100 与 80。",,以丙烯酰胺与双丙烯酰胺 4%/0.15% 和 10%/0.1% 两种配比制聚丙烯酰胺（PAAm）胶，接枝 50 μg/mL 纤连蛋白，流变按 E=2G′(1+ν) 换算，设 0.15–1.5 与 10–17.7 kPa 两档，分别对应脑与心肌量级，培养原代与人永生化 MSC。1.5 kPa 组细胞内活性氧（ROS）约为 GPa 级培养板的 3 倍。小鼠全层创面第 5 天闭合率溶剂对照 60%、GPa 组 71%、两档软胶 76% 与 79%，软基质预处理后的分泌组疗效更强。ROS 被指为刚度调控 MSC 分泌功能的中介。,硬促衰老,硬促衰老（摘要表述，未经全文核实）,学位论文，未经期刊同行评审；永生化 MSC 与临床原代细胞的差异需谨慎外推,摘要给出 0.15–1.5 kPa 与 10–17.7 kPa 两档 PAAm，按无全文规则未写入 stiffness 字段
