@@ -6,6 +6,9 @@
 |---|---|---|
 | `AGENTS.md` | `~/.dsh/AGENTS.md` | 全局协议：复杂任务先搜网页/文献/开源项目，学习总结创新后再回答 |
 | `skills/pre-answer-research/`（在仓库根 `skills/`） | `~/.agents/skills/pre-answer-research/` | 上述协议的可执行手册（检索引擎、深度分档、总结模板） |
+| `skills/user-profile/`（在仓库根 `skills/`） | `~/.agents/skills/user-profile/` | 协作学习循环：日志 → 画像 → 推送 → 记忆 |
+| `USER-PROFILE.md` | 只读引用（不安装） | 沉淀后的协作规则：语言、思路、偏好、硬性要求 |
+| `profile-log.md` | 只读引用（不安装） | 原始证据日志，一次一条，只追加 |
 
 ## 安装
 

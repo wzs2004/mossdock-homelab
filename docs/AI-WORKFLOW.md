@@ -52,6 +52,8 @@
   含参数化生成脚本 `scripts/build_matrix_xlsx.py` 和一份 48 行的真实样例。
 - `pre-answer-research` —— 复杂任务前置研究：先搜网页、文献、开源项目，学习总结创新后再回答/动手。
   含检索引擎选择、深度分档与总结模板；由 `install/bootstrap.sh` 装到 `~/.agents/skills/`。
+- `user-profile` —— 每次协作后的学习循环：原始日志 `agent/profile-log.md` → 沉淀画像
+  `agent/USER-PROFILE.md` → 推送 → Hindsight 快照。
 
 新增技能时照同样的结构：`SKILL.md`（触发条件、流程、字段规范、坑）+ `scripts/`（能直接跑的脚本）
 + `examples/`（一次真实交付的快照，用来对齐字段和语体）。

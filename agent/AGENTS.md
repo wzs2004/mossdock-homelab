@@ -32,3 +32,14 @@
 ## 其他
 
 - 多步任务先 `todo_write` 列清单；后台任务记下 job id，收尾前取回结果。
+## 协作学习（每次会话）
+
+任务是学习素材，不是一次性消耗：
+
+- 任务收尾、收到纠正或明确表扬时，按 skill `user-profile`，用
+  `python3 scripts/log_lesson.py --type ... --title ... --what ... --feedback ... --rule ...`
+  往 homelab 仓库的 `agent/profile-log.md` 追加一条（写场景、做法、反馈、以后规则）。
+- 同类规律第 2 次出现，再沉淀进 `agent/USER-PROFILE.md`；冲突时新规则覆盖旧规则并注明日期。
+- 有改动就 commit + push（`docs(profile): ...`），并用 `hindsight_ingest_document` 存一份快照。
+- 开工前若涉及个人偏好（沟通风格、交付格式、工作节奏），先读 `agent/USER-PROFILE.md`。
+- 只记长期有效的模式；不记密钥、隐私、一次性任务细节。
