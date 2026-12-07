@@ -5,7 +5,7 @@
 | 文件 | 安装到 | 作用 |
 |---|---|---|
 | `AGENTS.md` | `~/.dsh/AGENTS.md` | 全局协议：复杂任务先搜网页/文献/开源项目，学习总结创新后再回答 |
-| `skills/pre-answer-research/` | `~/.agents/skills/pre-answer-research/` | 上述协议的可执行手册（检索引擎、深度分档、总结模板） |
+| `skills/pre-answer-research/`（在仓库根 `skills/`） | `~/.agents/skills/pre-answer-research/` | 上述协议的可执行手册（检索引擎、深度分档、总结模板） |
 
 ## 安装
 

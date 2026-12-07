@@ -28,10 +28,19 @@ python3 scripts/render.py
 
 say "安装 DSH agent 配置（全局协议 + 技能）"
 mkdir -p "$HOME/.dsh" "$HOME/.agents/skills"
+backup_if_real() {  # 已有真实文件/目录先备份，再换成符号链接
+  if [ -e "$1" ] && [ ! -L "$1" ]; then
+    mv "$1" "$1.bak-$(date +%Y%m%d%H%M%S)"
+    echo "   已备份旧文件: $1"
+  fi
+}
+backup_if_real "$HOME/.dsh/AGENTS.md"
 ln -sfn "$ROOT/agent/AGENTS.md" "$HOME/.dsh/AGENTS.md"
-for s in "$ROOT"/agent/skills/*/; do
+for s in "$ROOT"/skills/*/; do
   [ -f "$s/SKILL.md" ] || continue
-  ln -sfn "${s%/}" "$HOME/.agents/skills/$(basename "$s")"
+  dest="$HOME/.agents/skills/$(basename "$s")"
+  backup_if_real "$dest"
+  ln -sfn "${s%/}" "$dest"
   echo "   skill: $(basename "$s")"
 done
 echo "   全局协议 -> ~/.dsh/AGENTS.md（符号链接，改仓库即生效）"

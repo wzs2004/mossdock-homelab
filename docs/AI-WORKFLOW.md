@@ -50,6 +50,8 @@
 
 - `zotero-literature-matrix` —— Zotero 分类树 → 文献汇总表（材料、制备、刚度、方法、结果、结论）。
   含参数化生成脚本 `scripts/build_matrix_xlsx.py` 和一份 48 行的真实样例。
+- `pre-answer-research` —— 复杂任务前置研究：先搜网页、文献、开源项目，学习总结创新后再回答/动手。
+  含检索引擎选择、深度分档与总结模板；由 `install/bootstrap.sh` 装到 `~/.agents/skills/`。
 
 新增技能时照同样的结构：`SKILL.md`（触发条件、流程、字段规范、坑）+ `scripts/`（能直接跑的脚本）
 + `examples/`（一次真实交付的快照，用来对齐字段和语体）。
