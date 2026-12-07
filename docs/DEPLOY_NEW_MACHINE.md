@@ -11,6 +11,7 @@
 ```bash
 git clone https://github.com/wzs2004/mossdock-homelab.git ~/mossdock-homelab
 cd ~/mossdock-homelab
+bash install/bootstrap.sh          # 依赖检查 + 本机密钥 + 渲染 + 安装 AI 全局配置
 ```
 
 ## 2. 恢复数据
@@ -31,7 +32,7 @@ Cloudflare tunnel 凭证 JSON。
 ## 4. 渲染 + 启动
 
 ```bash
-python3 scripts/render.py
+python3 scripts/render.py     # bootstrap 已跑过，改了 site.json/site.local.json 后再跑
 bash scripts/deploy.sh
 bash scripts/healthcheck.sh
 ```

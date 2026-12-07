@@ -66,6 +66,7 @@ python3 scripts/package_extensions.py                # 重新出扩展包
 
 ```bash
 git clone <repo> ~/mossdock-homelab && cd ~/mossdock-homelab
+bash install/bootstrap.sh              # 依赖 + 密钥占位 + 渲染 + 安装 agent 全局配置
 python3 scripts/render.py
 # 填 stacks/*/.env 里的密钥（见 docs/SECRETS.md）
 bash scripts/deploy.sh
@@ -118,6 +119,37 @@ GitHub Actions 会打包 → 上传 → 提交审核（`cws-v*` 标签 = 三个�
 - **macOS 公网 IPv6**：`relay.py` 要 root 绑定 443；`maintenance.sh` 负责 DDNS + 证书续期，
   用 `stacks/edge/ipv6/install-edge-agents.sh` 安装为 LaunchDaemon/Agent。
 - **Cloudflare Tunnel** 凭证是 JSON 文件，不是 token；换隧道要同时换 `tunnel_id` 和凭证文件。
-- **Immich 网关**会按需启停容器，所以 `docker ps` 里 Immich 服务消失是正常的（有访问会唤醒）。
+- **Immich 网关**：`IMMICH_IDLE_SECONDS=0`（当前默认）表示**不休眠、容器常驻**，相册随点随开；
+  设成 >0（如 1800）才恢复"空闲 N 秒停容器"的内存节省模式，此时 `docker ps` 里 Immich 服务消失是正常的，
+  下次访问会唤醒（4–26 秒，期间可能 502）。在 `stacks/immich/.env` 里改，然后
+  `docker compose -f stacks/immich/compose.yaml up -d immich-gate` 生效。
 - **ABS 扫描会重算元数据**：用户手改的元数据靠 `metadata/items/<id>/metadata.json` 兜底，
   不要删除这个目录。
+
+## 9. 学习库（asbplayer / 语言学习）
+
+把 115 影片变成「点开就查词、挖句、导出 Anki」的材料，详见 **docs/LEARNING_LIBRARY.md**。要点：
+
+- 页面 `scripts/lr_index.py` → `<NAS>/WebDAV/lr/index.html`，每次 strm 同步后自动重建；
+- MKV 靠 `stacks/remux/` 秒转成 fMP4（复用 `local/abs-lr-bridge:1` 里的 ffmpeg），
+  路由在 edge 模板里挂在 `/<play_secret>/remux/*`；
+- 音轨统一转 AAC、内嵌文本字幕转 mov_text，asbplayer 能直接识别；
+- Anki 牌组用 `scripts/make_anki_deck.py` 生成（字段与 asbplayer 挖词设置一致）。
+
+## 10. 复杂任务：先研究再动手（全局协议）
+
+本机全局规则见 `~/.dsh/AGENTS.md`，流程细节见 skill `pre-answer-research`。在本仓库里，凡是
+**架构/选型变更、升级上游版本、改扩展行为、排查诡异故障**，先完成前置研究再改代码或配置：
+
+1. **网页/上游**：`multi_search` 查官方文档与 release notes——
+   - Audiobookshelf（ABS server / 数据库迁移 / API）、Immich（版本升级、破坏性变更）、
+     Caddy、cloudflared、Chrome 扩展商店政策（MV3 审核规则）。
+2. **文献/方法**：涉及元数据匹配、ASR 转写、书库索引策略时，用 `domain_search` 查
+   `arxiv` / `s2` / `openalex` 的方法与评测，不要凭手感调参。
+3. **开源实现**：`platform_search(platform=github)` 查同问题的 issue / PR / 讨论，
+   `domain_search` 的 `github_releases` / `pypi` 查版本与依赖兼容性。
+4. **落地**：结论写进对应 `docs/*.md`（或回复里），并区分「上游说的」与「本仓库验证过的」；
+   涉及生成物时仍遵守第 1 节铁律（改 `site.json` → `python3 scripts/render.py` → `--check`）。
+
+> 反例：直接改 `stacks/edge/Caddyfile` 或猜 ABS 新版配置项——这就是本协议要避免的事。
+

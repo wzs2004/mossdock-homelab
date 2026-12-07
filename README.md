@@ -10,10 +10,21 @@
 ## 快速开始（现有机器）
 
 ```bash
-python3 scripts/render.py            # 由 site.json 生成所有配置
+python3 scripts/render.py            # 由 site.json + site.local.json 生成所有配置
 bash scripts/healthcheck.sh          # 巡检
 bash scripts/deploy.sh               # 拉起/更新全部服务
 ```
+
+## 新电脑一键准备
+
+```bash
+git clone https://github.com/wzs2004/mossdock-homelab.git ~/mossdock-homelab
+cd ~/mossdock-homelab && bash install/bootstrap.sh
+```
+
+会检查 Docker/Python、生成本机密钥（`site.local.json`）、渲染配置，并把 `agent/` 里的
+DSH 全局协议与技能装到 `~/.dsh`、`~/.agents`。之后按 [docs/SECRETS.md](docs/SECRETS.md) 填密钥、
+[docs/BACKUP.md](docs/BACKUP.md) 恢复数据，最后 `bash scripts/deploy.sh`。
 
 ## 换域名
 
