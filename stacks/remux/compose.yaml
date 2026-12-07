@@ -1,0 +1,20 @@
+name: mossdock-remux
+services:
+  remux:
+    image: local/abs-lr-bridge:1
+    container_name: mossdock-remux
+    restart: unless-stopped
+    command: ["python3", "-u", "/app/app.py", "8080"]
+    environment:
+      CACHE_DIR: /cache
+      CACHE_MAX_GB: "80"
+    volumes:
+      - ./app.py:/app/app.py:ro
+      - ${REMUX_CACHE_DIR:-/Volumes/NAS/Apps/remux-cache}:/cache
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [edge]
+networks:
+  edge:
+    external: true
+    name: mossdock-edge

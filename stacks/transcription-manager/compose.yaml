@@ -8,6 +8,8 @@ services:
     container_name: transcription-manager
     restart: unless-stopped
     init: true
+    # 转写是后台任务，别把整机 CPU 吃满：默认最多 1 核（可用 TRANSCRIPTION_CPUS 调整）
+    cpus: ${TRANSCRIPTION_CPUS:-1.0}
     environment:
       TZ: ${TZ:-Asia/Shanghai}
       DATA_DIR: /data
@@ -17,7 +19,7 @@ services:
       EXTENSION_TOKEN: ${EXTENSION_TOKEN:?set EXTENSION_TOKEN}
       WHISPER_MODEL: /models/${WHISPER_MODEL_FILE:-ggml-large-v3-turbo-q5_0.bin}
       WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-en}
-      WHISPER_THREADS: ${WHISPER_THREADS:-4}
+      WHISPER_THREADS: ${WHISPER_THREADS:-2}
       CHUNK_SECONDS: 120
       # 大书让出/合并超时，避免一本书长期独占唯一工作进程。
       TASK_SLICE_SECONDS: ${TASK_SLICE_SECONDS:-900}

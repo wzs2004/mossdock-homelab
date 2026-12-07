@@ -2,6 +2,7 @@
 *.zip
 !dist/*.zip
 # secrets
+site.local.json
 stacks/*/.env
 stacks/lr-bridge/config.json
 stacks/edge/cloudflared/tunnel-credentials.json
@@ -9,8 +10,14 @@ stacks/edge/ipv6/dns-auth.json
 stacks/edge/ipv6/certs/
 stacks/edge/ipv6/certs.loaded
 stacks/edge/ipv6/*.log
+# 生成物：渲染时把密钥写进路由，不跟踪（部署前跑 render.py）
+stacks/edge/Caddyfile
+stacks/edge/ipv6/Caddyfile
 *.pem
 *.key
+
+# 本机一次性脚本
+scripts/_*.py
 
 # Chrome Web Store 本机凭证（正常放在 ~/.config，这里再兜一层）
 .cws-creds.json

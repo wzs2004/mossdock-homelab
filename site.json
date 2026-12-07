@@ -15,7 +15,9 @@
     "books_tunnel": "books.mossdock.autos",
     "photos_tunnel": "photos.mossdock.autos",
     "dav_tunnel": "dav.mossdock.autos",
-    "files_tunnel": "files.mossdock.autos"
+    "files_tunnel": "files.mossdock.autos",
+    "pansou_tunnel": "pansou-7k3m.mossdock.autos",
+    "play_tunnel": "play.mossdock.autos"
   },
   "ports": {
     "abs": 13378,
@@ -27,7 +29,27 @@
     "accel_books": 8081,
     "accel_photos": 8082,
     "ipv6_https": 18443,
-    "meta": 13382
+    "meta": 13382,
+    "pansou": 13390,
+    "accel_pansou": 8083,
+    "accel_play": 8084,
+    "play": 11500
+  },
+  "play": {
+    "public_host": "dav6.mossdock.autos",
+    "fallback_host": "play.mossdock.autos"
+  },
+  "strm": {
+    "roots": [
+      { "name": "电影", "cid": "3368006790065043499" },
+      { "name": "电视剧", "cid": "3370189225645193471" },
+      { "name": "纪录片", "cid": "3370183592225159807" },
+      { "name": "动画", "cid": "3373661686688791175" },
+      { "name": "综艺", "cid": "3384435079381923912" },
+      { "name": "演唱会", "cid": "3384528202300799326" }
+    ],
+    "qps": 1.0,
+    "state_dir": "strm-sync"
   },
   "networks": {
     "abs": "mossdock-abs",

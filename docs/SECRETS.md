@@ -12,6 +12,16 @@
 | Cloudflare DNS token | `stacks/edge/ipv6/dns-auth.json` | Cloudflare API Token（Zone.DNS Edit） |
 | TLS 证书 | `site.json.certificate.dir` | acme.sh / 证书服务商 |
 | WebDAV htpasswd | `stacks/webdav/.env` 的 `WEBDAV_HTPASSWD` | `rclone` 文档 / `htpasswd` |
+| `play.path_secret` | `site.local.json` | `openssl rand -hex 8`；115 播放/学习库/秒转路由的路径密钥 |
+
+## 本机配置覆盖：`site.local.json`
+
+`site.json` 只放可公开的配置；密钥写进 **`site.local.json`**（已在 `.gitignore`，示例见
+`site.local.example.json`）。`scripts/render.py` 会把两者深合并后再生成配置。
+新机器上先复制示例并填值：`cp site.local.example.json site.local.json`。
+
+> 生成的 `stacks/edge/Caddyfile` 与 `stacks/edge/ipv6/Caddyfile` 会把 `play_secret` 写进路由，
+> 所以它们不再纳入版本管理；部署前务必跑一次 `python3 scripts/render.py`。
 
 ## 泄漏处理
 

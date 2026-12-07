@@ -1,0 +1,6 @@
+{
+  "_comment": "复制成 site.local.json 并改成自己的值；这个文件不进 git。",
+  "play": {
+    "path_secret": "CHANGE_ME_16位随机字符串"
+  }
+}

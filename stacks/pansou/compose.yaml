@@ -1,0 +1,34 @@
+name: mossdock-pansou
+services:
+  pansou:
+    image: ${PANSOU_IMAGE:-ghcr.io/fish2018/pansou-web:latest}
+    container_name: pansou
+    # 只监听本机回环：公网暴露请走 stacks/edge 的 Caddy
+    ports: ["127.0.0.1:${PANSOU_HOST_PORT:-13390}:80"]
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      DOMAIN: ${PANSOU_DOMAIN:-localhost}
+      # 容器内后端（Go）监听这里，nginx 反代到 /api
+      PANSOU_HOST: 127.0.0.1
+      PANSOU_PORT: "8888"
+      CACHE_PATH: /app/data/cache
+      LOG_PATH: /app/data/logs
+      HEALTH_CHECK_INTERVAL: "30"
+      HEALTH_CHECK_TIMEOUT: "10"
+      HEALTH_CHECK_RETRIES: "3"
+      # 可选认证（默认关闭）
+      AUTH_ENABLED: ${PANSOU_AUTH_ENABLED:-false}
+      AUTH_USERS: ${PANSOU_AUTH_USERS:-}
+      AUTH_TOKEN_EXPIRY: ${PANSOU_AUTH_TOKEN_EXPIRY:-24}
+      # TG 频道搜索要能访问 t.me；本机直连不通时在这里填代理
+      PROXY: ${PANSOU_PROXY:-}
+      HTTPS_PROXY: ${PANSOU_HTTPS_PROXY:-}
+      HTTP_PROXY: ${PANSOU_HTTP_PROXY:-}
+    volumes:
+      # 只有缓存和日志，属于可丢弃数据，用命名卷即可（不占 NAS）
+      - pansou-data:/app/data
+
+volumes:
+  pansou-data:
+    driver: local

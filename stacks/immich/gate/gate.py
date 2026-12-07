@@ -15,7 +15,7 @@
 --------
   BACKEND_HOST / BACKEND_PORT   后端地址（默认 immich_server:2283）
   LISTEN_HOST / LISTEN_PORT     监听地址（默认 0.0.0.0:2283）
-  IDLE_SECONDS                  空闲多久后休眠（默认 1800 = 30 分钟）
+  IDLE_SECONDS                  空闲多久后休眠（默认 1800 = 30 分钟；<=0 表示关闭休眠，容器常驻）
   READY_TIMEOUT                 唤醒等待上限（默认 90 秒）
   INFRA_CONTAINERS              先启动的基础容器，逗号分隔
   APP_CONTAINERS                随后启动的应用容器，逗号分隔
@@ -286,6 +286,8 @@ class Server(socketserver.ThreadingTCPServer):
 # ---------------------------------------------------------------- 空闲监控
 
 def idle_monitor():
+    if IDLE_SECONDS <= 0:            # 0 或负数 = 关闭自动休眠
+        return
     while True:
         time.sleep(10)
         with STATE_LOCK:
@@ -306,8 +308,12 @@ def idle_monitor():
 
 def main():
     log(f"immich-gate 启动：监听 {LISTEN_HOST}:{LISTEN_PORT} -> {BACKEND_HOST}:{BACKEND_PORT}")
-    log(f"空闲休眠 {IDLE_SECONDS}s；基础设施容器 {INFRA}；应用容器 {APP}")
-    threading.Thread(target=idle_monitor, daemon=True).start()
+    if IDLE_SECONDS > 0:
+        log(f"空闲休眠 {IDLE_SECONDS}s；基础设施容器 {INFRA}；应用容器 {APP}")
+        threading.Thread(target=idle_monitor, daemon=True).start()
+    else:
+        log(f"自动休眠已关闭（IDLE_SECONDS={IDLE_SECONDS}），容器常驻；"
+            f"基础设施容器 {INFRA}；应用容器 {APP}")
     with Server((LISTEN_HOST, LISTEN_PORT), Handler) as srv:
         try:
             srv.serve_forever()

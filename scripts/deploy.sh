@@ -24,6 +24,13 @@ docker network inspect mossdock-edge >/dev/null 2>&1 || docker network create mo
 ensure_env() { [ -f "$1/.env" ] || { cp "$1/.env.example" "$1/.env"; echo "   已生成 $1/.env（请填入密钥）"; }; }
 for d in audiobookshelf meta-bridge transcription-manager lr-bridge econaudio immich edge webdav pansou; do ensure_env "stacks/$d"; done
 
+reload_caddy() {
+  # 配置文件是挂载进去的，容器不会自动重读；每次部署后显式重载
+  for c in mossdock-ipv6-https mossdock-accelerator; do
+    docker exec "$c" caddy reload --config /etc/caddy/Caddyfile 2>/dev/null       && echo "   $c 已重载" || echo "   $c 重载跳过"
+  done
+}
+
 start() {
   local name=$1 extra=${2:-}
   echo "==> 启动 $name"
@@ -38,7 +45,8 @@ case "${ONLY}" in
   lr) start lr-bridge "--build" ;;
   econ) start econaudio "--build" ;;
   immich) start immich "--build" ;;
-  edge) start edge ;;
+  remux) start remux ;;
+  edge) start edge; reload_caddy ;;
   webdav) start webdav ;;
   pansou) start pansou ;;
   all)
@@ -50,7 +58,9 @@ case "${ONLY}" in
     start immich "--build"
     start webdav
     start pansou
+    start remux
     start edge
+    reload_caddy
     ;;
   *) echo "未知目标 $ONLY"; exit 1 ;;
 esac

@@ -7,8 +7,21 @@
 
 {{dav_domain}} {
     tls /certs/{{cert_fullchain}} /certs/{{cert_key}}
+    log {
+        output stdout
+        format console
+    }
     # 115 直链 302 解析：播放请求走 IPv6 直连，不经 Cloudflare
     # （CF 隧道单次往返 1.6~2.6s，会让播放器每个分片都卡一下）
+    # 学习库静态页（和播放链接同一把 secret，无需 WebDAV 账号）
+    handle_path /{{play_secret}}/lr/* {
+        root * /srv/lr
+        file_server
+    }
+    # MKV 秒转 / 内嵌字幕提取：放在直链解析之前，避免被 play 路由吃掉
+    handle_path /{{play_secret}}/remux/* {
+        reverse_proxy mossdock-remux:8080
+    }
     handle_path /{{play_secret}}/* {
         reverse_proxy host.docker.internal:{{play_port}}
     }

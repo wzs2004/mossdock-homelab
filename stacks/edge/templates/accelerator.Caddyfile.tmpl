@@ -32,6 +32,36 @@
     }
 }
 
+# PanSou（115-Desktop 盘搜接口）
+# 只放行带密钥前缀的请求：客户端填 https://<pansou 域名>/{{pansou_secret}}
+:{{accel_pansou}} {
+    encode zstd gzip
+    handle_path /{{pansou_secret}}/* {
+        reverse_proxy host.docker.internal:{{pansou_port}} {
+            header_up Host 127.0.0.1
+        }
+    }
+    respond "not found" 404
+}
+
+# 115 直链解析（115-Desktop 内置代理，给 strm / VidHub 用）
+# 视频本体不经过这里：只回一次 302，播放器直连 115 CDN
+:{{accel_play}} {
+    # 学习库静态页
+    handle_path /{{play_secret}}/lr/* {
+        root * /srv/lr
+        file_server
+    }
+    # MKV 秒转 / 内嵌字幕提取（浏览器与 asbplayer 用）
+    handle_path /{{play_secret}}/remux/* {
+        reverse_proxy mossdock-remux:8080
+    }
+    handle_path /{{play_secret}}/* {
+        reverse_proxy host.docker.internal:{{play_port}}
+    }
+    respond "not found" 404
+}
+
 # Immich
 :{{accel_photos}} {
     encode zstd gzip

@@ -215,6 +215,13 @@ def main():
     print(f'{tag}目录 {stats["dirs"]}（翻页 {stats["pages"]}）/ 视频 {stats["files"]} / 新增 {stats["new"]} / '
           f'更新 {stats["updated"]} / 未变 {stats["same"]} / 删除 {stats["deleted"]} / 冲突 {stats["collide"]}')
     print(f'输出 {OUT_ROOT}')
+    # 顺带刷新「学习库」网页（asbplayer 入口）
+    try:
+        import subprocess
+        subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / 'lr_index.py')],
+                       check=False, timeout=300)
+    except Exception as exc:
+        print(f'  （学习库页面刷新跳过: {exc}）')
     lock.unlink(missing_ok=True)
 
 

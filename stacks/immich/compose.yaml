@@ -22,7 +22,7 @@ services:
     ports: ["${IMMICH_GATE_PORT:-2283}:2283"]
     environment:
       TZ: ${TZ:-Asia/Shanghai}
-      IDLE_SECONDS: "${IMMICH_IDLE_SECONDS:-1800}"
+      IDLE_SECONDS: "${IMMICH_IDLE_SECONDS:-0}"
       READY_TIMEOUT: '90'
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock

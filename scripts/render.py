@@ -8,7 +8,21 @@ import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECK = '--check' in sys.argv
+
+def deep_merge(dst, src):
+    for k, v in src.items():
+        if isinstance(v, dict) and isinstance(dst.get(k), dict):
+            deep_merge(dst[k], v)
+        else:
+            dst[k] = v
+
 site = json.loads((ROOT / 'site.json').read_text())
+# site.local.json（gitignore）覆盖本机密钥；仓库里的 site.json 只放可公开的配置
+local = ROOT / 'site.local.json'
+if local.exists():
+    deep_merge(site, json.loads(local.read_text()))
+if not str(site.get('play', {}).get('path_secret', '')).strip():
+    sys.exit('缺少 play.path_secret：把 site.local.example.json 复制成 site.local.json 并填入随机值（勿提交）')
 D, P, S, N = site['domains'], site['ports'], site['site'], site['networks']
 
 def write(path, text):

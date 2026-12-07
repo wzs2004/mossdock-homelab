@@ -7,6 +7,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${LEARNING_LIBRARY_DIR:-/Volumes/NAS/WebDAV/lr}:/srv/lr:ro   # 学习库静态页
     read_only: true
     tmpfs: [/config, /data]
     security_opt: [no-new-privileges:true]
@@ -38,6 +39,7 @@ services:
     volumes:
       - ./ipv6/Caddyfile:/etc/caddy/Caddyfile:ro
       - ${CERT_DIR}:/certs:ro
+      - ${LEARNING_LIBRARY_DIR:-/Volumes/NAS/WebDAV/lr}:/srv/lr:ro   # 学习库静态页
     networks: [edge, abs, lr]
 
 networks:

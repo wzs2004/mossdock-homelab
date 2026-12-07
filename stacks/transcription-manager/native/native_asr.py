@@ -35,6 +35,9 @@ GPU_CACHE={'at':0.0,'value':None}
 JOBS={};LOCK=threading.RLock();ENGINE_LOCK=threading.RLock()
 ACTIVE=None;ENGINE_PROC=None;ENGINE_READY=False
 PARAKEET_PROC=None;PARAKEET_LINES=queue.Queue();PARAKEET_PRECISION=''
+# 引擎是后台任务：默认 2 线程 + 低优先级，别跟相册/书架抢 CPU。
+THREADS=max(1, min(12, int(os.environ.get('NATIVE_ASR_THREADS','2'))))
+NICE=int(os.environ.get('NATIVE_ASR_NICE','10'))
 ENGINE_PREFIX='/'+hashlib.sha256((CONFIG['key']+'resident-engine').encode()).hexdigest()
 ENGINE_URL='http://127.0.0.1:13386'+ENGINE_PREFIX
 LOCAL_HTTP=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -68,7 +71,7 @@ def ensure_engine():
     with ENGINE_LOCK:
         if ENGINE_READY and ENGINE_PROC and ENGINE_PROC.poll() is None:return
         if ENGINE_PROC is None or ENGINE_PROC.poll() is not None:
-            command=[str(BASE/'bin/whisper-server'),'-m',str(MODEL_PATH),'-l','en','-t','4','-bs','5','-bo','5','-ml','100000','-sow','-nlp','-pp',
+            command=[str(BASE/'bin/whisper-server'),'-m',str(MODEL_PATH),'-l','en','-t',str(THREADS),'-bs','5','-bo','5','-ml','100000','-sow','-nlp','-pp',
                      '--host','127.0.0.1','--port','13386','--request-path',ENGINE_PREFIX]
             ENGINE_PROC=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             threading.Thread(target=engine_output,args=(ENGINE_PROC,),daemon=True).start()
@@ -357,6 +360,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     os.environ['DYLD_LIBRARY_PATH']=str(BASE/'lib')
+    try:os.nice(NICE)          # 降低整个服务（含子进程）的调度优先级
+    except OSError:pass
     atexit.register(stop_engine)
     atexit.register(stop_parakeet)
     signal.signal(signal.SIGTERM,lambda *_:exit(0))
