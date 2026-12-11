@@ -6,7 +6,11 @@
       --what 我做了什么 --feedback 用户反馈/结果 --rule 以后怎么做
 
   --type: correction | success | preference | style | risk-caught | self-correction
+          | playbook（可复用的任务成功方案）| failure（失败的坑与复盘）
   --title 必填；其余省略时写（未记录）。
+
+  说明：preference/style 记「用户想要什么」，playbook/failure 记「这类任务怎么干成/怎么干砸」，
+  两者都进同一个 profile-log.md，保持单一事实来源。
 """
 import argparse
 import datetime as dt
@@ -24,7 +28,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--type', required=True,
                     choices=['correction', 'success', 'preference', 'style',
-                             'risk-caught', 'self-correction'])
+                             'risk-caught', 'self-correction',
+                             'playbook', 'failure'])
     ap.add_argument('--title', required=True)
     ap.add_argument('--what', default='（未记录）')
     ap.add_argument('--feedback', default='（未记录）')
