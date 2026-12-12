@@ -112,3 +112,18 @@
 - 场景/我的做法：文献检索主库 PubMed+WoS。WoS 走导出制：高级检索→Record Content 选 Full Record+Abstract→Tab-delimited 导出到 ~/Downloads。写了 wos_ingest.py 解析 9 个旧导出：4,840 条去重 2,873，其中 4 个文件（999/168/293/1,000 条）AB 字段全空。
 - 用户反馈/结果：用户要求主检索库只有 PubMed 和 WoS；上一轮 WoS 84 条无摘要的根因就是导出时没勾 Abstract。
 - 规则：做 WoS：①检索式用 TS= 加字段限定，排除词 NOT TS=(soybean OR postharvest OR spore OR bacillus OR asphalt OR oilfield)；②导出必须勾 Abstract（AB），分批 1-500；③解析用 wos_ingest.py（Tab-delimited UTF-8，BOM 兼容）；④Europe PMC 在本机返回 000 不可用，Crossref 只做补 DOI。
+
+## 2026-12-12 16:27 · playbook · 经济学人杂志每周自动下载（freemagazines.top → easyupload）
+- 场景/我的做法：用户要求每周自动下载 The Economist，且不要压缩文件大小。实测链路：站点搜索/RSS 找期号页 → 页面取 easyupload 预览 → GET 取 csrf-token → POST /<fileId>/download/create（必带 Origin: https://easyupload.us，否则 307 回环）→ JSON 得 /download/<idA>/<idB>/<name>.pdf → curl 原样下载 → 校验(%PDF-、%%EOF、PyMuPDF 页数、KB/页) → 落盘+索引。launchd 每天 09:15/21:15 探测。
+- 用户反馈/结果：用户强调不要压缩；源站个别期只提供压缩版(116KB/页)，脚本改为合法性/画质分开判定并在索引标注 compressed
+- 规则：抓这类网盘直链：①不要缓存直链（idB 会轮换，旧链 404），只缓存页面 URL；②必须带 Origin 的 POST 才能拿 JSON；③不支持 Range，别用 curl -C -；④同日多版本要按 slug 区分；⑤把「源站压缩」与「本地压缩」分开记录；⑥串行、低频，别并发轰。
+
+## 2026-12-12 23:19 · playbook · DSH 升级后插件静默失效：诊断与修复流程
+- 场景/我的做法：DSH 自动升到 0.3.0-rc.1 后，dsh-better-sidebar 0.33.0（engines >=0.2.2-rc.3 <0.3.0）被甩出范围，启动时静默失败：enabled=true 但 fiberPhase=null，侧边栏整体不显示，用户感知为插件报错、啥都坏了。旧配置段也随之消失。
+- 用户反馈/结果：用户要求：插件出问题要自动修复并恢复，不要等他催。
+- 规则：1) 先读真实宿主版本，不要信记忆：/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' '/Applications/DeepSeek Harness.app/Contents/Info.plist'；2) plugin_manager list_bundles 找 error.code=incompatible-version（被自动停用的），plugin_manager list_plugins 找 enabled:true 但 fiberPhase:null（静默加载失败）；3) 对该行 set_plugin enabled:false 再 true，返回的 diagnostic 会给出真实 import 错误；4) 用 npm view <pkg>@latest engines --json 判断有无兼容版本；5) 换版本必须 remove_bundle 再 install_bundle <pkg>@<ver>，install_bundle 不支持原地换版；6) 无兼容版本就从 dsh.profile.bundles 摘除该包，先保住整体界面；7) 验证看 install 返回 application=applied。坑：macOS 上 pgrep -f 匹配长路径会失败，判进程用 ps -Axo pid=,command=。判 engines 用纯语义比较：<0.3.0-0 不含 0.3.0-rc.1，<0.3.0 含。自动化见 tools/dsh-plugin-doctor/doctor.py + LaunchAgent com.chief.dsh-plugin-doctor。不适用：插件自身 bug、网络或账号问题。
+
+## 2026-12-12 23:19 · self-correction · 凭记忆里的旧宿主版本装插件，必然装错
+- 场景/我的做法：看到插件 404/加载失败，我先按记忆认定宿主是 0.2.2-rc.3，据此装了 0.2.2 线的前端包；实际宿主早已是 0.3.0-rc.1。这次同样先按旧版本假设排查 better-sidebar，直到读了 Info.plist 才发现版本线已经变了。
+- 用户反馈/结果：用户：给修好啊，你刚才就给我退出了然后啥都坏了
+- 规则：任何版本对不上类排查，第一个命令必须是读当前真实版本（Info.plist / cordis_inspect Runtime.getVersion / 包 package.json），确认之后再选版本、再动手；关掉应用/重启前先把结论写给用户，避免重启后会话中断、用户只看到啥都坏了。
