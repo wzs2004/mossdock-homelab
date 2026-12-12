@@ -107,3 +107,8 @@
 - 场景/我的做法：用户要"东城其他年份卷子"。我从站上下了 12 个东城 PDF，本地按 MD5 去了重，就以为补齐了。Scriber 入库前先查 Zotero，结果 12 个里 11 个库里早就有且字节完全一致，真正新增只有 1 条（2024 东城数学答案）。
 - 用户反馈/结果：白下了 10 个文件（约 60MB），但对账时反而发现三条错误标题：原「2023 数学（第二套）」实际是答案文件，差点被"删除所有第二套"误删。
 - 规则：补下载前先拉库内清单做差集（标题 + 字节数），再决定下哪些；本地去重只能防止自己重复，防不了"库里已有"。核对时同时校验内容类型——文件名和标题都可能把答案标成试卷。
+
+## 2026-12-12 14:20 · playbook · WoS 无 API：导出 savedrecs 必须勾 Abstract，否则整批摘要为空
+- 场景/我的做法：文献检索主库 PubMed+WoS。WoS 走导出制：高级检索→Record Content 选 Full Record+Abstract→Tab-delimited 导出到 ~/Downloads。写了 wos_ingest.py 解析 9 个旧导出：4,840 条去重 2,873，其中 4 个文件（999/168/293/1,000 条）AB 字段全空。
+- 用户反馈/结果：用户要求主检索库只有 PubMed 和 WoS；上一轮 WoS 84 条无摘要的根因就是导出时没勾 Abstract。
+- 规则：做 WoS：①检索式用 TS= 加字段限定，排除词 NOT TS=(soybean OR postharvest OR spore OR bacillus OR asphalt OR oilfield)；②导出必须勾 Abstract（AB），分批 1-500；③解析用 wos_ingest.py（Tab-delimited UTF-8，BOM 兼容）；④Europe PMC 在本机返回 000 不可用，Crossref 只做补 DOI。
