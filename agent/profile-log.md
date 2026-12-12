@@ -72,3 +72,23 @@
 - 场景/我的做法：入库清单给 2016 / 2001，Zotero 从 Crossref 取到 2015 / 1998（在线首发年）。
 - 用户反馈/结果：用户要的是能直接写进引用的年份。
 - 规则：生物医学文献年份用 PubMed 的正式卷期年（如 Nat Med 2016;22(1):78-83），不用 Crossref 在线首发年；发现差异记进清单的修订记录，不悄悄改。
+
+## 2026-12-11 12:14 · playbook · 单机 homelab 自愈：探测/修复分离 + 依赖归因 + 有界重试
+- 场景/我的做法：Mac+Docker 边缘栈（relay→Caddy→rclone）反复出现「进程在跑但服务不可用」：relay 事件循环卡死 23 天、Caddy 单文件 bind 挂载掉挂。写了 guardian.py：12 项检查（含经 relay 带 SNI 的真请求、容器内配置存在性、DNS 漂移、证书天数）、白名单修复动作、flock 单实例、10 分钟冷却、每小时 6 次预算、连续 3 次失败升级人工、依赖归因、就绪等待、修复后全局复检、JSONL 事件流。launchd 每 120 秒跑一轮。
+- 用户反馈/结果：用户要求「发现问题自动修复 + 防御」，并明确要参考开源实践；Sleuth 调研证实 Docker restart 不处理 unhealthy、autoheal 无冷却、watchtower 已归档
+- 规则：做自愈必须先分层：探测（黑盒端到端断言）→ 归因（依赖失败不误伤下游）→ 修复（白名单+冷却+预算）→ 复检（以修复后结果为准）→ 升级（连续失败停止重试并通知）。绝不用「容器 running」当健康，绝不无冷却重启。launchd 上下文与终端权限不同（网络卷写测会被 EPERM 拒），检查项要按上下文设计。
+
+## 2026-12-12 10:24 · playbook · 从 SPA 试题站批量下载 PDF：先找 CDN 直链，别先解登录
+- 场景/我的做法：zgkao.com 是 Nuxt SPA，/api/ 全 401、__NUXT__ 只有 config。真正的通路是：① 列表数据在 SSR 渲染的 <table> 里（fetch 页面 HTML 再解析，不要用 API）；② PDF 是 CDN 公开直链 cdn.zgkao.com/zixunzhan/*.pdf，Referer 带站点即可 200；③ 部分 PDF 无 .pdf 后缀，正则需要先抓 zixunzhan/ 全路径再按 %PDF 魔数判断。
+- 用户反馈/结果：两个汇总页 + 36 个区页 → 127 个详情页 → 120 份 PDF / 843 MB，全部真 PDF（%PDF-1.7 开头）。
+- 规则：碰到 SPA 站要批量取文件，顺序是：先 curl 页面 HTML 找 CDN 直链 → 不行再找 API → 最后才考虑浏览器。解析时：抓表格用 HTML 正则，PDF 链接允许无扩展名，中文文件名下 urllib 必须 quote(safe=":/?&=#%")，否则 UnicodeEncodeError。
+
+## 2026-12-12 10:24 · failure · 没先验证资源是否公开，就上了解 Cookie 和起 CDP 的重型手段
+- 场景/我的做法：用户说"Chrome 已登录可以下载"，我先解密 Chrome Cookies（Keychain → PBKDF2 → AES-128-CBC，成功拿到 CONTENT_TOKEN），又复制 profile 起 headless Chrome + CDP 抓请求，结果 headless 被 WAF 403，最后发现 PDF 是公开 CDN 直链，跟登录毫无关系。
+- 用户反馈/结果：多花约 15 分钟，最终有用的仍是裸 curl。
+- 规则：拿到"需要登录才能下载"的信息时，先用裸 curl 试一次目标文件 URL（带 Referer）。能 200 就不要解 Cookie、不要起浏览器。登录态只在确认资源真的鉴权后再上。
+
+## 2026-12-12 10:24 · playbook · Zotero 装 ZotMoov 时的附件校验口径
+- 场景/我的做法：导入 74 份 PDF 后，ZotMoov 自动把附件从 storage 搬到 dst_dir（~/115网盘/.../Zotero文库）、按模板改名、转成 linked_file，条目带 zotmoov 标签。初期按"storage 内文件"校验会全部误判失败。
+- 用户反馈/结果：改成核对 linked_file 的目标路径 + 字节数比对后，74/74 通过，0 字节 0 个。
+- 规则：校验附件要按机制分支：先看条目是否有 zotmoov 标签 → 有就查 linked_file 的实际路径与字节数，不要查 storage；源目录文件名不要当校验依据（会被插件改名）。
