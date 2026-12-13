@@ -8,6 +8,8 @@ ingress:
     service: http://mossdock-accelerator:8082
   - hostname: dav.mossdock.autos
     service: http://mossdock-webdav:8080
+  - hostname: dav4.mossdock.autos
+    service: http://mossdock-webdav:8080
   - hostname: pansou-7k3m.mossdock.autos
     service: http://mossdock-accelerator:8083
   - hostname: play.mossdock.autos

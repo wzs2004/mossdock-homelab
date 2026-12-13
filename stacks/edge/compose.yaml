@@ -37,7 +37,8 @@ services:
     ports:
       - "127.0.0.1:${IPV6_HTTPS_PORT:-18443}:443"
     volumes:
-      - ./ipv6/Caddyfile:/etc/caddy/Caddyfile:ro
+      # 挂目录而不是单文件：单文件 bind 在宿主文件被重写（换 inode）后会掉挂载
+      - ./ipv6:/etc/caddy:ro
       - ${CERT_DIR}:/certs:ro
       - ${LEARNING_LIBRARY_DIR:-/Volumes/NAS/WebDAV/lr}:/srv/lr:ro   # 学习库静态页
     networks: [edge, abs, lr]
