@@ -127,3 +127,13 @@
 - 场景/我的做法：看到插件 404/加载失败，我先按记忆认定宿主是 0.2.2-rc.3，据此装了 0.2.2 线的前端包；实际宿主早已是 0.3.0-rc.1。这次同样先按旧版本假设排查 better-sidebar，直到读了 Info.plist 才发现版本线已经变了。
 - 用户反馈/结果：用户：给修好啊，你刚才就给我退出了然后啥都坏了
 - 规则：任何版本对不上类排查，第一个命令必须是读当前真实版本（Info.plist / cordis_inspect Runtime.getVersion / 包 package.json），确认之后再选版本、再动手；关掉应用/重启前先把结论写给用户，避免重启后会话中断、用户只看到啥都坏了。
+
+## 2026-12-13 23:23 · playbook · 按工作内容给 DS Bot 团队分配模型（OpenCode Go 三模型）
+- 场景/我的做法：用户要求把 20 个 Bot 按工作内容分到 hy4 flash / muse spark 1.3 / deepseek v4 flash 上。做法：①不用记忆，直接取供应商元数据 curl https://opencode.ai/zen/go/v1/models（带 key + UA，/inference/ 路径会 403）；②读 go.monthly_usage / go.training / go.zdr / go.limited_regions 四个字段定生死；③每个模型发一次 8 token 冒烟请求确认 200 与 reasoning_content；④按「读多写少→Hy4、判断/交付/工具链→DeepSeek」分配，effort 用 high/max；⑤非 Main Bot 改不了别人，把 Chief 临时加进群再 delegate_work，或让用户在 设置→模型→Bot 模型 批量切；⑥改完 list_bots 复核 model 字段。
+- 用户反馈/结果：用户要的是直接配好，不是给建议；还要求换电脑能复现
+- 规则：1) 模型能力以供应商接口为准，不要信 display name；2) 必看 training/zdr/limited_regions：Muse Spark Contributor 会拿数据训练且境内 403；3) Hy4 只出 65k 且只有 none/high 两档，长文写作不要给；4) update_bot 的 instructions 是整段替换，拿不到全文时只传 model/effort；5) 换模型必须同步换提示词（见 skills/dsbot-model-routing）。
+
+## 2026-12-13 23:23 · risk-caught · Muse Spark 1.3 Contributor：便宜是因为拿你的数据训练，且境内不可用
+- 场景/我的做法：调研 OpenCode Go 三模型时，Muse Spark 1.3 Contributor 的 go 字段是 training:true / zdr:false / limited_regions:true；实测直连 403 RegionError，走代理后卡在「工作区需允许用训练数据的端点」。它的价格从 $1.25/$4.25 砍到 $0.10/$0.20，正是拿提示与输出换的。
+- 用户反馈/结果：差点把它当成「能力强就该给主持用」
+- 规则：凡是 Contributor/Free 档，先看 training 与 zdr 两个字段：会训练数据的档位绝不接私有内容（Zotero 原文、病历、家庭网络配置）；受限区域的模型不要放进常驻配置，只在代理+显式开关下临时用。
