@@ -147,3 +147,8 @@
 - 场景/我的做法：用户说 Zotero 同步报错。WebDAV 栈健康（guardian 全 OK、PROPFIND 401）。用 /Applications/Zotero.app/Contents/MacOS/zotero -ZoteroDebugText > /tmp/zotero-debug.log 重启抓日志，看到 Error 400 for item CEEMU3FA: Cannot change attachment linkMode，卡住整个数据同步。用 Zotero 自带 Run JavaScript 调 API 对比：本地 linkMode=imported_file(0)，服务器 imported_url(1)。用 Zotero 本地 API(127.0.0.1:23119，tools/.zotero_local_key + .zotero_local_sid) PATCH /api/users/12827726/items/CEEMU3FA 传 {"linkMode":"imported_url"}（必须带 If-Unmodified-Since-Version，否则 428），204 成功；随后自动同步 Done syncing，全库 synced=0 归零。
 - 用户反馈/结果：用户只报了同步报错，没给报错原文
 - 规则：1) 先分数据同步还是文件同步：看日志里有没有 api.zotero.org 的 400 与 webdav 请求；2) 抓日志用 -ZoteroDebugText 起进程，30 秒内会看到 Sync 流程，别等自动同步；3) 跨端 linkMode 不一致时以服务器为准，用本地 API PATCH 改本地，改前必须带 If-Unmodified-Since-Version；4) 改完查 items where synced=0 应为 0。
+
+## 2026-12-15 20:53 · playbook · 让群组多人并行真正生效：规则必须写成「先 list_bots → 用 delegate_work 派人」的强制步骤
+- 场景/我的做法：四个主持人的角色指令里明明写着自适应并发规则，但只有原则（「N≤4 全员上」），没写用什么工具怎么叫人。结果管理员读完后仍自己一个人把检索、写作、入库全干完，成员一直 idle。重写为强制协议后：第一个工具调用必须是 list_bots；按 N 定人数；用 delegate_work(to=..., goal=...) 一次把该派的人派齐；主持人只做拆分/口径/仲裁/汇总，不包揽执行活；回复第一句写明负载与派人。学习三组实测：Guide 首句「当前负载 6/20 → 本组上 2 人」，随后分别派 Rover 和 Notary 并行，两人回报后 Guide 汇总。
+- 用户反馈/结果：（未记录）
+- 规则：给群组装并发/分工机制时：1) 规则里必须点名工具 delegate_work 与调用顺序，不能只写原则；2) 必须写「先派活再自己干」和「主持人只做统筹汇总、不包揽执行活」；3) 写清每个成员适合接什么片、分片互不重叠；4) 同时更新主持人角色指令（主保障）和群公告（单行，备份）；5) 部署后必须用真实小任务实测：看主持人是否调 list_bots、是否 delegate_work 派人、成员是否并行干、首句是否写明负载。只写规则不实测等于没装。
