@@ -142,3 +142,8 @@
 - 场景/我的做法：用户认为 Muse Spark 比 DeepSeek 便宜所以可以多用。实测：直连 403，走本机 Clash 7897 可通、工具调用正常；但同一问题的真实账单是 2362 token / 35.8 秒 / $4.75e-04，DeepSeek 是 $8.8e-05 / 1.8 秒——单价低但单次贵约 5 倍，因为它会把大量 token 烧在推理上。
 - 用户反馈/结果：用户最终决定：先不接，保持现状。
 - 规则：选型判据用『单次任务成本 + 耗时』，不是每 M token 单价。测法：同一 prompt（含 tools）分别打 /zen/go/v1/chat/completions，读返回里的 usage.opencode.list_cost 与 time_total 对比；注意 reasoning 型模型要给足 max_tokens（800 会被推理吃光、正文为空、finish_reason=length 是假失败）。另外：单价便宜但 reasoning 长的模型，在批量任务上反而更贵。
+
+## 2026-12-15 10:48 · playbook · Zotero 同步报 Error 400 Cannot change attachment linkMode 的定位与修复
+- 场景/我的做法：用户说 Zotero 同步报错。WebDAV 栈健康（guardian 全 OK、PROPFIND 401）。用 /Applications/Zotero.app/Contents/MacOS/zotero -ZoteroDebugText > /tmp/zotero-debug.log 重启抓日志，看到 Error 400 for item CEEMU3FA: Cannot change attachment linkMode，卡住整个数据同步。用 Zotero 自带 Run JavaScript 调 API 对比：本地 linkMode=imported_file(0)，服务器 imported_url(1)。用 Zotero 本地 API(127.0.0.1:23119，tools/.zotero_local_key + .zotero_local_sid) PATCH /api/users/12827726/items/CEEMU3FA 传 {"linkMode":"imported_url"}（必须带 If-Unmodified-Since-Version，否则 428），204 成功；随后自动同步 Done syncing，全库 synced=0 归零。
+- 用户反馈/结果：用户只报了同步报错，没给报错原文
+- 规则：1) 先分数据同步还是文件同步：看日志里有没有 api.zotero.org 的 400 与 webdav 请求；2) 抓日志用 -ZoteroDebugText 起进程，30 秒内会看到 Sync 流程，别等自动同步；3) 跨端 linkMode 不一致时以服务器为准，用本地 API PATCH 改本地，改前必须带 If-Unmodified-Since-Version；4) 改完查 items where synced=0 应为 0。
