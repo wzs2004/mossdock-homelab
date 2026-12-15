@@ -137,3 +137,8 @@
 - 场景/我的做法：调研 OpenCode Go 三模型时，Muse Spark 1.3 Contributor 的 go 字段是 training:true / zdr:false / limited_regions:true；实测直连 403 RegionError，走代理后卡在「工作区需允许用训练数据的端点」。它的价格从 $1.25/$4.25 砍到 $0.10/$0.20，正是拿提示与输出换的。
 - 用户反馈/结果：差点把它当成「能力强就该给主持用」
 - 规则：凡是 Contributor/Free 档，先看 training 与 zdr 两个字段：会训练数据的档位绝不接私有内容（Zotero 原文、病历、家庭网络配置）；受限区域的模型不要放进常驻配置，只在代理+显式开关下临时用。
+
+## 2026-12-15 10:16 · playbook · 判断该不该用某个模型：测单次成本，别只看单价
+- 场景/我的做法：用户认为 Muse Spark 比 DeepSeek 便宜所以可以多用。实测：直连 403，走本机 Clash 7897 可通、工具调用正常；但同一问题的真实账单是 2362 token / 35.8 秒 / $4.75e-04，DeepSeek 是 $8.8e-05 / 1.8 秒——单价低但单次贵约 5 倍，因为它会把大量 token 烧在推理上。
+- 用户反馈/结果：用户最终决定：先不接，保持现状。
+- 规则：选型判据用『单次任务成本 + 耗时』，不是每 M token 单价。测法：同一 prompt（含 tools）分别打 /zen/go/v1/chat/completions，读返回里的 usage.opencode.list_cost 与 time_total 对比；注意 reasoning 型模型要给足 max_tokens（800 会被推理吃光、正文为空、finish_reason=length 是假失败）。另外：单价便宜但 reasoning 长的模型，在批量任务上反而更贵。

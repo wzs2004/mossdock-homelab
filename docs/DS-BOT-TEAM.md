@@ -65,9 +65,11 @@ Muse Spark 1.3 Contributor 因区域限制 + 训练条款，默认不分配给�
 |---|---|
 | `deepseek-v4.1-flash` | 200，≈4.3s，返回 `reasoning_content` |
 | `hy4-flash` | 200，≈4.9s，`reasoning_content` 为中文 |
-| `muse-spark-1.3-contributor` | **403 `RegionError: This model is not available in your country`**；走本地代理能过区域，但卡在「工作区需允许用训练数据的端点」 |
+| `muse-spark-1.3-contributor` | 直连仍 **403 `RegionError`**；2026-12-14 复测**走本机代理 7897 已可通**（训练端点开关已打开），工具调用正常（3.2s，参数准确）。但同题实测：**2362 token / 35.8 秒 / $4.75e-04**，而 DeepSeek **$8.8e-05 / 1.8 秒**——单价低，**单次实际贵约 5 倍、慢 20 倍** |
 
 **结论**：Muse 只在「内容可公开 + 走代理 + 工作区开了训练开关」时临时用，不进常驻配置。
+（2026-12-14 复测补齐：代理路径已打通，限制不再是 403 而是**成本与耗时**——它会把大量 token 花在推理上；
+用户当日决定仍**不接入**，DSH 本身是直连供应商，要接入还需另搭本地转发。）
 
 ---
 
