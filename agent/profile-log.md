@@ -152,3 +152,8 @@
 - 场景/我的做法：四个主持人的角色指令里明明写着自适应并发规则，但只有原则（「N≤4 全员上」），没写用什么工具怎么叫人。结果管理员读完后仍自己一个人把检索、写作、入库全干完，成员一直 idle。重写为强制协议后：第一个工具调用必须是 list_bots；按 N 定人数；用 delegate_work(to=..., goal=...) 一次把该派的人派齐；主持人只做拆分/口径/仲裁/汇总，不包揽执行活；回复第一句写明负载与派人。学习三组实测：Guide 首句「当前负载 6/20 → 本组上 2 人」，随后分别派 Rover 和 Notary 并行，两人回报后 Guide 汇总。
 - 用户反馈/结果：（未记录）
 - 规则：给群组装并发/分工机制时：1) 规则里必须点名工具 delegate_work 与调用顺序，不能只写原则；2) 必须写「先派活再自己干」和「主持人只做统筹汇总、不包揽执行活」；3) 写清每个成员适合接什么片、分片互不重叠；4) 同时更新主持人角色指令（主保障）和群公告（单行，备份）；5) 部署后必须用真实小任务实测：看主持人是否调 list_bots、是否 delegate_work 派人、成员是否并行干、首句是否写明负载。只写规则不实测等于没装。
+
+## 2026-12-16 21:00 · playbook · 模型调用 Connect Timeout(10s) 的排查与自愈兜底
+- 场景/我的做法：Bot 报 Code: TIMEOUT / Connect Timeout Error (attempted address: opencode.ai:443, timeout: 10000ms). 实测直连 5/5 HTTP 200（建连 0.2–0.4s），代理 7897 也通；DSH 的 llm-pi-ai retryPolicy 默认已重试 TIMEOUT/TRANSPORT 5 次。属偶发直连抖动，重试后仍失败才冒出来。
+- 用户反馈/结果：（未记录）
+- 规则：排查：先 curl --max-time 12 直连与 -x http://127.0.0.1:7897 各测 https://opencode.ai/zen/go/v1/models；查进程是否带代理环境（ps eww）。兜底：doctor.py 新增 check_network()：直连 TCP 不通且 Clash(127.0.0.1:7897) 能用时，用 open -a --env NODE_USE_ENV_PROXY=1 --env HTTPS_PROXY=http://127.0.0.1:7897 重启 DSH（Electron 44=Node 24.22，支持 NODE_USE_ENV_PROXY）；直连恢复再切回。另加：应用未运行且 20 分钟内有崩溃日志→自动重新启动。只对 DSH 传 env，不改全局 launchctl setenv。
