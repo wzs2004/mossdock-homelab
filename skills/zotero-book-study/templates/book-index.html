@@ -267,23 +267,29 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
 
   // ---- flatten nodes with stable ids ----
   const nodes = [];
+  const roots = [];
+  const byId = new Map();
+  let treeSource = 'toc';
   function walk(list, parent, level, path){
     (list||[]).forEach((n, i)=>{
       const id = path ? path + '.' + i : String(i);
-      const node = {id, title: n.title||'', level, parent, index:i, children: []};
+      const node = {id, title: n.title||'', level, parent, index:i, children: [], page: n.page ?? null};
       nodes.push(node);
       if(parent) parent.children.push(node);
       walk(n.children||[], node, level+1, id);
     });
   }
-  const roots = [];
-  (TOC.chapters||[]).forEach((n,i)=>{
-    const id = String(i);
-    const node = {id, title:n.title||'', level:1, parent:null, index:i, children:[]};
-    nodes.push(node); roots.push(node);
-    walk(n.children||[], node, 2, id);
-  });
-  const byId = new Map(nodes.map(n=>[n.id,n]));
+  function loadTree(chapters){
+    nodes.length = 0; roots.length = 0; byId.clear();
+    (chapters||[]).forEach((n,i)=>{
+      const id = String(i);
+      const node = {id, title:n.title||'', level:1, parent:null, index:i, children:[], page:n.page ?? null};
+      nodes.push(node); roots.push(node);
+      walk(n.children||[], node, 2, id);
+    });
+    nodes.forEach(n=>byId.set(n.id, n));
+  }
+  loadTree(TOC.chapters||[]);
   const parentOf = n => n.parent;
 
   // ---- mastered state ----
@@ -370,7 +376,7 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
   }
   function refreshOutlineStats(){
     const total = nodes.length, m = [...mastered].filter(id=>byId.has(id)).length;
-    document.getElementById('outlineStats').textContent = `共 ${total} 个节点 · 已掌握 ${m}`;
+    document.getElementById('outlineStats').textContent = `共 ${total} 个节点 · 已掌握 ${m}` + (treeSource==='mn' ? ' · 来自 MarginNote' : '');
     document.getElementById('outlineProgress').style.width = total? (m/total*100)+'%':'0%';
   }
   document.getElementById('btnExpandAll').addEventListener('click', ()=>{ collapsed.clear(); renderOutline(); });
@@ -431,7 +437,7 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
     });
     root.appendChild(ch);
     mmEl.appendChild(root);
-    document.getElementById('mmStats').textContent = `共 ${nodes.length} 个节点 · 最大 ${Math.max(...nodes.map(n=>n.level))} 层`;
+    document.getElementById('mmStats').textContent = `共 ${nodes.length} 个节点 · 最大 ${Math.max(...nodes.map(n=>n.level))} 层` + (treeSource==='mn' ? ' · 来自 MarginNote' : '');
   }
   document.getElementById('btnMmExpand').addEventListener('click', ()=>{ mmCollapsed.clear(); renderMm(); });
   document.getElementById('btnMmCollapse').addEventListener('click', ()=>{ nodes.forEach(n=>{ if(n.level>=2) mmCollapsed.add(n.id); }); renderMm(); });
@@ -442,30 +448,35 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
   // A. 父节点 -> 它的下一级有哪些（列表）
   // B. 父节点 -> 第 i 个下一级是谁
   const cards = [];
-  nodes.forEach(n=>{
-    if(n.children.length){
-      cards.push({
-        id: 'list:'+n.id,
-        q: `「${n.title}」下面包含哪些内容？`,
-        a: '<ul>' + n.children.map(c=>`<li>${esc(c.title)}</li>`).join('') + '</ul>',
-        meta: n.level
-      });
-    }
-  });
-  // 节点 -> 上级是谁（深度 >= 2）
-  nodes.forEach(n=>{
-    if(n.parent){
-      cards.push({
-        id: 'up:'+n.id,
-        q: `「${n.title}」属于哪一部分（它的上一级是）？`,
-        a: esc(n.parent.title),
-        meta: n.level
-      });
-    }
-  });
-
-  let order = cards.map((_,i)=>i);
+  let order = [];
   let ci = 0;
+  function buildAnkiCards(){
+    cards.length = 0;
+    nodes.forEach(n=>{
+      if(n.children.length){
+        cards.push({
+          id: 'list:'+n.id,
+          q: `「${n.title}」下面包含哪些内容？`,
+          a: '<ul>' + n.children.map(c=>`<li>${esc(c.title)}</li>`).join('') + '</ul>',
+          meta: n.level
+        });
+      }
+    });
+    // 节点 -> 上级是谁（深度 >= 2）
+    nodes.forEach(n=>{
+      if(n.parent){
+        cards.push({
+          id: 'up:'+n.id,
+          q: `「${n.title}」属于哪一部分（它的上一级是）？`,
+          a: esc(n.parent.title),
+          meta: n.level
+        });
+      }
+    });
+    order = cards.map((_,i)=>i);
+    ci = 0;
+  }
+  buildAnkiCards();
   let cardKnown = new Set(store.get('cardKnown', []));
   let reviewOnly = false;
 
@@ -932,10 +943,42 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
   document.getElementById('qbChapter').addEventListener('change', e=>{ qbFilter.chapter = e.target.value; renderQuizBank(); });
   document.getElementById('qbSearch').addEventListener('input', e=>{ qbFilter.q = e.target.value.trim(); renderQuizBank(); });
 
+  // ---------- MarginNote 节点：nodes 非空时覆盖目录/导图/卡牌；无数据回退 toc.js ----------
+  async function loadMnNodes(){
+    try{
+      const r = await fetch(new URL('../api/mn/' + SLUG, location.href).href + '?t=' + Date.now(), {cache:'no-store'});
+      if(!r.ok) return;
+      const d = await r.json();
+      const mn = Array.isArray(d.nodes) ? d.nodes : [];
+      if(!mn.length) return;
+      const map = new Map(mn.map(n=>[String(n.id), n]));
+      const childrenOf = new Map(), tops = [];
+      mn.forEach(n=>{
+        const p = n.parent != null ? String(n.parent) : '';
+        if(p && map.has(p) && p !== String(n.id)){ if(!childrenOf.has(p)) childrenOf.set(p, []); childrenOf.get(p).push(n); }
+        else tops.push(n);
+      });
+      const sortFn = (a,b)=> (Number(a.order)||0) - (Number(b.order)||0);
+      const seen = new Set();
+      const toToc = list => (list||[]).sort(sortFn).map(n=>{
+        if(seen.has(String(n.id))) return null; seen.add(String(n.id));
+        return {title: n.title || '', page: n.page ?? null, children: toToc(childrenOf.get(String(n.id)) || [])};
+      }).filter(Boolean);
+      const chapters = toToc(tops);
+      if(!chapters.length) return;
+      loadTree(chapters);
+      buildAnkiCards();
+      treeSource = 'mn';
+      window.__mnNodesInfo = {count: nodes.length, notebook: d.notebookTitle || ''};
+      renderOutline(); renderMm(); renderCard();
+    }catch(e){ /* 无 MN 数据时保持 toc.js */ }
+  }
+
   // ---------- init ----------
   renderOutline();
   renderMm();
   renderCard();
+  loadMnNodes();
   loadQuizBank();
   initAuth();
   function cssEsc(s){ return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/([.#\[\]:])/g,'\\$1'); }
