@@ -52,7 +52,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 ```
 
 - 从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段、插入 `ZTYPE=256` 节点；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
-- **关键坑**：`Z_ENT` 必须与主库一致（ZTOPIC=11、ZBOOKNOTE=5），否则 MN 忽略记录；`ZMINDLINKS` 留旧 ID 会导致导入后 0 节点。
+- **关键坑（四组实验定位）**：`Z_ENT` 必须为 ZTOPIC=11 / ZBOOKNOTE=5；`ZTOPIC.ZMINDLINKS` 留旧 ID 会导致 0 节点；**`ZBOOKNOTE.ZBOOKMD5` 为空会让 MN 只导入 topic、丢掉全部 notes**。还须补齐样例结构字段 `ZMINDCLOSE/ZUSNFTS/ZUSNPROPERTIES=0`、`ZENDPOS/ZSTARTPOS`、`ZHIGHLIGHT_STYLE`、`ZMEDIA_LIST`，并更新 `Z_PRIMARYKEY.Z_MAX`。缺 `ZBOOKMD5` 的实验复现 0 notes。
 - v5 起层级用真实父子 `ZMINDLINKS`，标题干净无前缀；卡片作为根级节点，不混入目录树。
 
 ## 三、导入与验证

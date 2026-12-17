@@ -27,6 +27,11 @@ TEMPLATE = HOME / 'Library/Containers/QReader.MarginStudy.easy/Data/tmp/引导�
 _tpl_conn = sqlite3.connect(f'file:{TEMPLATE}?mode=ro', uri=True)
 NOTE_ENT = _tpl_conn.execute('select Z_ENT from ZBOOKNOTE limit 1').fetchone()[0]
 TOPIC_ENT = _tpl_conn.execute('select Z_ENT from ZTOPIC limit 1').fetchone()[0]
+_note_tpl_row = _tpl_conn.execute('select * from ZBOOKNOTE limit 1').fetchone()
+_note_tpl_cols = [r[1] for r in _tpl_conn.execute('pragma table_info(ZBOOKNOTE)')]
+NOTE_TEMPLATE = dict(zip(_note_tpl_cols, _note_tpl_row)) if _note_tpl_row else {}
+STRUCT_KEYS = ('ZMINDCLOSE','ZUSNFTS','ZUSNPROPERTIES','ZBOOKMD5',
+               'ZENDPOS','ZHIGHLIGHT_STYLE','ZMEDIA_LIST','ZSTARTPOS')
 _tpl_conn.close()
 BOOKS = {
     'oral-prosthodontics': {
@@ -90,11 +95,14 @@ class Builder:
             'Z_PK': self.pk, 'Z_ENT': NOTE_ENT, 'Z_OPT': 1,
             'ZTYPE': 256, 'ZNOTEID': note_id, 'ZTOPICID': self.tid,
             'ZNOTETITLE': (title or '')[:300], 'ZHIGHLIGHT_TEXT': body or '',
-            'ZNOTES_TEXT': '', 'ZCHILDMAPNOTEID': '', 'ZGROUPNOTEID': None,
+            # MN 导入器要求 ZBOOKMD5 等结构字段非空，否则只导入 topic、丢掉全部 notes
+            'ZNOTES_TEXT': body or '', 'ZCHILDMAPNOTEID': '', 'ZGROUPNOTEID': None,
             'ZMINDLINKS': None, 'ZMINDPOS': ';;;900.000000,0.000000', 'ZZINDEX': index,
             'ZSTARTPAGE': page, 'ZENDPAGE': page, 'ZBOOKMD5': self.tpl.get('ZBOOKMD5'),
             'ZNOTE_DATE': 819209548.0, 'ZHIGHLIGHT_DATE': 819209548.0,
         })
+        for k in STRUCT_KEYS:
+            d[k] = NOTE_TEMPLATE.get(k)
         insert_row(self.conn, 'ZBOOKNOTE', d)
         self.notes.append((note_id, parent))
         return note_id
@@ -148,6 +156,9 @@ def build(slug, out, max_nodes=0, max_cards=0):
     # 导入器按 ZTOPIC.ZMINDLINKS 决定导入哪些节点：必须写全部 noteId
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
+    # Z_PRIMARYKEY.Z_MAX 必须跟上实际最大主键，否则导入器按旧上限截断
+    conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZBOOKNOTE) where Z_NAME='BookNote'")
+    conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZTOPIC) where Z_NAME='Topic'")
     conn.commit()
     conn.execute('vacuum')
     conn.close()
