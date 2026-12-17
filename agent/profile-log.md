@@ -177,3 +177,8 @@
 - 场景/我的做法：供应商模型清单变成 4 个：deepseek-v4.1-flash(1214更新)、deepseek-v4.1-flash-fast（2倍价/1.6s/额度20）、hy4-flash、mimo-v2.6-flash（新，131k输出/多模态/额度60）；muse 已下线。实测带工具调用全通。DSH profile cordis.patch.yml 的 llm-pi-ai.models 更新后 list_bot_models 热生效。按用户要求：关键任务(主持/代码/核查) effort=max，其他 high；研究组从 10 人精简到 5 人（Scout/Forge/Scribe/Verifier/Sifter），移出 Ledger/Winnower/Miner/Gleaner/Culler，同步改主持人指令、Sifter 角色(筛选+抽取)与群公告。
 - 用户反馈/结果：（未记录）
 - 规则：1) 先 curl /zen/go/v1/models 拿真实元数据（limit/go.monthly_usage/training/zdr/limited_regions/成本）；2) 同一带工具请求测四模型看 time_total 与 usage.opencode.list_cost；3) 新模型写进 profile cordis.patch.yml 的 llm-pi-ai.config.providers.<id>.models（id/name/contextWindow/maxTokens/input/reasoningEfforts），删已下线模型，改前备份，改后 list_bot_models 复核是否热生效；4) update_bot 只传 model/effort，先试点再批量，改一个 list_bots 复核一个；5) 精简群成员用 update_group(remove_members=[...])，同步重写主持人指令里的成员表/分档与群公告（单行），删 Bot 只能由用户做；6) 经验全部落入 homelab/skills/<name>/SKILL.md 并软链到 ~/.agents/skills，docs/DS-BOT-TEAM.md 记名册与模型；7) GitHub 直连推不上就 git -c http.proxy=http://127.0.0.1:7897 push。
+
+## 2026-12-17 19:45 · playbook · 学习站 AI 学习页 + 双向目录同步（2026-12-17）
+- 场景/我的做法：study-api 加 /chat（cc-switch key + x-opencode-session + UA）、/annotations（Zotero 本地 API 需 Host: 127.0.0.1:23119 从容器访问）、/records、/note、/section；前端 AI 学习 tab（每节点 AI 按钮出题、划线出题、语音、错题回传 Zotero）；study_outline_sync.py 双向同步 PDF 书签↔toc.json（nohup 常驻，3s 轮询）。
+- 用户反馈/结果：出题/判分/记录/写 Zotero 全部实测通过；v2 目录 1541 节点 5 层已上线并写进 PDF 书签。
+- 规则：改 toc.json 的 watcher 必须同时重建 toc.js（否则网站不更新）；PDF 书签像原书书签（含「目录」/节点<50）要拒绝覆盖 toc.json。容器调 Zotero 本地 API 要加 Host: 127.0.0.1:23119。
