@@ -157,3 +157,13 @@
 - 场景/我的做法：Bot 报 Code: TIMEOUT / Connect Timeout Error (attempted address: opencode.ai:443, timeout: 10000ms). 实测直连 5/5 HTTP 200（建连 0.2–0.4s），代理 7897 也通；DSH 的 llm-pi-ai retryPolicy 默认已重试 TIMEOUT/TRANSPORT 5 次。属偶发直连抖动，重试后仍失败才冒出来。
 - 用户反馈/结果：（未记录）
 - 规则：排查：先 curl --max-time 12 直连与 -x http://127.0.0.1:7897 各测 https://opencode.ai/zen/go/v1/models；查进程是否带代理环境（ps eww）。兜底：doctor.py 新增 check_network()：直连 TCP 不通且 Clash(127.0.0.1:7897) 能用时，用 open -a --env NODE_USE_ENV_PROXY=1 --env HTTPS_PROXY=http://127.0.0.1:7897 重启 DSH（Electron 44=Node 24.22，支持 NODE_USE_ENV_PROXY）；直连恢复再切回。另加：应用未运行且 20 分钟内有崩溃日志→自动重新启动。只对 DSH 传 env，不改全局 launchctl setenv。
+
+## 2026-12-17 17:03 · playbook · 给 homelab 加一个新容器 + Caddy 路由的四步（不改 site.json）
+- 场景/我的做法：给学习网页加登录同步：新起 stacks/study-api/（python:3.12-alpine + 标准库 http.server + SQLite，挂 /Volumes/NAS/Apps/study-progress），Caddy 在两份模板的 /lr/* 之前插 handle_path /{{play_secret}}/lr/study/api/* { reverse_proxy study-api:8000 }，用同源 Cookie。
+- 用户反馈/结果：注册/登录/PUT 进度/GET 回读/未登录 401 全通过；play 与 dav6 两条域名都 200。
+- 规则：步骤：① 建 stack compose 并 up（先验证 image 在本地）② 模板改两处（accelerator + ipv6）③ 已渲染文件同步插入真实 secret 的同样块 ④ 重启容器让配置生效。API 块必须在 static 块之前。
+
+## 2026-12-17 17:03 · risk-caught · 两个 homelab 陷阱：render 漂移 + 单文件 bind 换 inode
+- 场景/我的做法：① 跑 render.py 会把两份手改过的文件冲掉：ipv6 Caddyfile 的 play 端口 11503→11500、cloudflared 里的 dav4 域名消失——我立即从 /tmp 备份恢复了。② 用 Python write_text 改 stacks/edge/Caddyfile 会换 inode，导致 accelerator 容器里 /etc/caddy/Caddyfile 变成 "no such file"（单文件 bind mount 跟旧 inode）；docker restart 后恢复，而 ipv6 挂的是目录所以没事。
+- 用户反馈/结果：两处都当场恢复/修复，服务没断。
+- 规则：改 homelab 生成物前先备份并用 diff 对比 render 结果；发现手工漂移就恢复原状别硬覆盖。单文件 bind mount 的配置，改内容要么原地改写保持 inode，要么改完 restart 容器。

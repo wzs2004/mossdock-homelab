@@ -48,6 +48,10 @@
 # 视频本体不经过这里：只回一次 302，播放器直连 115 CDN
 :{{accel_play}} {
     # 学习库静态页
+    # 学习进度同步 API（必须在 /lr/* 静态块之前，否则会被 file_server 吃掉）
+    handle_path /{{play_secret}}/lr/study/api/* {
+        reverse_proxy study-api:8000
+    }
     handle_path /{{play_secret}}/lr/* {
         root * /srv/lr
         file_server

@@ -1,6 +1,6 @@
 #!/bin/bash
 # 在新机器（或本机迁移）拉起全部服务。
-# 用法: bash scripts/deploy.sh [--build] [--only abs|meta|lr|econ|immich|edge|webdav]
+# 用法: bash scripts/deploy.sh [--build] [--only abs|meta|lr|econ|immich|edge|webdav|study-api]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -49,6 +49,7 @@ case "${ONLY}" in
   edge) start edge; reload_caddy ;;
   webdav) start webdav ;;
   pansou) start pansou ;;
+  study-api) start study-api ;;
   all)
     start audiobookshelf
     start meta-bridge "--build"
@@ -59,6 +60,7 @@ case "${ONLY}" in
     start webdav
     start pansou
     start remux
+    start study-api
     start edge
     reload_caddy
     ;;
