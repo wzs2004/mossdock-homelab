@@ -133,3 +133,19 @@ python3 scripts/extract_definitions_v2.py --pdf book.pdf \
 - `skills/zotero-book-study/SKILL.md`：整本书 → 学习网页的完整 SOP。
 - `stacks/study-api/server.py`：`/section` 按节点返回正文，可作为 LLM 补抽取的输入。
 - 本机生成记录：`~/Documents/学习记录/二组/_work/定义抽取算法报告.md`。
+
+## v3：语义抽取决策依据（2026-12-17）
+
+用户批评「不能只照用户给的例子拍脑袋，要先大量搜索」。v3 的依据如下，完整调研见
+`~/Documents/学习记录/二组/_work/名词解释与简答题方法调研.md`：
+
+- **规则模式法召回低**：Li/Xu/Chung 2016（[DOI](https://doi.org/10.1007/978-3-319-47674-2_16)，PDF 全文实读）明确指出人工模式 low recall；其 LSTM 在 Wikipedia F1 91.2%、中文百度百科 F1 85.7%。
+- **真实定义常跨句/无提示词**：[DEFT 2019](https://aclanthology.org/W19-4015/)、[SemEval-2020 Task 6](https://aclanthology.org/2020.semeval-1.41/)（均已 web_fetch 200）。
+- **中文独立方法体系**：田金凤等 2011（[全文](https://manu44.magtech.com.cn/Jwk_infotech_wk3/article/2011/1003-3513/1003-3513-27-11-9.html)）总结 8 种定义模式 + 5 种排除模式、VSM/TF*IDF/二维相对量融合、APR/RPR/EIR。
+- **LLM 路线与瓶颈**：[SciDef, arXiv:2602.05413](https://arxiv.org/abs/2602.05413)（PDF 全文实读）用分块→LLM→prompt 优化→评价；多步更好；最高召回 86.4% 但**过度生成**，相关性过滤是关键；NLI 匹配最可靠（平均 F1 0.824）；[代码 Apache-2.0](https://github.com/Media-Bias-Group/SciDef)。
+
+**据此 v3 采用**：正文分块（6–10k 字）→ LLM 抽 `{term, definition, evidence}` → **evidence 必须是原文子串（程序硬校验）** → LLM 相关性复核 → 按术语去重 → JSON。`scripts/extract_definitions_v3.py` 实现。
+
+**关键坑**：`max_tokens` 必须 ≥6000，否则 reasoning 吃光输出、content 为空（实测 2000 时 0 条）。去重是近似字符相似度，不是 NLI，不能冒充。
+
+**评价**：必须建 ≥30 条 gold-set 分层抽检再报 P/R；数量目标不是方法保证，达不到如实说。
