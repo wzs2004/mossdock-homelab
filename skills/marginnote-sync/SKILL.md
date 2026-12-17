@@ -35,22 +35,25 @@ description: 在 MarginNote 5 与学习站之间同步「目录脑图 + 名词�
 | `ZNOTETITLE / ZHIGHLIGHT_TEXT` | 标题、正文/定义 |
 | `ZSTARTPAGE / ZENDPAGE` | 页码定位；>60000 是文本框特殊编码 |
 | `ZMINDPOS` | 脑图坐标 `x,y;;;width,height` |
-| `ZMINDLINKS` | 关联 noteId，`\|` 分隔；**生成时必须写全部新 noteId，否则 MN 导入后节点为 0** |
+| `ZMINDLINKS` | 在 `ZBOOKNOTE` 上是该节点的**直接子节点 noteId 列表**（`\|` 分隔；Coach 用样例主 topic 验证 39 notes/34 边/5 根/深度 3/无多父）。在 `ZTOPIC` 上是导入器决定导入哪些节点的全量列表，必须写全部 noteId，否则导入后 0 节点 |
 | `ZGROUPNOTEID / ZCHILDMAPNOTEID / ZZINDEX` | 层级线索；`ZZINDEX` 高位 `0x1000xxxx` 疑似层级编码，未完全逆向 |
 | `ZNOTE_DATE / ZHIGHLIGHT_DATE` | Core Data 绝对秒，可用于冲突判断 |
 
 ## 二、生成整体库
 
+统一生成器用 homelab `scripts/mn_build.py`（本 skill 的 `scripts/build_full.py`/`mn_proto.py` 保留作历史原型）：
+
 ```bash
-python3 scripts/build_full.py \
+python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
   --book-dir '~/Documents/学习记录/二组/口腔修复学学习站' \
   --quiz '/Volumes/NAS/WebDAV/lr/study/oral-prosthodontics/quiz.json' \
-  --slug oral-prosthodontics --title '口腔修复学（学习站同步）v4'
+  --slug oral-prosthodontics \
+  --out /Volumes/NAS/WebDAV/lr/study/mn/oral-prosthodontics.marginnotes
 ```
 
-- 从样例 `.marginnotes` 复制 SQLite，改 `ZTOPIC` 标题/ID，清空旧 `ZMINDLINKS`，插入 `ZTYPE=256` 节点，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
+- 从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段、插入 `ZTYPE=256` 节点；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
 - **关键坑**：`Z_ENT` 必须与主库一致（ZTOPIC=11、ZBOOKNOTE=5），否则 MN 忽略记录；`ZMINDLINKS` 留旧 ID 会导致导入后 0 节点。
-- 层级用标题前缀 `[1] / 　[2] / 　　[3]` 表示（扁平节点），因为父子编码未完全逆向。
+- v5 起层级用真实父子 `ZMINDLINKS`，标题干净无前缀；卡片作为根级节点，不混入目录树。
 
 ## 三、导入与验证
 

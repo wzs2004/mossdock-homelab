@@ -23,6 +23,11 @@ from pathlib import Path
 
 HOME = Path.home()
 TEMPLATE = HOME / 'Library/Containers/QReader.MarginStudy.easy/Data/tmp/引导：你的第一个实验(2026-03-10-21-38-26).marginnotes'
+# MN5 实体 ID 必须从样例库读，主库 ZTOPIC=11 / ZBOOKNOTE=5，写错会被导入器忽略
+_tpl_conn = sqlite3.connect(f'file:{TEMPLATE}?mode=ro', uri=True)
+NOTE_ENT = _tpl_conn.execute('select Z_ENT from ZBOOKNOTE limit 1').fetchone()[0]
+TOPIC_ENT = _tpl_conn.execute('select Z_ENT from ZTOPIC limit 1').fetchone()[0]
+_tpl_conn.close()
 BOOKS = {
     'oral-prosthodontics': {
         'title': '口腔修复学（学习站）',
@@ -56,7 +61,10 @@ def new_topic(conn, title):
     cols = table_cols(conn, 'ZTOPIC')
     row = conn.execute('select * from ZTOPIC where Z_PK=1').fetchone()
     d = dict(zip(cols, row)) if row else {c: None for c in cols}
-    d.update({'Z_PK': 1, 'ZTITLE': title, 'ZTOPICID': tid, 'ZBOOKLIST': None, 'ZMINDLINKS': None, 'ZDELNOTES': None})
+    d.update({'Z_PK': 1, 'ZTITLE': title, 'ZTOPICID': tid, 'Z_ENT': TOPIC_ENT,
+              'ZBOOKLIST': None, 'ZMINDLINKS': None, 'ZTAGLIST': None,
+              'ZDELNOTES': None, 'ZTHUMBNAILS': None, 'ZEVERNOTEID': None,
+              'ZEXPORTEVERNOTEID': None, 'ZFORUMID': None})
     conn.execute('delete from ZTOPIC')
     conn.execute('delete from ZBOOKNOTE')
     conn.execute('delete from ZBOOKCONFIG')
@@ -79,7 +87,7 @@ class Builder:
         note_id = str(uuid.uuid4()).upper()
         d = {c: None for c in self.cols}
         d.update({
-            'Z_PK': self.pk, 'Z_ENT': self.tpl.get('Z_ENT'), 'Z_OPT': 1,
+            'Z_PK': self.pk, 'Z_ENT': NOTE_ENT, 'Z_OPT': 1,
             'ZTYPE': 256, 'ZNOTEID': note_id, 'ZTOPICID': self.tid,
             'ZNOTETITLE': (title or '')[:300], 'ZHIGHLIGHT_TEXT': body or '',
             'ZNOTES_TEXT': '', 'ZCHILDMAPNOTEID': '', 'ZGROUPNOTEID': None,
@@ -137,6 +145,9 @@ def build(slug, out, max_nodes=0, max_cards=0):
         b.add(title, x.get('a', ''), x.get('page'), None, 100000 + n_cards)
         n_cards += 1
     b.finish_links()
+    # 导入器按 ZTOPIC.ZMINDLINKS 决定导入哪些节点：必须写全部 noteId
+    conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
+                 ('|'.join(nid for nid, _ in b.notes), b.tid))
     conn.commit()
     conn.execute('vacuum')
     conn.close()
