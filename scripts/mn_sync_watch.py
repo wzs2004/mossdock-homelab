@@ -92,12 +92,15 @@ def build_book(conn, topic_ids):
                       'updatedAt': updated})
         # 卡片：有正文的摘录/脑图节点都算；名词/简答按标题前缀归类
         content = body or (n.get('ZNOTES') or '').strip()
-        if content or title:
-            t = 'note'
-            if title.startswith(('名词', '术语', '名解')):
-                t = 'term'
-            elif title.startswith(('简答', '问答', '思考')):
-                t = 'short'
+        t = 'note'
+        if title.startswith(('名词', '术语', '名解')):
+            t = 'term'
+            title = title.split('：', 1)[-1].split(':', 1)[-1].strip()
+        elif title.startswith(('简答', '问答', '思考')):
+            t = 'short'
+            title = title.split('：', 1)[-1].split(':', 1)[-1].strip()
+        # 只有正文的摘录/脑图节点、或带 名词/简答 前缀的标题才当卡片；纯目录节点不进题库
+        if content or t in ('term', 'short'):
             cards.append({'id': nid, 'type': t, 'q': title or content[:40], 'a': content,
                           'page': page, 'parent': pid, 'source': 'marginnote',
                           'updatedAt': updated, 'deleted': False})
