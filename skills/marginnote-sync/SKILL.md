@@ -1,0 +1,87 @@
+---
+name: marginnote-sync
+description: 在 MarginNote 5 与学习站之间同步「目录脑图 + 名词解释/简答题卡片」。覆盖 MN5 本地 SQLite 字段映射、生成可被 MN5 导入的 .marginnotes 整体库、从本地库只读导出 JSON、以及冲突与回滚策略。当用户说「MN 整体库」「在 MarginNote 里编辑并同步到网站」「把学习站的目录/卡片导入 MN」时使用。
+---
+
+# MarginNote 5 ↔ 学习站同步
+
+## 何时用
+
+- 用户要在 MN 里编辑学习站生成的目录/卡片，并让网站读到编辑结果。
+- 要把 Zotero 书生成的目录 + 题库打包成一个 MN 可导入的整体库。
+- 不适用：MN 版本 3/4（字段可能不同）、iPad 端（本机实测只覆盖 Mac 5.0.4）。
+
+## 本机环境（实测）
+
+- `/Applications/MarginNote 5.app`，5.0.4，bundle id `QReader.MarginStudy.easy`
+- 沙盒库：`~/Library/Containers/QReader.MarginStudy.easy/Data/Library/Private Documents/MN4NotebookDatabase/0/MarginNotes.sqlite`（含 `-wal/-shm`）
+- 样例导出：`Data/tmp/引导：你的第一个实验(2026-03-10-21-38-26).marginnotes`
+- 插件目录：`Data/Library/MarginNote Extensions/`（已有官方 `mn.guide`，证明 addon 机制可用）
+
+## 产出
+
+- `<学习站>/mn/<slug>.marginnotes`：可导入的整体库
+- `<学习站>/mn/README.md`：用户导入步骤
+- 同步 JSON：由 `scripts/mn_sync_watch.py`（Scriber 维护）写 `/Volumes/NAS/Apps/study-progress/mn/<slug>.json`
+
+## 一、MN5 字段映射（实测，类型语义为推断）
+
+| 字段 | 含义 |
+|---|---|
+| `ZTOPIC.ZTOPICID / ZTITLE / ZLOCALBOOKMD5 / ZBOOKLIST` | 笔记本 ID、标题、主文档 md5、关联文档列表（`\|` 分隔） |
+| `ZBOOK.ZMD5 / ZPATH / ZFILE` | 原书 PDF 的 md5/路径/文件名；标题在 `ZBOOKCONFIG.ZTITLE` |
+| `ZBOOKNOTE.ZNOTEID` | 卡片/节点 UUID（跨表引用用这个） |
+| `ZBOOKNOTE.ZTYPE` | 3=文档页文本框、4=脑图组、7=摘录卡、256=脑图节点（推断） |
+| `ZNOTETITLE / ZHIGHLIGHT_TEXT` | 标题、正文/定义 |
+| `ZSTARTPAGE / ZENDPAGE` | 页码定位；>60000 是文本框特殊编码 |
+| `ZMINDPOS` | 脑图坐标 `x,y;;;width,height` |
+| `ZMINDLINKS` | 关联 noteId，`\|` 分隔；**生成时必须写全部新 noteId，否则 MN 导入后节点为 0** |
+| `ZGROUPNOTEID / ZCHILDMAPNOTEID / ZZINDEX` | 层级线索；`ZZINDEX` 高位 `0x1000xxxx` 疑似层级编码，未完全逆向 |
+| `ZNOTE_DATE / ZHIGHLIGHT_DATE` | Core Data 绝对秒，可用于冲突判断 |
+
+## 二、生成整体库
+
+```bash
+python3 scripts/build_full.py \
+  --book-dir '~/Documents/学习记录/二组/口腔修复学学习站' \
+  --quiz '/Volumes/NAS/WebDAV/lr/study/oral-prosthodontics/quiz.json' \
+  --slug oral-prosthodontics --title '口腔修复学（学习站同步）v4'
+```
+
+- 从样例 `.marginnotes` 复制 SQLite，改 `ZTOPIC` 标题/ID，清空旧 `ZMINDLINKS`，插入 `ZTYPE=256` 节点，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
+- **关键坑**：`Z_ENT` 必须与主库一致（ZTOPIC=11、ZBOOKNOTE=5），否则 MN 忽略记录；`ZMINDLINKS` 留旧 ID 会导致导入后 0 节点。
+- 层级用标题前缀 `[1] / 　[2] / 　　[3]` 表示（扁平节点），因为父子编码未完全逆向。
+
+## 三、导入与验证
+
+1. 双击 `.marginnotes` 或在 MN 里拖入；用户点导入确认。
+2. 从主库副本读回验证：
+   ```bash
+   python3 scripts/mn_proto.py read --db <MarginNotes.sqlite副本> \
+     --topic-title '口腔修复学（学习站同步）' --out /tmp/export.json
+   ```
+3. 复制主库时**连同 `-wal/-shm` 一起复制**，否则读到过期数据。
+
+## 四、同步方向
+
+- **MN → 网站**：只读复制本地库 → 解析指定 notebook → 写同步 JSON → 网站读取。用户编辑保存后 WAL 更新触发增量。
+- **网站 → MN**：重新生成 `.marginnotes` 并导入（手工确认）。全自动需 addon：官方 API 有 `writeJSON` / `readJSON` / `fetch(POST JSON)` / `MbBookNote.createWithTitle` / `addChild`；未签名插件有安全警告。
+
+## 五、冲突与回滚
+
+- 每条记录带 `updatedAt` + `source`（`marginnote` / `web`）；同节点两边都改默认较新者胜，旧版留 `.bak-<timestamp>`。
+- 删除用墓碑，7 天后清理；每日快照到 NAS。
+- 首次接入以 MN 为准（用户确认后全量覆盖）。
+
+## 六、坑
+
+- MN 导入会**新增**笔记本，重复导入会产生多个同名笔记本；用版本号标题区分，旧的让用户删。
+- 不要把 `play_secret` / Zotero key / LLM key 写进同步 JSON 或文档。
+- 测试时只在 `/tmp` 生成文件，**不要写用户主库**；备份主库先。
+- `python3 -m py_compile` 与从 staged 文件读回是低成本的导入前自检。
+
+## 关联
+
+- `skills/zotero-book-study/`：书 → 学习站完整 SOP
+- `skills/definition-extraction/`：正文定义句抽取
+- 实测报告：`~/Documents/学习记录/二组/_work/MarginNote互通调研.md`
