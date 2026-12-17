@@ -16,7 +16,7 @@
   POST /records   {book,node,question,answer,correct,note}
   POST /note      {book, html, title?}  -> 写 Zotero 子笔记
 """
-import json, os, sqlite3, secrets, hashlib, time, threading, urllib.request, urllib.error
+import json, os, re, sqlite3, secrets, hashlib, time, threading, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from http.cookies import SimpleCookie
 
@@ -79,18 +79,28 @@ def call_llm(messages, max_tokens=1200, temperature=0.6):
     return content.strip(), d.get('usage') or {}
 
 
-_SECTIONS = None
+_SECTIONS = {}
+DEFAULT_BOOK = 'oral-prosthodontics'
 
 
-def load_sections():
-    global _SECTIONS
-    if _SECTIONS is None:
+def load_sections(book=None):
+    """按书 slug 读 sections（多书）。缺失时回退旧单文件 sections.json。"""
+    book = (book or DEFAULT_BOOK).strip()
+    if not re.fullmatch(r'[a-z0-9-]{1,40}', book):
+        book = DEFAULT_BOOK
+    if book in _SECTIONS:
+        return _SECTIONS[book]
+    data = None
+    for path in (os.path.join(DATA_DIR, 'sections', book + '.json'),
+                 os.path.join(DATA_DIR, 'sections.json')):
         try:
-            with open(os.path.join(DATA_DIR, 'sections.json'), encoding='utf-8') as f:
-                _SECTIONS = json.load(f)
+            with open(path, encoding='utf-8') as f:
+                data = json.load(f)
+            break
         except Exception:
-            _SECTIONS = {}
-    return _SECTIONS
+            continue
+    _SECTIONS[book] = data or {}
+    return _SECTIONS[book]
 
 
 def zotero_api(method, path, body=None, extra_headers=None):
@@ -197,11 +207,13 @@ class H(BaseHTTPRequestHandler):
                 data = None
             return self._send(200, {'data': data, 'updated': row[1]})
         if path == '/section':
-            qs = dict(p.split('=', 1) for p in self.path.split('?', 1)[1].split('&') if '=' in p) if '?' in self.path else {}
-            node = qs.get('node', '')
-            secs = load_sections()
+            from urllib.parse import parse_qs
+            qs = parse_qs(self.path.split('?', 1)[1]) if '?' in self.path else {}
+            node = (qs.get('node') or [''])[0]
+            book = (qs.get('book') or [DEFAULT_BOOK])[0]
+            secs = load_sections(book)
             if node not in secs:
-                return self._send(404, {'error': 'not_found'})
+                return self._send(404, {'error': 'not_found', 'book': book})
             return self._send(200, secs[node])
         if path == '/llm/status':
             llm = CFG.get('llm') or {}

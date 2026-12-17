@@ -262,6 +262,7 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
     set(k, v){ try{ localStorage.setItem(LS_PREFIX+k, JSON.stringify(v)); }catch(e){} if(typeof scheduleSync==='function') scheduleSync(); }
   };
   document.getElementById('bookTitle').textContent = TOC.book || '口腔修复学';
+  document.title = (TOC.book || '学习') + ' · 目录背诵';
   if (TOC.edition) document.getElementById('bookSub').textContent = TOC.edition + ' · 目录背诵 · 思维导图 · 卡牌';
 
   // ---- flatten nodes with stable ids ----

@@ -18,6 +18,10 @@ BOOKS = {
         'pdf': '/Users/a997/Zotero/storage/C86ILUFX/周永胜 等 - 2020 - 口腔修复学 第3版.pdf',
         'toc': '/Users/a997/Documents/学习记录/二组/口腔修复学学习站/toc.json',
     },
+    'dental-materials': {
+        'pdf': '/Users/a997/Zotero/storage/WPSDVMPQ/牙科修复材料学.pdf',
+        'toc': '/Users/a997/Documents/学习记录/二组/牙科材料学学习站/toc.json',
+    },
 }
 SITE = Path('/Volumes/NAS/WebDAV/lr/study')
 BUILDER = ROOT / 'skills' / 'zotero-book-study' / 'scripts' / 'build_study_site.py'
