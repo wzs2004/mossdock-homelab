@@ -96,6 +96,27 @@ python3 "$S" --pdf book.pdf --out /tmp/d.json --pages 56,156,184-200
 
 `zotero-book-study` 的「名词 / 简答」tab 读 `quiz.json`；本 skill 只负责术语部分，简答题仍用 LLM 按节生成（另标 `source: 'llm-from-section'`）。**不要把两种 source 混在一起冒充书里原有内容。**
 
+## v2：书末词汇索引种子 + 置信分层（2026-12-17）
+
+脚本 `scripts/extract_definitions_v2.py`：
+
+```bash
+python3 scripts/extract_definitions_v2.py --pdf book.pdf \
+  --out definitions-v2.json --index-pages 486-490 --page-offset 25 \
+  --v1 definitions.json
+```
+
+规则：
+
+1. **种子优先**：解析书末《中英文专业词汇索引》（形如 `中文\n(English)\n页码`），得到 323 个术语；再加章末 `Definition and Terminology` 术语表。
+2. **回正文定位**：印刷页 + `page_offset` 附近 ±14 页找「术语 + 是指/指的是/即/称为 + 定义」；找不到再全书兜底（仍要求术语精确命中 + 显式标记）。
+3. **严格过滤**：标记必须紧跟术语（≤6 字）；定义不能以「目前/主要/也/将/对/其/该/在/当/如/可以/应/为了/包括…」开头；过滤别名比喻、操作说明、代词主语。
+4. **置信分层**：`tier=high`（严格规则 + LLM 复核）与 `tier=medium`（冒号式/宽松候选，`needs_review=true`）。**交付时明确哪个是最终版**，不要把 medium 冒充人工核对结果。
+5. **原子写**：先写 `.tmp` 再 `os.replace`，避免下游读到半截文件。
+6. 可选 LLM 复核：批量把候选句交给模型判断是否定义，只接受模型返回的定义 span，并保留 `page/source_sentence`。本机实测 76 条候选中仅 4 条被模型判为真定义。
+
+本机实测：口腔修复学 high 137 条（严格规则 133 + LLM 复核 4），加 medium 72 条共 209；牙科修复材料学无书末索引，用 v1 分层得 171 条（high 77 / medium 94）。**目标 200+ 达成，但 medium 层未经逐条人工核对**。
+
 ## 六、踩坑清单
 
 - **冒号式最脏**：检查项目、操作步骤、图注都用冒号；默认隔离。
