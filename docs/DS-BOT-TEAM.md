@@ -295,3 +295,46 @@ DS Bot 内置调度 **0 条**（`schedule_list` / `schedule_script` 均空）。
 | 3 | cc-switch 里的 OpenCode Go 配置与 key | 从 cc-switch 导出 |
 | 4 | GUI 级设置（默认模型、审批策略、主题、自动更新） | 用户 |
 | 5 | Hy4 读图能力实测结论 | 派一次带图任务后回填 §2 |
+
+---
+
+## 6. 2026-12-17 更新（OpenCode Go 模型更新 + 研究组精简）
+
+### 6.1 当前模型清单（实测，OpenCode Go）
+
+| 模型 | 上下文/输出 | 单价 $/M（in/out） | 月度额度 | 推理档 | 备注 |
+|---|---|---|---|---|---|
+| `deepseek-v4.1-flash` | 1M / 384K | 0.15 / 0.60 | 100 | low/high/max | 12-14 更新版；交付主力 |
+| `deepseek-v4.1-flash-fast` | 1M / 384K | 0.30 / 1.20 | 20 | low/high/max | 实测 1.6s（普通 3.9s），2 倍价、额度小 |
+| `hy4-flash` | 1M / 65K | 0.07 / 0.281 | 100 | none/high | 读多写少最便宜；长文写作会截断 |
+| `mimo-v2.6-flash`（新） | 1M / 131K | 0.14 / 0.28 | 60 | low/high | 多模态（图/音/视频）；额度 60 不当主力 |
+
+已下线：`muse-spark-1.3-contributor`（供应商名单已无）。四个模型都实测过带工具调用：
+deepseek $8.82e-05/3.9s；fast $1.76e-04/1.6s；hy4 $2.77e-05/3.2s；mimo $3.23e-05/2.9s。
+
+模型已写入 DSH profile `cordis.patch.yml` 的 `llm-pi-ai.config.providers.cc-switch-open-code-go.models`
+（去掉 muse，加入 mimo 与 fast），`list_bot_models` 热生效。
+
+### 6.2 当前 Bot 分配（关键任务 max、其他 high）
+
+- **deepseek-v4.1-flash · max**（关键：主持/代码/核查）：Chief、Scout、Forge、Verifier、Tutor、Coach、Guide
+- **deepseek-v4.1-flash · high**（写作/入库）：Scribe、Inker、Scriber、Notary
+- **hy4-flash · high**（读多写少）：Sifter、Winnower、Gleaner、Culler、Miner、Ledger、Sleuth、Prober、Rover
+- 提示词适配技能 `model-prompt-profiles` 已挂 20/20 Bot。
+
+### 6.3 研究一组编制（精简为 5 人）
+
+**保留**：Scout（主持，max）、Forge（实现，max）、Scribe（写作，high）、Verifier（核查，max）、
+Sifter（文献筛选 + 全文抽取，hy4 high）。
+**移出群聊**（Bot 保留）：Ledger、Winnower、Miner、Gleaner、Culler。
+原因：组越大一次任务并行派的人越多，token 消耗越高。主持人指令与群公告已改成 5 人版阈值
+（N≤4 四人全派 / 5–9 上 2 人 / 10–14 上 1 人 / ≥15 最小必要）。
+学习一/二/三组编制不变（Tutor/Sleuth/Inker、Coach/Prober/Scriber、Guide/Rover/Notary）。
+
+### 6.4 经验技能（skills/）
+
+除原有 `dsbot-model-routing`、`pre-answer-research`、`user-profile`、`zotero-book-study`、
+`zotero-literature-matrix` 外，新增：`team-dispatch`（群组派活强制协议）、`dsh-ops`（DSH 插件/网络/崩溃自愈）、
+`literature-workflow`（检索→筛选→抽取→入库）、`web-download`（抓取/下载实战）、`homelab-ops`（仓库与边缘栈运维）、
+`deliverable-conventions`（链接/Excel/语体/进度条规范）、`verification-habits`（自检与沉淀闭环）。
+全部已软链到 `~/.agents/skills/`，DSH 会话可直接加载。

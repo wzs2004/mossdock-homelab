@@ -1,6 +1,6 @@
 ---
 name: dsbot-model-routing
-description: 给 DS Bot 团队按「工作内容」分配模型、给新 Bot/新群聊选型、并按模型改写系统提示词的操作手册。当用户要求调整 Bot 模型、新增 Bot/群聊、或抱怨某个 Bot 干活质量/速度不对时使用。覆盖本机 OpenCode Go 套餐里的 deepseek-v4.1-flash、hy4-flash、muse-spark-1.3-contributor 三个模型的真实元数据、实测可用性与提示词差异。
+description: 给 DS Bot 团队按「工作内容」分配模型、给新 Bot/新群聊选型、并按模型改写系统提示词的操作手册。当用户要求调整 Bot 模型、新增 Bot/群聊、或抱怨某个 Bot 干活质量/速度不对时使用。覆盖本机 OpenCode Go 套餐的真实模型元数据、实测可用性、成本、额度与提示词差异，以及如何把新模型登记进 DSH。
 ---
 
 # DS Bot 模型路由与提示词适配
@@ -9,115 +9,103 @@ description: 给 DS Bot 团队按「工作内容」分配模型、给新 Bot/新
 
 - 用户要求「按工作内容给 Bot 分配模型」、新建 Bot 或群聊要定模型。
 - 某个 Bot 明显变慢/变笨/答非所问，怀疑模型与任务不匹配。
-- 需要把团队的模型配置写成可复现文档（换电脑）。
+- 供应商更新了模型清单，需要重新选型。
 
 不适用：供应商故障、额度耗尽、纯网络问题。先看 `curl .../go/v1/usage` 的滚动/周/月三个百分比。
 
 ## 一、先查真实元数据，别凭记忆
 
-模型能力以**供应商接口返回**为准，一次拿全：
-
 ```bash
 # key 在 cc-switch 本地库里，不要把它打印出来
 cd /tmp && cp ~/.cc-switch/cc-switch.db cc.db
-KEY=$(sqlite3 cc.db "select json_extract(settings_config,'$.options.apiKey') from providers where id='cc-switch-open-code-go'")
-curl -s -H "Authorization: Bearer $KEY" https://opencode.ai/inference/go/v1/models -o go-models.json
-python3 -c "import json;d=json.load(open('/tmp/go-models.json'));[print(m['id'],m.get('limit'),m.get('go')) for m in d['data']]"
+KEY=$(sqlite3 cc.db "select json_extract(settings_config,'\$.options.apiKey') from providers where id='cc-switch-open-code-go'")
+curl -s -H "Authorization: Bearer $KEY" https://opencode.ai/zen/go/v1/models -o go-models.json
+python3 - <<'EOF'
+import json
+for m in json.load(open('/tmp/go-models.json'))['data']:
+    print(m.get('id'), m.get('limit'), m.get('go'))
+EOF
 ```
 
-`go.monthly_usage` 是该模型在套餐里的月度额度（Go / Go Plus / Teams），`go.training` / `go.zdr` /
-`go.limited_regions` 是能不能碰私有数据、能不能在境内用的硬判据。
+关键字段：`go.monthly_usage`（套餐月度额度）、`go.training` / `go.zdr`（能不能碰私有数据）、
+`go.limited_regions`（境内可用性）、`limit`（上下文/输出上限）、`capabilities.reasoning.effort`（可用推理档）、`cost`（单价）。
 
-## 二、三个模型的真实定位（2026-12-13 实测）
+## 二、当前模型清单（2026-12-17 实测，OpenCode Go）
 
-| | DeepSeek V4.1 Flash | Hy4 flash | Muse Spark 1.3 Contributor |
-|---|---|---|---|
-| 厂商 | DeepSeek | 腾讯混元 Hy4 低成本档 | Meta |
-| 上下文 | 1,000,000 | 1,048,576（输入 983,040） | 1,048,576 |
-| 单次输出上限 | **384,000** | **65,536** | 131,072 |
-| 读图 | ✅ | ✅ | ✅ 图像/视频/PDF/音频 |
-| 工具调用 | ✅ | ✅ | ✅ |
-| 推理档位 | low / high / max（默认开） | none / high | minimal…xhigh |
-| 价格（每 M） | $0.12 / $0.48（6 折期），缓存读 $0.0024 | 低价档 | 列表 $1.25 / $4.25（贡献者折扣价） |
-| 月度额度(Go) | 100 | 100 | 60 |
-| ZDR / 训练 | ZDR，不训练 | ZDR，不训练 | **不 ZDR，会拿去训练** |
-| 区域 | 全球 | 全球 | **受限区域，本机直连 403** |
+| 模型 | 上下文/输出 | 单价 $/M (in/out) | 月度额度 | 推理档 | 读图 | 备注 |
+|---|---|---|---|---|---|---|
+| `deepseek-v4.1-flash` | 1M / 384K | 0.15 / 0.60 | 100 | low/high/max | ✅ | 12-14 更新版；交付/判断主力 |
+| `deepseek-v4.1-flash-fast` | 1M / 384K | 0.30 / 1.20 | 20 | low/high/max | ✅ | 2 倍价、1.6s（实测比普通快 2.4 倍），额度小，只用于低延迟场景 |
+| `hy4-flash` | 1M（入 983K）/ 65K | 0.07 / 0.281 | 100 | none/high | ✅ | 读多写少最便宜；长文写作会被 65K 截断 |
+| `mimo-v2.6-flash` | 1M / 131K | 0.14 / 0.28 | 60 | low/high（实测 high/none/low 可用，max 空） | ✅ 图/音频/视频 | 新，可多模态；额度 60 不适宜当主力 |
 
-实测（`https://opencode.ai/zen/go/v1/chat/completions`，带 `x-opencode-session`）：
+已下线：`muse-spark-1.3-contributor`（此前实测 403 区域限制 + 训练条款 + 单次成本高；名单里已无）。
 
-- `deepseek-v4.1-flash` → 200，约 4.3s，返回 `reasoning_content`。
-- `hy4-flash` → 200，约 4.9s，`reasoning_content` 为中文。
-- `muse-spark-1.3-contributor` → **403 `RegionError: This model is not available in your country`**；
-  走本地 Clash 代理能过区域，但随后卡在
-  `Every provider serving this model trains on request data`（工作区需开「允许训练数据的付费端点」）。
+**单次成本实测（同一带工具请求）**：
+deepseek-v4.1-flash 328/65 tok → $8.82e-05；fast 328/65 → $1.76e-04；
+hy4 223/43 → $2.77e-05；mimo 125/53 → $3.23e-05。
+判据用**单次任务成本 + 耗时**，不是每 M token 单价；reasoning 型模型要给它足够的 `max_tokens`
+（800 会被推理吃光、正文为空、`finish_reason=length` 是假失败）。
 
-**结论：Muse 默认不给任何常驻 Bot**，只在「内容可公开 + 走代理 + 工作区开了训练开关」时临时用。
-
-## 三、路由规则（一句话：读多写少 → Hy4；判断/交付/动工具链 → DeepSeek）
+## 三、路由规则（读多写少 → Hy4；判断/交付/动工具链 → DeepSeek）
 
 | 工作类型 | 例子 | 选型 | effort |
 |---|---|---|---|
-| 主持 / 调度 / 仲裁 | 各组长、Chief | DeepSeek | high |
-| 写代码 / 跑命令 / 改配置 | 实现 Bot | DeepSeek | max |
-| 核查 / 否决 / 复核 | 核查 Bot | DeepSeek | max |
+| 主持 / 调度 / 仲裁（关键） | 各组长、Chief | DeepSeek | **max** |
+| 写代码 / 跑命令 / 改配置（关键） | 实现 Bot | DeepSeek | **max** |
+| 核查 / 否决 / 复核（关键） | 核查 Bot | DeepSeek | **max** |
 | 写作 / 报告 / 论文 | 写作 Bot | DeepSeek | high |
 | 入库 / 精确链接 / 富文本落库 | 入库 Bot | DeepSeek | high |
-| 检索提炼 / 批量筛选 / 全文抽取 / 长文档 | 检索、筛选、抽取 Bot | **Hy4** | high |
-| 公开 PDF/视频多模态分析 | 只在可公开时 | Muse | 按需 |
+| 检索提炼 / 批量筛选 / 全文抽取 / 长文档 | 检索、筛选、抽取 Bot | **Hy4** | high（它最高档） |
+| 多模态、低延迟补充 | 图/音频/视频 | mimo-v2.6-flash；需要快用 fast | 按需 |
 
-为什么：Hy4 是「大窗口、便宜、出文本短」的读活档（1M 上下文但只出 65k）；DeepSeek 是
-「便宜、能出 384k、推理强、工具链稳」的交付档。把 20 个 Bot 全压在 DeepSeek 上浪费额度，
-把交付类 Bot 换到 Hy4 会因 65k 输出上限和只有两档推理而掉质量。
+用户口径（2026-12-17）：**关键任务的思考强度设为最高（max），其他任务设为次高（high）**。
+Hy4 只有 `none/high` 两档，high 就是它的最高档；别给长文写作（65k 截断）。
 
-## 四、怎么应用（非 Main Bot 不能改别人）
+## 四、把新模型登记进 DSH（profile 配置）
 
-```text
-# 自己
-update_bot(model="cc-switch-open-code-go/hy4-flash", effort="high")
-# 别人：只能托 Main Bot
-delegate_work(to="Chief", goal="对 Ledger 调 update_bot(model=..., effort=...)，只改模型与推理档，不要动 instructions")
+`list_bot_models` 只显示 DSH 配置里登记过的模型。新模型要加进 profile 的 `cordis.patch.yml`：
+
+```yaml
+# id: llm-pi-ai → config.providers.cc-switch-open-code-go.models 数组里追加：
+- id: mimo-v2.6-flash
+  name: MiMo V2.6 Flash
+  contextWindow: 1048576
+  maxTokens: 131072
+  input: [text, image]
+  reasoningEfforts: { low: low, high: high }
 ```
 
-**先试点再批量**：把 1 个低风险 Bot（如 Ledger）切到 Hy4，让它做一次带工具的小任务（读文件 +
-写一行结论），确认工具调用与中文输出正常，再批量切。失败就回退 DeepSeek。
+- 先备份 `cordis.patch.yml`；改完 `python3 -c "import yaml;yaml.safe_load(open(...))"` 校验。
+- 改完立刻用 `list_bot_models` 复核——**本机实测热生效**（不用重启）。
+- 旧的已下线模型（muse）要从这个 models 数组里删掉。
+- 供应商新推荐的 base URL 是 `https://opencode.ai/inference/go/openai/v1`；当前配置的
+  `https://opencode.ai/zen/go/v1` 仍可用（两个都实测 200），改 baseURL 是可选操作。
 
-改完必须 `list_bots` 复核模型字段真的变了；`update_bot` 省略的参数不会被清空，但
-**instructions 是整段替换**——拿不到现有全文时绝不传 instructions。
+## 五、怎么应用（非 Main Bot 不能改别人）
 
-## 五、提示词适配（同一个 Bot 换模型要跟着改）
+- 自己：`update_bot(model="...", effort="...")`。别人：`update_bot(bot="名字", model=..., effort=...)`（仅 Main Bot）。
+- **只传 model 与 effort，绝不传 instructions**——它是整段替换，拿不到旧全文时会被清空。
+- 先试点再批量：先切 1 个低风险 Bot 做一次带工具的真实任务（读文件 + 一行中文结论），
+  工具调用/中文输出正常再批量；失败立刻回退并停。
+- 每改一个立刻 `list_bots` 复核 model 字段确实变了；effort 不在 list_bots 里显示，以 update_bot 返回为准。
+- 换模型的 Bot 要挂 `model-prompt-profiles` 技能（`attach_capability(name="model-prompt-profiles", bot=..., mode="always")`）。
+- effort 不支持时改传 effort="" 再试；批量改完写团队记忆/文档并同步更新本 skill 的清单。
+- 不动定时任务、群公告、密钥；改调度者自己的模型需用户明确同意（2026-12-17 用户同意 Chief=max）。
 
-### DeepSeek V4.1 Flash
-- 指令可以长、可以分层：角色 → 硬规则 → 交付格式 → 判据；它对长系统提示耐受度高。
-- 默认就在推理，但「要不要给结论」必须写死：先结论、再证据、再未查到。
-- 明确禁用重复：不要复述工具已展示的内容，不要把链接贴两遍。
-- 输出上限 384k：长文档可以一次写完，但仍要求分节。
+## 六、提示词适配（同一段指令在三家模型上效果不同）
 
-### Hy4 flash
-- 指令要短、要结构化：一段角色 + 3–6 条硬规则 + 一个输出 schema，别写长篇散文式要求。
-- **必须给输出格式**（JSON 字段 / 表格列名 / 「只输出 X」），否则容易自由发挥、把筛选写成读后感。
-- **单次输出控制在 8k 字以内**，长文分块；它的硬上限只有 65k，且中文推理会占额度。
-- 明确写「不要输出思考过程/客套话，只要结果」，它会倾向先复述用户诉求。
-- 推理只有 none/high 两档：要快就 none，要判断就 high，没有中间档。
-
-### Muse Spark 1.3 Contributor（仅公开材料）
-- 英文/结构化提示更稳；可直接喂 PDF/视频（这是它相对另两个的独有能力）。
-- 五档 effort（minimal/low/medium/high/xhigh），按任务难度选，别一律 xhigh。
-- **数据会被用于训练**：永远不放用户私有资料、病历、Zotero 原文、家庭网络配置。
-
-## 六、新建 Bot / 新建群聊的选型流程
-
-1. 先写清这个 Bot 每天干什么：读的量 vs 写的量、要不要动工具、产出有多长、数据敏不敏感。
-2. 按第三节的表选模型；拿不准就用 DeepSeek（默认最稳）。
-3. 新群聊本身不绑模型：按「谁主持、谁执行」分配——主持人必须 DeepSeek（工具编排稳），
-   执行层按工作类型分。
-4. 提示词按第五节对应模板写；换模型时同步换提示词，不要只换模型。
-5. 改完 `list_bots` 复核，并在 homelab `docs/DS-BOT-TEAM.md` 的花名册里更新一行。
+- **DeepSeek V4.1 Flash**：可写长、分层（角色→硬规则→格式→判据）；默认开推理，
+  「结论优先、证据随后、未查到单列」写死；禁止复述工具已展示内容与重复链接；长文档可一次写完（384K）。
+- **Hy4 flash**：指令短、结构化：角色 + 3–6 条硬规则 + 输出 schema；必须给输出格式否则自由发挥；
+  单次输出 ≤8k 字，长文分块；明写「不要输出思考过程/客套话，只要结果」；只有 none/high 两档。
+- **MiMo V2.6 Flash**：OpenAI 兼容，支持 tools 与图/音/视频；给 schema；额度 60 慎用。
+- **Never use `deepseek-v4.1-flash-free`**（独立保留策略与限流，本机未配置）；Muse 不要接回常驻。
 
 ## 七、坑
 
-- **别用 `deepseek-v4.1-flash-free` 顶班**：免费档有独立保留策略与限流，本机配置里没有它。
-- **Muse 的 403 是区域判定，不是 key 问题**；换 key 无用。
-- **`effort` 只接受该模型支持的档位**：DeepSeek 是 high/max（低档也不要用），Hy4 是 none/high。
-  设错会报错或静默回落。
-- **额度是三档共享的**：5 小时 20%、每周 50%、每月 100%，换模型不换池子；批量任务前先看 usage。
-- **不要把模型名当版本号**：`deepseek-v4-flash`（10 月已弃用）≠ `deepseek-v4.1-flash`。
+- 2026-12-13 的旧结论「Muse 单价便宜可多用」被实测推翻：它烧 2362 token/35.8s/$4.75e-04，
+  比 DeepSeek 单次贵约 5 倍；选型看单次账单。Muse 已从供应商名单下线。
+- 额度是套餐池共享的（5 小时 20% / 每周 50% / 每月 100%），换模型不换池。
+- `deepseek-v4-flash`（10 月弃用）≠ `deepseek-v4.1-flash`。
+- 价格字段接口有波动：以实测 `usage.opencode.list_cost` 为准。

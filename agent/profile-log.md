@@ -172,3 +172,8 @@
 - 场景/我的做法：把《口腔修复学》OCR 后的 502 页 PDF 变成 /lr/study/oral-prosthodontics/：413 节点 3 层目录（章→节→一、二、三），建了 books.json 书架、slug 命名空间进度（study:<slug>:/服务端 {books:{<slug>}}）、修了生成脚本两个 bug（同文件 SameFileError、notes 里误报 OCR 字样）、补了 4 处重复前缀并修回 1 处过度清洗。
 - 用户反馈/结果：页面 413 节点全显示；dav6 与 play 都可访问；CF 缓存用 toc.js?v= 破掉。
 - 规则：加新书：读 skills/zotero-book-study/SKILL.md → 从 PDF 目录页重建 toc.json（能到多深到多深，不编）→ build_study_site.py --check → 写入部署 → 给 toc.js 引用加 ?v= 版本。
+
+## 2026-12-17 19:39 · playbook · OpenCode Go 2026-12-17 模型更新后的核对、登记与重新分配
+- 场景/我的做法：供应商模型清单变成 4 个：deepseek-v4.1-flash(1214更新)、deepseek-v4.1-flash-fast（2倍价/1.6s/额度20）、hy4-flash、mimo-v2.6-flash（新，131k输出/多模态/额度60）；muse 已下线。实测带工具调用全通。DSH profile cordis.patch.yml 的 llm-pi-ai.models 更新后 list_bot_models 热生效。按用户要求：关键任务(主持/代码/核查) effort=max，其他 high；研究组从 10 人精简到 5 人（Scout/Forge/Scribe/Verifier/Sifter），移出 Ledger/Winnower/Miner/Gleaner/Culler，同步改主持人指令、Sifter 角色(筛选+抽取)与群公告。
+- 用户反馈/结果：（未记录）
+- 规则：1) 先 curl /zen/go/v1/models 拿真实元数据（limit/go.monthly_usage/training/zdr/limited_regions/成本）；2) 同一带工具请求测四模型看 time_total 与 usage.opencode.list_cost；3) 新模型写进 profile cordis.patch.yml 的 llm-pi-ai.config.providers.<id>.models（id/name/contextWindow/maxTokens/input/reasoningEfforts），删已下线模型，改前备份，改后 list_bot_models 复核是否热生效；4) update_bot 只传 model/effort，先试点再批量，改一个 list_bots 复核一个；5) 精简群成员用 update_group(remove_members=[...])，同步重写主持人指令里的成员表/分档与群公告（单行），删 Bot 只能由用户做；6) 经验全部落入 homelab/skills/<name>/SKILL.md 并软链到 ~/.agents/skills，docs/DS-BOT-TEAM.md 记名册与模型；7) GitHub 直连推不上就 git -c http.proxy=http://127.0.0.1:7897 push。

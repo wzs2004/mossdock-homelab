@@ -81,3 +81,13 @@
 4. 确认后批量执行，分批交付，每批报告进度与缺口。
 5. 交付时附缺失清单，说明哪些字段没拿到、为什么。
 6. 结束后把新规则写回技能包。
+
+> 2026-12-17 新增（均由 `agent/profile-log.md` 经验整理而来）：
+> - `team-dispatch` —— 群组多人派活强制协议（先 list_bots → 用 delegate_work 派齐 → 汇总）
+> - `dsh-ops` —— DSH 插件兼容/网络超时/崩溃自愈与 doctor.py 故障类型
+> - `literature-workflow` —— PubMed/WoS 检索、筛选分片、Zotero 入库校验、ZotMoov、同步 linkMode 修复
+> - `web-download` —— SPA/CDN 下载、经济学人链路、出口网络矩阵、全站核查
+> - `homelab-ops` —— 仓库铁律、render 漂移、bind mount inode、加容器四步、guardian 自愈
+> - `deliverable-conventions` —— 可跳转链接、Excel 模板样式与写法、三阶段交付、进度条
+> - `verification-habits` —— 读真实版本、自己数数、干净环境验证、证据汇报、教训沉淀闭环
+> - `dsbot-model-routing` —— 更新到 2026-12-17 四模型（deepseek/flash-fast/hy4/mimo）与成本实测
