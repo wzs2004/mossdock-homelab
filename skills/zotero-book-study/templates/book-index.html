@@ -861,6 +861,23 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
       if(!r.ok) throw new Error('HTTP ' + r.status);
       qbAll = await r.json();
       if(!Array.isArray(qbAll)) throw new Error('题库格式不对');
+      // ---- 来自 MarginNote 的同步卡片（GET /api/mn/<slug>，缺失时不影响原题库）----
+      try{
+        const mr = await fetch(new URL('../api/mn/' + SLUG, location.href).href + '?t=' + Date.now(), {cache:'no-store'});
+        if(mr.ok){
+          const md = await mr.json();
+          const mnCards = (md.cards || []).filter(c=>c && c.q && (c.a || c.q));
+          if(mnCards.length){
+            window.__mnInfo = {notebook: md.notebookTitle || '', count: mnCards.length, updatedAt: md.updatedAt || 0};
+            mnCards.forEach(c=>{
+              const typ = c.type === 'short' ? 'short' : (c.type === 'term' ? 'term' : 'note');
+              const it = {type: typ, q: c.q, a: c.a || '', chapter: 'MarginNote 同步', page: c.page, source: 'marginnote', _mn: true};
+              const k = qbAll.findIndex(x=>x.q === it.q);
+              if(k >= 0) qbAll[k] = it; else qbAll.push(it);
+            });
+          }
+        }
+      }catch(e){ /* 无 MN 同步数据时忽略 */ }
       const sel = document.getElementById('qbChapter');
       const chapters = [...new Set(qbAll.map(x=>x.chapter).filter(Boolean))];
       chapters.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
@@ -879,7 +896,7 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
       return true;
     });
     const known = items.filter(o=>quizKnown.has(o.k)).length;
-    document.getElementById('qbStats').textContent = '共 ' + items.length + ' 条 · 已掌握 ' + known;
+    document.getElementById('qbStats').textContent = '共 ' + items.length + ' 条 · 已掌握 ' + known + (window.__mnInfo && window.__mnInfo.count ? ' · MN 同步 ' + window.__mnInfo.count : '');
     list.innerHTML = '';
     if(!items.length){ list.innerHTML='<div class="muted">没有匹配的条目。</div>'; return; }
     items.forEach(({x,k,i})=>{
@@ -889,7 +906,7 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
       const head = document.createElement('div');
       head.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px';
       const typ = document.createElement('span'); typ.className='chip'; typ.style.cssText='font-size:11px;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#3730a3';
-      typ.textContent = x.type === 'term' ? '名词解释' : '简答题';
+      typ.textContent = x.type === 'term' ? '名词解释' : (x.type === 'short' ? '简答题' : '笔记');
       const ch = document.createElement('span'); ch.style.cssText='font-size:11px;color:#6b7280'; ch.textContent = (x.chapter||'');
       const pg = document.createElement('span'); pg.style.cssText='font-size:11px;color:#6b7280'; if(x.page) pg.textContent = 'p.' + x.page;
       head.appendChild(typ); head.appendChild(ch); head.appendChild(pg);

@@ -15,6 +15,8 @@
   GET  /records  ?book=slug             -> [{id,node,question,answer,correct,created}]
   POST /records   {book,node,question,answer,correct,note}
   POST /note      {book, html, title?}  -> 写 Zotero 子笔记
+  GET  /mn/<book>                       -> MarginNote 同步 JSON（无则 404）
+  PUT  /mn/<book>  (X-MN-Token)         <- 写入 MarginNote 同步 JSON
 """
 import json, os, re, sqlite3, secrets, hashlib, time, threading, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -81,6 +83,30 @@ def call_llm(messages, max_tokens=1200, temperature=0.6):
 
 _SECTIONS = {}
 DEFAULT_BOOK = 'oral-prosthodontics'
+MN_DIR = os.path.join(DATA_DIR, 'mn')
+os.makedirs(MN_DIR, exist_ok=True)
+MN_TOKEN_FILE = os.path.join(DATA_DIR, 'mn_token')
+
+
+def mn_path(book):
+    book = (book or '').strip()
+    if not re.fullmatch(r'[a-z0-9-]{1,40}', book):
+        return None
+    return os.path.join(MN_DIR, book + '.json')
+
+
+def mn_token():
+    try:
+        return open(MN_TOKEN_FILE, encoding='utf-8').read().strip()
+    except Exception:
+        return ''
+
+
+def write_atomic(path, data):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
 
 
 def load_sections(book=None):
@@ -236,6 +262,15 @@ class H(BaseHTTPRequestHandler):
                 rows = c.execute('SELECT id,book,node,question,answer,correct,note,created FROM records WHERE username=? AND (?=\'\' OR book=?) ORDER BY id DESC LIMIT 200',
                                  (u, book, book)).fetchall()
             return self._send(200, {'items': [{'id': r[0], 'book': r[1], 'node': r[2], 'question': r[3], 'answer': r[4], 'correct': r[5], 'note': r[6], 'created': r[7]} for r in rows]})
+        if path.startswith('/mn/'):
+            p = mn_path(path[4:])
+            if not p or not os.path.exists(p):
+                return self._send(404, {'error': 'not_found'})
+            try:
+                with open(p, encoding='utf-8') as f:
+                    return self._send(200, json.load(f))
+            except Exception as e:
+                return self._send(500, {'error': 'bad_mn_file', 'msg': str(e)[:200]})
         return self._send(404, {'error': 'not_found'})
 
     # ---------- POST ----------
@@ -328,6 +363,26 @@ class H(BaseHTTPRequestHandler):
     # ---------- PUT ----------
     def do_PUT(self):
         path = self.path.split('?')[0]
+        if path.startswith('/mn/'):
+            p = mn_path(path[4:])
+            if not p:
+                return self._send(400, {'error': 'bad_book'})
+            tok = self.headers.get('X-MN-Token') or ''
+            want = mn_token()
+            if not want or not secrets.compare_digest(tok, want):
+                return self._send(401, {'error': 'bad_mn_token'})
+            body = self._json_body()
+            if not isinstance(body, dict) or not isinstance(body.get('nodes', []), list) or not isinstance(body.get('cards', []), list):
+                return self._send(400, {'error': 'bad_body', 'msg': '需要 {nodes:[], cards:[]}'})
+            body.setdefault('schema', 'mn-sync/1')
+            body['book'] = path[4:]
+            body['updatedAt'] = int(body.get('updatedAt') or time.time())
+            try:
+                write_atomic(p, body)
+            except Exception as e:
+                return self._send(500, {'error': 'write_failed', 'msg': str(e)[:200]})
+            return self._send(200, {'ok': True, 'updatedAt': body['updatedAt'],
+                                    'nodes': len(body.get('nodes') or []), 'cards': len(body.get('cards') or [])})
         if path != '/progress':
             return self._send(404, {'error': 'not_found'})
         u, _ = self._session_user()

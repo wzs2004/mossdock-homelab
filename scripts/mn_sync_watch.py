@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""MarginNote 5 本地库 → 学习站同步 JSON（只读 MN 库，不写回）。
+
+每 N 秒（默认 10）：
+  1. 把 MarginNotes.sqlite(+ -wal -shm) 复制到临时目录再读，避免锁库；
+  2. 按 topic 标题匹配每本书对应的 notebook（如「口腔修复学」「牙科修复材料学」）；
+  3. 解析脑图节点树（ZMINDLINKS 是管道分隔的子节点 ZNOTEID）与卡片文本；
+  4. 与上次快照比较，有变化就原子写 /Volumes/NAS/Apps/study-progress/mn/<slug>.json
+     （study-api 的 GET /mn/<slug> 直接读这个文件，网站也从它取数）。
+
+用法：
+  python3 scripts/mn_sync_watch.py --watch          # 常驻（nohup ... > /tmp/mn_sync_watch.log 2>&1 &）
+  python3 scripts/mn_sync_watch.py --once
+  python3 scripts/mn_sync_watch.py --test-title 引导 --out /tmp/mn-sync-test.json   # 拿样例验证解析
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+import tempfile
+import time
+from datetime import datetime
+from pathlib import Path
+
+MN_DB = Path.home() / 'Library/Containers/QReader.MarginStudy.easy/Data/Library/Private Documents/MN4NotebookDatabase/0/MarginNotes.sqlite'
+OUT_DIR = Path('/Volumes/NAS/Apps/study-progress/mn')
+BOOKS = {
+    'oral-prosthodontics': {'title': '口腔修复学', 'match': ['口腔修复学', '口腔修复']},
+    'dental-materials': {'title': '牙科修复材料学', 'match': ['牙科修复材料学', '牙科材料学', '牙科修复材料']},
+}
+CORE_DATA_EPOCH = 978307200  # 2001-01-01
+POLL = 10
+
+
+def norm(s):
+    return ''.join(ch for ch in str(s or '') if ch.isalnum())
+
+
+def read_db_copy(db_path):
+    """复制 DB+WAL 到临时目录再打开，返回 sqlite3 连接（调用方负责关闭与清理目录）。"""
+    tmp = tempfile.mkdtemp(prefix='mn-sync-')
+    for suffix in ('', '-wal', '-shm'):
+        src = Path(str(db_path) + suffix)
+        if src.exists():
+            shutil.copyfile(src, os.path.join(tmp, 'MarginNotes.sqlite' + suffix))
+    conn = sqlite3.connect(os.path.join(tmp, 'MarginNotes.sqlite'))
+    conn.row_factory = sqlite3.Row
+    return conn, tmp
+
+
+def note_text(n):
+    return (n['ZHIGHLIGHT_TEXT'] or n['ZNOTES_TEXT'] or '').strip()
+
+
+def build_book(conn, topic_ids):
+    """把一个或多个 topic 下的笔记解析成 nodes / cards。"""
+    notes, nodes, cards = {}, [], []
+    for tid in topic_ids:
+        for r in conn.execute('SELECT * FROM ZBOOKNOTE WHERE ZTOPICID=? ORDER BY Z_PK', (tid,)):
+            notes[r['ZNOTEID']] = dict(r)
+    # 父子关系：A.ZMINDLINKS 里管道分隔的 ZNOTEID 是 A 的子节点
+    parent = {}
+    for nid, n in notes.items():
+        for ch in [x for x in (n.get('ZMINDLINKS') or '').split('|') if x.strip()]:
+            parent[ch.strip()] = nid
+
+    def used(n):
+        if n.get('ZTYPE') in (3, 4):  # 3=页码定位辅助 4=分组辅助
+            return False
+        return bool(n.get('ZNOTETITLE') or note_text(n) or n.get('ZNOTES'))
+
+    for nid, n in notes.items():
+        if not used(n):
+            continue
+        title = (n.get('ZNOTETITLE') or '').strip()
+        body = note_text(n)
+        if not title:
+            first = (body or (n.get('ZNOTES') or '')).strip().splitlines()[0] if (body or n.get('ZNOTES')) else ''
+            title = first[:40]
+        page = n.get('ZSTARTPAGE') if (n.get('ZSTARTPAGE') or 0) < 100000 else None
+        ts = n.get('ZNOTE_DATE') or 0
+        updated = int(CORE_DATA_EPOCH + float(ts)) if ts else 0
+        pid = parent.get(nid)
+        if pid not in notes:
+            pid = None
+        nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
+                      'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
+                      'updatedAt': updated})
+        # 卡片：有正文的摘录/脑图节点都算；名词/简答按标题前缀归类
+        content = body or (n.get('ZNOTES') or '').strip()
+        if content or title:
+            t = 'note'
+            if title.startswith(('名词', '术语', '名解')):
+                t = 'term'
+            elif title.startswith(('简答', '问答', '思考')):
+                t = 'short'
+            cards.append({'id': nid, 'type': t, 'q': title or content[:40], 'a': content,
+                          'page': page, 'parent': pid, 'source': 'marginnote',
+                          'updatedAt': updated, 'deleted': False})
+    nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
+    return nodes, cards
+
+
+def sync_bytes(conn, matches):
+    conn.row_factory = sqlite3.Row
+    topics = []
+    for r in conn.execute('SELECT ZTITLE, ZTOPICID FROM ZTOPIC'):
+        nt = norm(r['ZTITLE'])
+        if any(bad in nt.lower() for bad in ('prober', 'test', '测试', '引导')):
+            continue
+        if any(norm(k) in nt for k in matches):
+            topics.append(dict(r))
+    nodes, cards, titles, dates = [], [], [], []
+    for t in topics:
+        ns, cs = build_book(conn, [t['ZTOPICID']])
+        # 同一 topic 合并（一般一本书一个 notebook）
+        nodes += ns
+        cards += cs
+        titles.append(t['ZTITLE'])
+        for c in conn.execute('SELECT MAX(ZNOTE_DATE) m FROM ZBOOKNOTE WHERE ZTOPICID=?', (t['ZTOPICID'],)):
+            if c['m']:
+                dates.append(c['m'])
+    return nodes, cards, titles, dates
+
+
+def write_sync(slug, nodes, cards, titles, dates, out_dir):
+    prev = None
+    p = out_dir / (slug + '.json')
+    if p.exists():
+        try:
+            prev = json.loads(p.read_text(encoding='utf-8'))
+        except Exception:
+            prev = None
+    ts = int(time.time())
+    data = {
+        'schema': 'mn-sync/1',
+        'book': slug,
+        'notebookTitle': titles[0] if len(titles) == 1 else ' / '.join(titles),
+        'notebooks': titles,
+        'updatedAt': ts,
+        'mnUpdatedAt': int(CORE_DATA_EPOCH + max(dates)) if dates else 0,
+        'source': 'marginnote',
+        'nodes': nodes,
+        'cards': cards,
+        'stats': {'notes': len(nodes), 'cards': len(cards)},
+    }
+    # 内容未变：不动文件（updatedAt 也不刷）
+    sig_fields = ('notebookTitle', 'nodes', 'cards', 'mnUpdatedAt')
+    if prev and all(prev.get(k) == data.get(k) for k in sig_fields):
+        return False, prev
+    day = datetime.now().strftime('%Y%m%d')
+    bak = out_dir / f'{slug}.{day}.bak.json'
+    if prev is not None and not bak.exists():
+        try:
+            shutil.copyfile(p, bak)
+        except Exception:
+            pass
+    tmp = str(p) + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+    return True, data
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--watch', action='store_true')
+    ap.add_argument('--once', action='store_true')
+    ap.add_argument('--interval', type=int, default=POLL)
+    ap.add_argument('--db', default=str(MN_DB))
+    ap.add_argument('--out-dir', default=str(OUT_DIR))
+    ap.add_argument('--test-title', default=None, help='拿匹配该标题的 notebook 做解析验证')
+    ap.add_argument('--out', default=None, help='配合 --test-title 的输出 JSON')
+    args = ap.parse_args()
+
+    if args.test_title:
+        conn, tmp = read_db_copy(args.db)
+        try:
+            nodes, cards, titles, dates = sync_bytes(conn, [args.test_title])
+        finally:
+            conn.close()
+            shutil.rmtree(tmp, ignore_errors=True)
+        out = {'schema': 'mn-sync/1', 'notebookTitle': titles, 'updatedAt': int(time.time()),
+               'nodes': nodes, 'cards': cards, 'stats': {'notes': len(nodes), 'cards': len(cards)}}
+        Path(args.out or '/tmp/mn-sync-test.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
+        print(f"test title={args.test_title!r}: notebooks={titles} nodes={len(nodes)} cards={len(cards)}")
+        return
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    last_stat = {}
+    seen_state = {}
+    print(f'[mn-sync] watching {args.db} every {args.interval}s -> {out_dir}', flush=True)
+    while True:
+        try:
+            st = os.stat(args.db)
+            sig = (st.st_mtime_ns, st.st_size, os.stat(str(args.db) + '-wal').st_mtime_ns)
+        except FileNotFoundError:
+            print('[mn-sync] db not found, waiting…', flush=True)
+            sig = None
+        if sig != last_stat and sig is not None:
+            last_stat = sig
+            try:
+                conn, tmp = read_db_copy(args.db)
+                try:
+                    for slug, cfg in BOOKS.items():
+                        nodes, cards, titles, dates = sync_bytes(conn, cfg['match'])
+                        if not titles or not (nodes or cards):
+                            msg = 'no notebook matching' if not titles else f'notebooks={titles} empty (no notes)'
+                            msg = msg if not titles else f'{msg} -> skipped'
+                            if seen_state.get(slug) != msg:
+                                print(f'[mn-sync] {slug}: {msg}', flush=True)
+                                seen_state[slug] = msg
+                            continue
+                        changed, data = write_sync(slug, nodes, cards, titles, dates, out_dir)
+                        msg = f'notebooks={titles} nodes={len(nodes)} cards={len(cards)} changed={changed}'
+                        if seen_state.get(slug) != msg:
+                            print(f'[mn-sync] {slug}: {msg}', flush=True)
+                            seen_state[slug] = msg
+                finally:
+                    conn.close()
+                    shutil.rmtree(tmp, ignore_errors=True)
+            except Exception as e:
+                print(f'[mn-sync] ERROR {type(e).__name__}: {e}', flush=True)
+        if not args.watch:
+            break
+        time.sleep(args.interval)
+
+
+if __name__ == '__main__':
+    main()
