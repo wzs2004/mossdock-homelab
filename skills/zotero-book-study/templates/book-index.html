@@ -706,8 +706,8 @@ kbd{background:#eef0f7;border:1px solid #d9deec;border-bottom-width:2px;border-r
   function switchTab(name){ const b = document.querySelector('.tab[data-view="'+name+'"]'); if(b) b.click(); }
   async function loadSectionText(nodeId){
     try{
-      let r = await api('GET', 'section?node=' + encodeURIComponent(nodeId));
-      if((!r.ok) ){ r = await api('GET', 'section?book=' + encodeURIComponent(SLUG) + '&node=' + encodeURIComponent(nodeId)); }
+      let r = await api('GET', 'section?book=' + encodeURIComponent(SLUG) + '&node=' + encodeURIComponent(nodeId));
+      if(!r.ok){ r = await api('GET', 'section?node=' + encodeURIComponent(nodeId)); }
       if(r.ok && r.j) return r.j.text || '';
     }catch(e){}
     return '';
