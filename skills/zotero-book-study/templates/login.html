@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 学习站</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c1f2b;--muted:#6b7280;--line:#e5e7ef;--accent:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,"Helvetica Neue","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 24px 22px;box-shadow:0 6px 24px rgba(20,30,60,.08)}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+label{display:block;font-size:13px;color:#374151;margin:12px 0 4px}
+input{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:9px;font-size:15px;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.btns{display:flex;gap:10px;margin-top:16px}
+button{flex:1;padding:10px 12px;border-radius:9px;border:1px solid #d1d5db;background:#fff;font-size:14px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.6;cursor:default}
+.err{color:#dc2626;font-size:13px;min-height:18px;margin-top:10px}
+.ok{color:#15803d;font-size:13px;min-height:18px;margin-top:10px}
+.links{margin-top:18px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.links a{color:var(--accent);text-decoration:none;margin-right:14px}
+.who{font-size:14px;margin:6px 0 14px}
+.who b{color:#111827}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>登录 / 注册</h1>
+  <div class="sub">登录后学习进度（掌握标记、卡牌、AI 记录）会按账号保存，换电脑也能看到。</div>
+  <div id="whoBox" style="display:none">
+    <div class="who">当前已登录：<b id="whoName"></b></div>
+    <div class="btns">
+      <button class="primary" id="goShelf">进入书架</button>
+      <button id="goBack">回到刚才的页面</button>
+    </div>
+    <div class="btns"><button id="doLogout">退出登录</button></div>
+  </div>
+  <div id="formBox">
+    <label for="u">用户名</label>
+    <input id="u" autocomplete="username" placeholder="例如 xiaoming">
+    <label for="p">密码</label>
+    <input id="p" type="password" autocomplete="current-password" placeholder="至少 4 位">
+    <div class="err" id="err"></div>
+    <div class="ok" id="ok"></div>
+    <div class="btns">
+      <button class="primary" id="btnLogin">登录</button>
+      <button id="btnRegister">注册新账号</button>
+    </div>
+  </div>
+  <div class="links">
+    <a href="./index.html">← 返回书架</a>
+  </div>
+</div>
+<script>
+(function(){
+  // 本页位于 <prefix>/lr/study/login.html；API 同源位于 <prefix>/lr/study/api/
+  const API = new URL('./api/', location.href);
+  const qs = new URLSearchParams(location.search);
+  const nextParam = qs.get('next') || '';
+  function safeNext(){
+    if(nextParam && nextParam.startsWith('/') && nextParam.indexOf('//') !== 0) return nextParam;
+    return './index.html';
+  }
+  const errEl = document.getElementById('err'), okEl = document.getElementById('ok');
+  const users = () => document.getElementById('u').value.trim();
+  const pass = () => document.getElementById('p').value;
+  async function api(method, p, body){
+    const opts = {method, credentials:'same-origin', headers:{}};
+    if(body !== undefined){ opts.headers['Content-Type']='application/json'; opts.body = JSON.stringify(body); }
+    let r;
+    try{ r = await fetch(new URL(p, API), opts); }
+    catch(e){ return {ok:false, status:0, j:null, err:'网络错误：' + (e && e.message || e)}; }
+    let j = null; try{ j = await r.json(); }catch(e){}
+    return {ok:r.ok, status:r.status, j, err: r.ok ? null : ((j && (j.msg || j.error)) || ('HTTP ' + r.status))};
+  }
+  document.getElementById('goShelf').addEventListener('click', ()=>{ location.href = './index.html'; });
+  document.getElementById('goBack').addEventListener('click', ()=>{ location.href = safeNext(); });
+  document.getElementById('doLogout').addEventListener('click', async ()=>{
+    await api('POST','logout',{});
+    location.reload();
+  });
+  function showWho(name){
+    document.getElementById('whoName').textContent = name;
+    document.getElementById('whoBox').style.display = 'block';
+    document.getElementById('formBox').style.display = 'none';
+  }
+  async function checkMe(){
+    const r = await api('GET','me');
+    if(r.ok && r.j && r.j.username) showWho(r.j.username);
+  }
+  async function doAuth(endpoint){
+    errEl.textContent = ''; okEl.textContent = '';
+    const u = users(), pw = pass();
+    if(!u || !pw){ errEl.textContent = '请填写用户名和密码'; return; }
+    document.getElementById('btnLogin').disabled = true;
+    document.getElementById('btnRegister').disabled = true;
+    let r = await api('POST', endpoint, {username:u, password:pw});
+    if(!r.ok && endpoint === 'register'){
+      document.getElementById('btnLogin').disabled = false; document.getElementById('btnRegister').disabled = false;
+      errEl.textContent = (r.j && (r.j.msg || r.j.error)) || '注册失败';
+      return;
+    }
+    if(endpoint === 'register'){
+      const lr = await api('POST', 'login', {username:u, password:pw});
+      if(!lr.ok){
+        document.getElementById('btnLogin').disabled = false; document.getElementById('btnRegister').disabled = false;
+        errEl.textContent = '注册成功，但登录失败：' + (lr.err || '');
+        return;
+      }
+    }
+    location.href = safeNext();
+  }
+  document.getElementById('btnLogin').addEventListener('click', ()=>doAuth('login'));
+  document.getElementById('btnRegister').addEventListener('click', ()=>doAuth('register'));
+  document.getElementById('p').addEventListener('keydown', e=>{ if(e.key === 'Enter') doAuth('login'); });
+  checkMe();
+})();
+</script>
+</body>
+</html>

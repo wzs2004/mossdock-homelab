@@ -182,3 +182,13 @@
 - 场景/我的做法：study-api 加 /chat（cc-switch key + x-opencode-session + UA）、/annotations（Zotero 本地 API 需 Host: 127.0.0.1:23119 从容器访问）、/records、/note、/section；前端 AI 学习 tab（每节点 AI 按钮出题、划线出题、语音、错题回传 Zotero）；study_outline_sync.py 双向同步 PDF 书签↔toc.json（nohup 常驻，3s 轮询）。
 - 用户反馈/结果：出题/判分/记录/写 Zotero 全部实测通过；v2 目录 1541 节点 5 层已上线并写进 PDF 书签。
 - 规则：改 toc.json 的 watcher 必须同时重建 toc.js（否则网站不更新）；PDF 书签像原书书签（含「目录」/节点<50）要拒绝覆盖 toc.json。容器调 Zotero 本地 API 要加 Host: 127.0.0.1:23119。
+
+## 2026-12-17 20:51 · failure · 学习站 AI 出题全 404：前端 API 基址多写一层 study
+- 场景/我的做法：oral-prosthodontics/index.html 里 const API = new URL("../study/api/", location.href)；页面在 /lr/study/oral-prosthodontics/，../ 已到 /lr/study/，再拼 study/api/ 变成 /lr/study/study/api/ → /me /section /chat /records 全 404。用户表现为“AI 出题得不来”。Prober 外网黑盒实测确认前后端与 CF 均正常，只是前端 URL 错。
+- 用户反馈/结果：Scriber 改为 new URL("../api/", location.href) 后浏览器实测：注册→点节点 AI→3 题→作答→判分→记录 全通，控制台 0 错误。
+- 规则：前端同源 API 基址一律用相对当前页的 ../api/；改完用外网 URL 在浏览器实测按钮链路，并检查控制台 404；部署后让用户强制刷新旧缓存页。
+
+## 2026-12-17 20:51 · playbook · 学习站登录页 + 名词解释/简答题题库（2026-12-17）
+- 场景/我的做法：新增 /lr/study/login.html（登录/注册，?next= 跳回；书架页顶部也加入口）；口腔修复学学习页加第 5 个 tab「名词 / 简答」读 <slug>/quiz.json（按类型/章筛选、搜索、显示答案、已掌握同步进 quizKnown）。书里无自带题库（Prober 全文搜 0），用章节原文 LLM 生成 126 条（84 术语 + 42 简答，14 章×9）。
+- 用户反馈/结果：浏览器实测登录+出题+判分+记录全通；题库 tab 显示共 126 条、126 卡渲染。
+- 规则：新书模板已存 skills/zotero-book-study/templates/book-index.html 与 login.html；题库 JSON schema {type:"term"|"short",q,a,chapter,nodeId,page,source}；生成用章节原文并隔段抽检、勿编造。牙科材料学因 Zotero 附件 PDF 缺失暂缓，需用户给 PDF。
