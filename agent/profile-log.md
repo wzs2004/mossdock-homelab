@@ -167,3 +167,8 @@
 - 场景/我的做法：① 跑 render.py 会把两份手改过的文件冲掉：ipv6 Caddyfile 的 play 端口 11503→11500、cloudflared 里的 dav4 域名消失——我立即从 /tmp 备份恢复了。② 用 Python write_text 改 stacks/edge/Caddyfile 会换 inode，导致 accelerator 容器里 /etc/caddy/Caddyfile 变成 "no such file"（单文件 bind mount 跟旧 inode）；docker restart 后恢复，而 ipv6 挂的是目录所以没事。
 - 用户反馈/结果：两处都当场恢复/修复，服务没断。
 - 规则：改 homelab 生成物前先备份并用 diff 对比 render 结果；发现手工漂移就恢复原状别硬覆盖。单文件 bind mount 的配置，改内容要么原地改写保持 inode，要么改完 restart 容器。
+
+## 2026-12-17 18:52 · playbook · 一个书 → 学习网页的完整落地（多书书架 + 进度隔离 + CF 缓存）
+- 场景/我的做法：把《口腔修复学》OCR 后的 502 页 PDF 变成 /lr/study/oral-prosthodontics/：413 节点 3 层目录（章→节→一、二、三），建了 books.json 书架、slug 命名空间进度（study:<slug>:/服务端 {books:{<slug>}}）、修了生成脚本两个 bug（同文件 SameFileError、notes 里误报 OCR 字样）、补了 4 处重复前缀并修回 1 处过度清洗。
+- 用户反馈/结果：页面 413 节点全显示；dav6 与 play 都可访问；CF 缓存用 toc.js?v= 破掉。
+- 规则：加新书：读 skills/zotero-book-study/SKILL.md → 从 PDF 目录页重建 toc.json（能到多深到多深，不编）→ build_study_site.py --check → 写入部署 → 给 toc.js 引用加 ?v= 版本。

@@ -54,6 +54,8 @@
   含检索引擎选择、深度分档与总结模板；由 `install/bootstrap.sh` 装到 `~/.agents/skills/`。
 - `user-profile` —— 每次协作后的学习循环：原始日志 `agent/profile-log.md` → 沉淀画像
   `agent/USER-PROFILE.md` → 推送 → Hindsight 快照。
+- `zotero-book-study` —— Zotero 里的书 → 可背诵学习网页（全层级目录 + 思维导图 + Anki 卡牌 + 登录同步）：
+  Zotero 定位、PDF 目录三级级联提取、toc.js 生成、多书 slug 部署。含 `scripts/build_study_site.py`。
 
 新增技能时照同样的结构：`SKILL.md`（触发条件、流程、字段规范、坑）+ `scripts/`（能直接跑的脚本）
 + `examples/`（一次真实交付的快照，用来对齐字段和语体）。
