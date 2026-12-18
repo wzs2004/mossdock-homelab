@@ -35,7 +35,7 @@ BOOKS = {
 }
 CORE_DATA_EPOCH = 978307200  # 2001-01-01
 POLL = 10
-SN_SITE = Path('/Volumes/NAS/WebDAV/lr/study/mn')
+SN_SITE = Path('/tmp/study-sync-snap')  # 临时快照目录；用完即删，不在网站目录留 .marginnotes
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
@@ -253,6 +253,10 @@ def main():
                                 st = mn_build.build_from_mn(slug, out_dir / (slug + '.json'), tmp)
                                 os.replace(tmp, snap)
                                 rec = zotero_mn_writeback.update_from_snapshot(slug, snap)
+                                try:
+                                    snap.unlink(missing_ok=True)
+                                except Exception:
+                                    pass
                                 print(f'[mn-sync] {slug}: writeback snapshot nodes={st["nodes"]} cards={st["cards"]} zotero={rec}', flush=True)
                             except Exception as e:
                                 print(f'[mn-sync] {slug}: writeback ERROR {type(e).__name__}: {e}', flush=True)
