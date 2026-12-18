@@ -61,12 +61,29 @@ def _call(method, path, data=None, headers=None, timeout=120):
 
 
 def trigger_sync():
-    """AppleScript 点 Zotero 工具栏「与 zotero.org 同步」。失败只记日志。"""
+    """AppleScript 点 Zotero 工具栏「与 zotero.org 同步」。
+
+    Zotero 进程还在但主窗口关闭/不可用时，window 1 会报无效索引；先激活 Zotero
+    打开窗口再重试一次。失败只记日志，不影响 WebDAV 直推与本地附件回写。
+    """
     script = ('tell application "System Events" to tell process "Zotero" '
               'to click button "与 zotero.org 同步" of UI element 1 of window 1')
     try:
         r = subprocess.run(['osascript', '-e', script], capture_output=True, text=True, timeout=20)
-        return r.returncode == 0, (r.stderr or r.stdout or '').strip()[:200]
+        if r.returncode == 0:
+            return True, ''
+        first_err = (r.stderr or r.stdout or '').strip()[:200]
+        # 尝试激活 Zotero 打开主窗口后重试一次
+        try:
+            subprocess.run(['osascript', '-e', 'tell application "Zotero" to activate'],
+                           capture_output=True, text=True, timeout=15)
+            time.sleep(2)
+        except Exception:
+            pass
+        r2 = subprocess.run(['osascript', '-e', script], capture_output=True, text=True, timeout=20)
+        if r2.returncode == 0:
+            return True, ''
+        return False, ((r2.stderr or r2.stdout or '').strip()[:200] or first_err)
     except Exception as e:
         return False, f'{type(e).__name__}: {e}'
 
