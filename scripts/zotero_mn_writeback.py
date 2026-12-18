@@ -91,9 +91,10 @@ def update_from_snapshot(slug, snapshot_path, do_sync=True):
         open(tmp, 'wb').write(data)
         os.replace(tmp, dest)
         return {'ok': True, 'skipped': 'direct_file_write', 'md5': md5, 'attachment': cfg['key']}
+    mtime_ms = int(time.time() * 1000)
     form = urllib.parse.urlencode({
         'md5': md5, 'filename': cfg['filename'], 'filesize': len(data),
-        'mtime': int(time.time() * 1000), 'params': '1'}).encode()
+        'mtime': mtime_ms, 'params': '1'}).encode()
     s, b = _call('POST', f"/api/users/0/items/{cfg['key']}/file?params=1", form,
                  _headers(key, sid, {'If-Match': f'"{cur_md5}"'}, 'application/x-www-form-urlencoded'))
     if s != 200:
@@ -113,8 +114,14 @@ def update_from_snapshot(slug, snapshot_path, do_sync=True):
                  _headers(key, sid, {'If-Match': f'"{cur_md5}"'}, 'application/x-www-form-urlencoded'))
     if s != 204:
         return {'ok': False, 'error': f'register {s} {b[:200]}', 'md5': md5, 'attachment': cfg['key']}
+    # 同时直接推到 WebDAV 云端（Zotero 未必会自动上传新版本；云端 zip+prop 与本地一致）
+    try:
+        import zotero_webdav_push
+        wd = zotero_webdav_push.push(slug, mtime_ms=mtime_ms)
+    except Exception as e:
+        wd = {'error': f'{type(e).__name__}: {e}'}
     rec = {'ok': True, 'slug': slug, 'attachment': cfg['key'], 'md5': md5, 'size': len(data),
-           'prev_md5': cur_md5, 'updatedAt': int(time.time()), 'syncTriggered': False}
+           'prev_md5': cur_md5, 'updatedAt': int(time.time()), 'webdav': wd, 'syncTriggered': False}
     if do_sync:
         ok, msg = trigger_sync()
         rec['syncTriggered'] = ok
