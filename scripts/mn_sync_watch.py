@@ -82,11 +82,15 @@ def build_book(conn, topic_ids):
             return False
         return bool(n.get('ZNOTETITLE') or note_text(n) or n.get('ZNOTES'))
 
+    GROUP_TITLES = ('名词解释', '简答题')
     for nid, n in notes.items():
         if not used(n):
             continue
         title = as_text(n.get('ZNOTETITLE')).strip()
         body = note_text(n)
+        # 只做分组的空根（名词解释/简答题）不进网站目录，也不当作题库卡片
+        if title in GROUP_TITLES and not body:
+            continue
         if body.startswith('marginnote4app://'):
             body = ''
         if not title:

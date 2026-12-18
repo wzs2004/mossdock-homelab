@@ -1,6 +1,6 @@
 ---
 name: marginnote-sync
-description: 在 MarginNote 5 与学习站之间同步「目录脑图 + 名词解释/简答题卡片」。覆盖 MN5 本地 SQLite 字段映射、生成可被 MN5 导入的 .marginnotes 整体库、从本地库只读导出 JSON、以及冲突与回滚策略。当用户说「MN 整体库」「在 MarginNote 里编辑并同步到网站」「把学习站的目录/卡片导入 MN」时使用。
+description: 在 MarginNote 5 与学习站之间同步「目录脑图 + 黄色名词解释卡 + 简答题卡片」。覆盖 MN5 本地 SQLite 字段映射、卡片颜色编码、按内容分根的多脑图结构、生成可被 MN5 导入的 .marginnotes 整体库、从本地库只读导出 JSON、以及冲突与回滚策略。当用户说「MN 整体库」「在 MarginNote 里编辑并同步到网站」「把学习站的目录/卡片导入 MN」时使用。
 ---
 
 # MarginNote 5 ↔ 学习站同步
@@ -36,7 +36,8 @@ description: 在 MarginNote 5 与学习站之间同步「目录脑图 + 名词�
 | `ZSTARTPAGE / ZENDPAGE` | 页码定位；>60000 是文本框特殊编码 |
 | `ZMINDPOS` | 脑图坐标 `x,y;;;width,height` |
 | `ZMINDLINKS` | 在 `ZBOOKNOTE` 上是该节点的**直接子节点 noteId 列表**（`\|` 分隔；Coach 用样例主 topic 验证 39 notes/34 边/5 根/深度 3/无多父）。在 `ZTOPIC` 上是导入器决定导入哪些节点的全量列表，必须写全部 noteId，否则导入后 0 节点 |
-| `ZGROUPNOTEID / ZCHILDMAPNOTEID / ZZINDEX` | 层级线索；`ZZINDEX` 高位 `0x1000xxxx` 疑似层级编码，未完全逆向 |
+| `ZGROUPNOTEID / ZCHILDMAPNOTEID / ZZINDEX` | 层级线索；`ZZINDEX` 高位 `0x1000xxxx` 疑似层级编码，未完全逆向；`ZCHILDMAPNOTEID` 在 `.marginnotes` 导入时会被 MN 清空（离线子脑图格式见调研报告第 17 节） |
+| `ZHIGHLIGHT_STYLE` | 卡片颜色：`mbooks-annotation<fillType><colorIndex+1 的十六进制>`。实测 `2f`=默认淡紫，`20`=黄色填充（Light Yellow）；1=Light Yellow…5=Bright Yellow…16=Light Purple（App 二进制色表） |
 | `ZNOTE_DATE / ZHIGHLIGHT_DATE` | Core Data 绝对秒，可用于冲突判断 |
 
 ## 二、生成整体库
@@ -45,19 +46,20 @@ description: 在 MarginNote 5 与学习站之间同步「目录脑图 + 名词�
 
 ```bash
 python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
-  --book-dir '~/Documents/学习记录/二组/口腔修复学学习站' \
-  --quiz '/Volumes/NAS/WebDAV/lr/study/oral-prosthodontics/quiz.json' \
-  --slug oral-prosthodontics \
-  --out /Volumes/NAS/WebDAV/lr/study/mn/oral-prosthodontics.marginnotes
+  --slug oral-prosthodontics --out /tmp/study-sync-build/oral-prosthodontics.marginnotes
+python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
+  --slug dental-materials --out /tmp/study-sync-build/dental-materials.marginnotes
 ```
 
-- 从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段、插入 `ZTYPE=256` 节点；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
-- **关键坑（四组实验定位）**：`Z_ENT` 必须为 ZTOPIC=11 / ZBOOKNOTE=5；`ZTOPIC.ZMINDLINKS` 留旧 ID 会导致 0 节点；**`ZBOOKNOTE.ZBOOKMD5` 为空会让 MN 只导入 topic、丢掉全部 notes**。还须补齐样例结构字段 `ZMINDCLOSE/ZUSNFTS/ZUSNPROPERTIES=0`、`ZENDPOS/ZSTARTPOS`、`ZHIGHLIGHT_STYLE`、`ZMEDIA_LIST`，并更新 `Z_PRIMARYKEY.Z_MAX`。缺 `ZBOOKMD5` 的实验复现 0 notes。
-- v5 起层级用真实父子 `ZMINDLINKS`，标题干净无前缀；卡片作为根级节点，不混入目录树。
+- 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段，目录节点用 `ZTYPE=256`，卡片用标题前缀 `名词：`/`简答：`（MN 导入后会把带前缀的卡识别为卡片 `ZTYPE=5`）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
+- **内容结构（用户 2026-12-18 定下，以后新书默认）**：目录章节的根节点保持不变；所有名词解释卡收进根节点「名词解释」下、所有简答卡收进根节点「简答题」下（这就是 MN 里“不同的思维导图/树”）。`mn_sync_watch.py` 会跳过这两个纯分组根，不进网站目录/题库。
+- **颜色**：名词解释卡 `ZHIGHLIGHT_STYLE='mbooks-annotation20'`（黄色）；简答卡和目录节点保持模板默认 `mbooks-annotation2f`（淡紫）。颜色只由该字段决定，不用改 `ZNOTES` bplist 或 `ZHIGHLIGHT_PIC`。
+- **关键坑（四组实验定位）**：`Z_ENT` 必须为 ZTOPIC=11 / ZBOOKNOTE=5；`ZTOPIC.ZMINDLINKS` 留旧 ID 会导致 0 节点；**`ZBOOKNOTE.ZBOOKMD5` 为空会让 MN 只导入 topic、丢掉全部 notes**。还须补齐样例结构字段 `ZMINDCLOSE/ZUSNFTS/ZUSNPROPERTIES=0`、`ZENDPOS/ZSTARTPOS`、`ZHIGHLIGHT_STYLE`、`ZMEDIA_LIST`，并更新 `Z_PRIMARYKEY.Z_MAX`。缺 `ZBOOKMD5` 的实验复现 0 notes。模板路径含空格，`sqlite3.connect` 不要用 `file:...?mode=ro` URI（会打不开），直接传路径。
+- v5 起层级用真实父子 `ZMINDLINKS`，标题干净无前缀；卡片不混入目录树。
 
 ## 三、导入与验证
 
-1. 双击 `.marginnotes` 或在 MN 里拖入；用户点导入确认。
+1. `open -a "MarginNote 5" /tmp/study-sync-build/<slug>.marginnotes`：MN 会自动把 topic + notes 导入主库（实测 8 秒内出现新本，无需点确认）。同名导入是**新建一本**，不会覆盖旧本。导入后等 10–30 秒，关 MN、备份主库、删掉同名旧正式本（保留 ZDATE 最新那本；示例本/引导/BOOKMARKS 不动），再开 MN 回读核对。
 2. 从主库副本读回验证：
    ```bash
    python3 scripts/mn_proto.py read --db <MarginNotes.sqlite副本> \

@@ -28,7 +28,7 @@ if not TEMPLATE.exists() and MN_TEMPLATE_SRC.exists():
     TEMPLATE.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(MN_TEMPLATE_SRC, TEMPLATE)
 # MN5 实体 ID 必须从样例库读，主库 ZTOPIC=11 / ZBOOKNOTE=5，写错会被导入器忽略
-_tpl_conn = sqlite3.connect(f'file:{TEMPLATE}?mode=ro', uri=True)
+_tpl_conn = sqlite3.connect(str(TEMPLATE))
 NOTE_ENT = _tpl_conn.execute('select Z_ENT from ZBOOKNOTE limit 1').fetchone()[0]
 TOPIC_ENT = _tpl_conn.execute('select Z_ENT from ZTOPIC limit 1').fetchone()[0]
 _note_tpl_row = _tpl_conn.execute('select * from ZBOOKNOTE limit 1').fetchone()
@@ -36,6 +36,16 @@ _note_tpl_cols = [r[1] for r in _tpl_conn.execute('pragma table_info(ZBOOKNOTE)'
 NOTE_TEMPLATE = dict(zip(_note_tpl_cols, _note_tpl_row)) if _note_tpl_row else {}
 STRUCT_KEYS = ('ZMINDCLOSE','ZUSNFTS','ZUSNPROPERTIES','ZBOOKMD5',
                'ZENDPOS','ZHIGHLIGHT_STYLE','ZMEDIA_LIST','ZSTARTPOS')
+# MN5 卡片颜色编码（App 二进制内说明）：mbooks-annotation%d%1x 末位十六进制 = 颜色索引-1，
+# 1=Light Yellow, 2=Light Green, 3=Light Blue, 4=Light Pink, 5=Bright Yellow, 6=Bright Green,
+# 7=Bright Cyan, 8=Red, 9=Orange, 10=Dark Green, 11=Dark Blue, 12=Dark Red,
+# 13=White, 14=Light Gray, 15=Dark Gray, 16=Light Purple。
+# 节点/简答沿用模板默认 2f（16=Light Purple）；名词解释卡片用 20（1=Light Yellow）。
+STYLE_DEFAULT = 'mbooks-annotation2f'
+STYLE_TERM = 'mbooks-annotation20'
+# 按内容类型分组：目录章节保持独立根不变，名词解释/简答分别收进各自的一棵根树
+TERM_ROOT_TITLE = '名词解释'
+SHORT_ROOT_TITLE = '简答题'
 _tpl_conn.close()
 BOOKS = {
     'oral-prosthodontics': {
@@ -91,7 +101,7 @@ class Builder:
         self.pk = 0
         self.notes = []  # (id, parent_id)
 
-    def add(self, title, body='', page=None, parent=None, index=0):
+    def add(self, title, body='', page=None, parent=None, index=0, style=None):
         self.pk += 1
         note_id = str(uuid.uuid4()).upper()
         d = {c: None for c in self.cols}
@@ -107,6 +117,8 @@ class Builder:
         })
         for k in STRUCT_KEYS:
             d[k] = NOTE_TEMPLATE.get(k)
+        if style:
+            d['ZHIGHLIGHT_STYLE'] = style
         insert_row(self.conn, 'ZBOOKNOTE', d)
         self.notes.append((note_id, parent))
         return note_id
@@ -149,6 +161,16 @@ def build(slug, out, max_nodes=0, max_cards=0):
     n_nodes = counter
     quiz = json.loads(Path(cfg['quiz']).read_text(encoding='utf-8')) if Path(cfg['quiz']).exists() else []
     n_cards = 0
+    group_roots = {}
+
+    def group_root(kind):
+        title = TERM_ROOT_TITLE if kind == 'term' else (SHORT_ROOT_TITLE if kind == 'short' else None)
+        if not title:
+            return None
+        if title not in group_roots:
+            group_roots[title] = b.add(title, '', None, None, 90000 + len(group_roots))
+        return group_roots[title]
+
     for x in quiz:
         if max_cards and n_cards >= max_cards:
             break
@@ -158,7 +180,8 @@ def build(slug, out, max_nodes=0, max_cards=0):
             title = '简答：' + x.get('q', '')
         else:
             title = x.get('q', '')
-        b.add(title, x.get('a', ''), x.get('page'), None, 100000 + n_cards)
+        b.add(title, x.get('a', ''), x.get('page'), group_root(x.get('type')), 100000 + n_cards,
+              style=STYLE_TERM if x.get('type') == 'term' else None)
         n_cards += 1
     b.finish_links()
     # 导入器按 ZTOPIC.ZMINDLINKS 决定导入哪些节点：必须写全部 noteId
@@ -197,12 +220,17 @@ def build_from_mn(slug, mn_json_path, out):
         else:
             roots.append(n)
     counter = 0
+    idmap = {}
+    group_root_ids = {}
 
     def walk(lst, parent=None):
         nonlocal counter
         for n in sorted(lst, key=lambda x: (x.get('order') or 0)):
             counter += 1
             nid = b.add(n.get('title', ''), '', n.get('page'), parent, counter)
+            idmap[str(n.get('id'))] = nid
+            if not (n.get('parent') or '') and n.get('title') in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE):
+                group_root_ids.setdefault(n.get('title'), nid)
             walk(children.get(str(n.get('id')), []), nid)
 
     walk(roots)
@@ -211,7 +239,14 @@ def build_from_mn(slug, mn_json_path, out):
     for i, c in enumerate(cards):
         t = c.get('type')
         prefix = '名词：' if t == 'term' else ('简答：' if t == 'short' else '')
-        b.add(prefix + str(c.get('q', '')), c.get('a') or '', c.get('page'), None, 100000 + i)
+        pid = idmap.get(str(c.get('parent') or '')) or None
+        if pid is None and t in ('term', 'short'):
+            gtitle = TERM_ROOT_TITLE if t == 'term' else SHORT_ROOT_TITLE
+            if gtitle not in group_root_ids:
+                group_root_ids[gtitle] = b.add(gtitle, '', None, None, 90000 + len(group_root_ids))
+            pid = group_root_ids[gtitle]
+        b.add(prefix + str(c.get('q', '')), c.get('a') or '', c.get('page'), pid, 100000 + i,
+              style=STYLE_TERM if t == 'term' else None)
     b.finish_links()
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
