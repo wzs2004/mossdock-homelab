@@ -52,7 +52,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 ```
 
 - 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段，目录节点用 `ZTYPE=256`，卡片用标题前缀 `名词：`/`简答：`（MN 导入后会把带前缀的卡识别为卡片 `ZTYPE=5`）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
-- **内容结构（用户 2026-12-18 定下，以后新书默认）**：目录章节的根节点保持不变；所有名词解释卡收进根节点「名词解释」下、所有简答卡收进根节点「简答题」下（这就是 MN 里“不同的思维导图/树”）。`mn_sync_watch.py` 会跳过这两个纯分组根，不进网站目录/题库。
+- **内容结构（2026-12-18 更新）**：用户已明确否掉“多棵顶层根树”的临时方案，要求使用 MN 的**主脑图/子脑图**，并把全部名词解释卡片**框成一个整体**（不要零散卡片），最好挂在目录下面。旧的多根分组作废；当前正在按调研报告第 18 节重做（在拿到离线字段前不要把多根树当最终方案）。
 - **颜色**：名词解释卡 `ZHIGHLIGHT_STYLE='mbooks-annotation20'`（黄色）；简答卡和目录节点保持模板默认 `mbooks-annotation2f`（淡紫）。颜色只由该字段决定，不用改 `ZNOTES` bplist 或 `ZHIGHLIGHT_PIC`。
 - **关键坑（四组实验定位）**：`Z_ENT` 必须为 ZTOPIC=11 / ZBOOKNOTE=5；`ZTOPIC.ZMINDLINKS` 留旧 ID 会导致 0 节点；**`ZBOOKNOTE.ZBOOKMD5` 为空会让 MN 只导入 topic、丢掉全部 notes**。还须补齐样例结构字段 `ZMINDCLOSE/ZUSNFTS/ZUSNPROPERTIES=0`、`ZENDPOS/ZSTARTPOS`、`ZHIGHLIGHT_STYLE`、`ZMEDIA_LIST`，并更新 `Z_PRIMARYKEY.Z_MAX`。缺 `ZBOOKMD5` 的实验复现 0 notes。模板路径含空格，`sqlite3.connect` 不要用 `file:...?mode=ro` URI（会打不开），直接传路径。
 - v5 起层级用真实父子 `ZMINDLINKS`，标题干净无前缀；卡片不混入目录树。
@@ -80,7 +80,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 
 ## 六、坑
 
-- MN 导入会**新增**笔记本，重复导入会产生多个同名笔记本；用版本号标题区分，旧的让用户删。
+- MN 导入会**新增**笔记本，重复导入会产生多个同名笔记本。watcher 现在每轮在 MN 未运行时调用 `scripts/mn_duplicate_cleanup.py`：对匹配书名的同名本只保留 ZDATE 最新且有内容的一本，删掉其余（先备份到 `/tmp/mn_dup_cleanup_backup/`，不动示例本/引导/BOOKMARKS），日志 `/tmp/mn_duplicate_cleanup.log`。
 - 不要把 `play_secret` / Zotero key / LLM key 写进同步 JSON 或文档。
 - 测试时只在 `/tmp` 生成文件，**不要写用户主库**；备份主库先。
 - `python3 -m py_compile` 与从 staged 文件读回是低成本的导入前自检。

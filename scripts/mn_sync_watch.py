@@ -275,6 +275,16 @@ def main():
             mn_version_cleanup.cleanup()
         except Exception:
             pass
+        # 同名旧本清理：从 Zotero 打开/重新导入会新建同名本，只在 MN 未运行时
+        # 保留每本书 ZDATE 最新且有内容的那一本，删掉其余重复本（示例本不匹配）。
+        try:
+            import mn_duplicate_cleanup
+            r = mn_duplicate_cleanup.cleanup()
+            if r.get('changed') and seen_state.get('__dups__') != str(r):
+                print(f'[mn-sync] duplicate cleanup: {r}', flush=True)
+                seen_state['__dups__'] = str(r)
+        except Exception as e:
+            print(f'[mn-sync] duplicate cleanup ERROR {type(e).__name__}: {e}', flush=True)
         if not args.watch:
             break
         time.sleep(args.interval)
