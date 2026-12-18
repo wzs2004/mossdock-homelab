@@ -58,6 +58,13 @@ def _backup():
         src = Path(str(DB) + suffix)
         if src.exists():
             shutil.copyfile(src, dst / ('MarginNotes.sqlite' + suffix))
+    # 备份只留最近 2 份，避免每次重复清理把 /tmp 越攒越大
+    try:
+        dirs = sorted([d for d in BACKUP_DIR.iterdir() if d.is_dir() and d.name[:8].isdigit()], key=lambda x: x.name)
+        for old in dirs[:-2]:
+            shutil.rmtree(old, ignore_errors=True)
+    except OSError:
+        pass
     return dst
 
 

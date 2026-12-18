@@ -52,14 +52,16 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 ```
 
 - 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段，目录节点用 `ZTYPE=256`，卡片用标题前缀 `名词：`/`简答：`（MN 导入后会把带前缀的卡识别为卡片 `ZTYPE=5`）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
-- **内容结构（2026-12-18 更新）**：用户已明确否掉“多棵顶层根树”的临时方案，要求使用 MN 的**主脑图/子脑图**，并把全部名词解释卡片**框成一个整体**（不要零散卡片），最好挂在目录下面。旧的多根分组作废；当前正在按调研报告第 18 节重做（在拿到离线字段前不要把多根树当最终方案）。
+- **内容结构（2026-12-18 已验证，最终方案）**：目录章节的根节点保持原样（主脑图）。名词解释/简答题各自作为一个 **MN 子脑图**：根节点「名词解释」「简答题」的 `ZZINDEX = 0x08000000 | 序号`（即 134217729/134217730，bit 0x08000000 = 子脑图根），所有对应卡片用 `ZMINDLINKS` 挂在该根节点下（父子链接），不再作为根级散卡。导入后 MN 把根节点变成 `ZTYPE=1`，在顶部「主脑图」下拉里出现「简答题 / 名词解释」可切换；主脑图下拉截图与源码依据见调研报告第 18 节。以后改结构只需保持 `CHILD_MAP_BIT` 根 + 子卡父子关系。
+- **注意**：`build_from_mn()`（Zotero 回写快照）也必须给这两个根写 `CHILD_MAP_BIT`；`mn_sync_watch.py` 跳过纯分组根不进网站目录/题库，所以两边结构一致。
+- **框成整体**：通过子脑图根挂全部同类型卡片实现“一个整体”，卡片不再散落成根级节点；真正的 MN “框选/成组” 字段（`ZGROUPNOTEID` 0x400 位）尚未验证，未采用。
 - **颜色**：名词解释卡 `ZHIGHLIGHT_STYLE='mbooks-annotation20'`（黄色）；简答卡和目录节点保持模板默认 `mbooks-annotation2f`（淡紫）。颜色只由该字段决定，不用改 `ZNOTES` bplist 或 `ZHIGHLIGHT_PIC`。
 - **关键坑（四组实验定位）**：`Z_ENT` 必须为 ZTOPIC=11 / ZBOOKNOTE=5；`ZTOPIC.ZMINDLINKS` 留旧 ID 会导致 0 节点；**`ZBOOKNOTE.ZBOOKMD5` 为空会让 MN 只导入 topic、丢掉全部 notes**。还须补齐样例结构字段 `ZMINDCLOSE/ZUSNFTS/ZUSNPROPERTIES=0`、`ZENDPOS/ZSTARTPOS`、`ZHIGHLIGHT_STYLE`、`ZMEDIA_LIST`，并更新 `Z_PRIMARYKEY.Z_MAX`。缺 `ZBOOKMD5` 的实验复现 0 notes。模板路径含空格，`sqlite3.connect` 不要用 `file:...?mode=ro` URI（会打不开），直接传路径。
 - v5 起层级用真实父子 `ZMINDLINKS`，标题干净无前缀；卡片不混入目录树。
 
 ## 三、导入与验证
 
-1. `open -a "MarginNote 5" /tmp/study-sync-build/<slug>.marginnotes`：MN 会自动把 topic + notes 导入主库（实测 8 秒内出现新本，无需点确认）。同名导入是**新建一本**，不会覆盖旧本。导入后等 10–30 秒，关 MN、备份主库、删掉同名旧正式本（保留 ZDATE 最新那本；示例本/引导/BOOKMARKS 不动），再开 MN 回读核对。
+1. `open -a "MarginNote 5"` 打开 MN 后 `open -a "MarginNote 5" /tmp/study-sync-build/<slug>.marginnotes`：MN 会自动把 topic + notes 导入主库（实测 8–15 秒内出现新本，无需点确认）。同名导入是**新建一本**，不会覆盖旧本。**不要在同一个文件/同标题重复触发两次 open**，否则可能弹「替换/合并/取消」对话框；一旦弹框，先点取消并确认 MN 不在菜单/弹窗状态再重试。导入后等 10–30 秒，关 MN（确认进程消失），watcher 会自动删除旧同名本（保留 ZDATE 最新且 789/1775 等有内容的一本；示例本/引导/BOOKMARKS 不动），也可手动运行 `python3 scripts/mn_duplicate_cleanup.py`；再回读核对。
 2. 从主库副本读回验证：
    ```bash
    python3 scripts/mn_proto.py read --db <MarginNotes.sqlite副本> \

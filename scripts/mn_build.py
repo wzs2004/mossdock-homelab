@@ -43,7 +43,12 @@ STRUCT_KEYS = ('ZMINDCLOSE','ZUSNFTS','ZUSNPROPERTIES','ZBOOKMD5',
 # 节点/简答沿用模板默认 2f（16=Light Purple）；名词解释卡片用 20（1=Light Yellow）。
 STYLE_DEFAULT = 'mbooks-annotation2f'
 STYLE_TERM = 'mbooks-annotation20'
-# 按内容类型分组：目录章节保持独立根不变，名词解释/简答分别收进各自的一棵根树
+# MN5 子脑图根：ZBOOKNOTE.ZZINDEX 带 0x08000000 (134217728) 位（Prober 从
+# WebViewerKernel 前端源码 kt(o,Eo) 反出，本地小库导入实测：菜单「主脑图」下拉
+# 出现「名词解释」，子卡自动带 ZCHILDMAPNOTEID）。目录章节根不加此位。
+CHILD_MAP_BIT = 1 << 27  # 134217728
+# 按内容类型分组：目录章节保持独立根不变；名词解释/简答各自作为一个子脑图，
+# 所有卡片以该根为父节点挂在它下面（成为一个整体，而不是散落的根级卡片）
 TERM_ROOT_TITLE = '名词解释'
 SHORT_ROOT_TITLE = '简答题'
 _tpl_conn.close()
@@ -184,6 +189,9 @@ def build(slug, out, max_nodes=0, max_cards=0):
               style=STYLE_TERM if x.get('type') == 'term' else None)
         n_cards += 1
     b.finish_links()
+    # 把名词解释/简答题根标记为 MN5 子脑图根（ZZINDEX bit 0x08000000），其下卡片属于子脑图
+    for i, (title, gid) in enumerate(group_roots.items(), 1):
+        conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (CHILD_MAP_BIT | i, gid))
     # 导入器按 ZTOPIC.ZMINDLINKS 决定导入哪些节点：必须写全部 noteId
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
@@ -248,6 +256,8 @@ def build_from_mn(slug, mn_json_path, out):
         b.add(prefix + str(c.get('q', '')), c.get('a') or '', c.get('page'), pid, 100000 + i,
               style=STYLE_TERM if t == 'term' else None)
     b.finish_links()
+    for i, (title, gid) in enumerate(group_root_ids.items(), 1):
+        conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (CHILD_MAP_BIT | i, gid))
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
     conn.commit()
