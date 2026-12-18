@@ -23,6 +23,7 @@ import shutil
 import sqlite3
 import tempfile
 import time
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -34,6 +35,8 @@ BOOKS = {
 }
 CORE_DATA_EPOCH = 978307200  # 2001-01-01
 POLL = 10
+SN_SITE = Path('/Volumes/NAS/WebDAV/lr/study/mn')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def as_text(v):
@@ -123,7 +126,7 @@ def build_book(conn, topic_ids):
 def sync_bytes(conn, matches):
     conn.row_factory = sqlite3.Row
     topics = []
-    for r in conn.execute('SELECT ZTITLE, ZTOPICID FROM ZTOPIC'):
+    for r in conn.execute('SELECT ZTITLE, ZTOPICID, ZDATE FROM ZTOPIC'):
         nt = norm(r['ZTITLE'])
         if any(bad in nt.lower() for bad in ('prober', 'test', '测试', '引导')):
             continue
@@ -131,6 +134,9 @@ def sync_bytes(conn, matches):
             if conn.execute('SELECT COUNT(*) FROM ZBOOKNOTE WHERE ZTOPICID=?', (r['ZTOPICID'],)).fetchone()[0] == 0:
                 continue
             topics.append(dict(r))
+    # 同名多本时取最近导入的那本（ZDATE），避免多本重复合并；用户删旧本后自动切到剩下的
+    topics.sort(key=lambda t: t.get('ZDATE') or 0, reverse=True)
+    topics = topics[:1]
     nodes, cards, titles, dates = [], [], [], []
     for t in topics:
         ns, cs = build_book(conn, [t['ZTOPICID']])
@@ -238,6 +244,18 @@ def main():
                         if seen_state.get(slug) != msg:
                             print(f'[mn-sync] {slug}: {msg}', flush=True)
                             seen_state[slug] = msg
+                        if changed:
+                            try:
+                                import mn_build, zotero_mn_writeback
+                                SN_SITE.mkdir(parents=True, exist_ok=True)
+                                snap = SN_SITE / (slug + '.marginnotes')
+                                tmp = str(snap) + '.tmp'
+                                st = mn_build.build_from_mn(slug, out_dir / (slug + '.json'), tmp)
+                                os.replace(tmp, snap)
+                                rec = zotero_mn_writeback.update_from_snapshot(slug, snap)
+                                print(f'[mn-sync] {slug}: writeback snapshot nodes={st["nodes"]} cards={st["cards"]} zotero={rec}', flush=True)
+                            except Exception as e:
+                                print(f'[mn-sync] {slug}: writeback ERROR {type(e).__name__}: {e}', flush=True)
                 finally:
                     conn.close()
                     shutil.rmtree(tmp, ignore_errors=True)

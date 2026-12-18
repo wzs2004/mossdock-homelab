@@ -114,6 +114,10 @@ class Builder:
                 children.setdefault(pid, []).append(nid)
         for pid, kids in children.items():
             self.conn.execute('update ZBOOKNOTE set ZMINDLINKS=? where ZNOTEID=?', ('|'.join(kids), pid))
+        # MN 导入器对 ZZINDEX >= 1024 的节点会丢弃 ZMINDLINKS（实测 1024 起丢层级），
+        # 给所有「有子节点」的节点分配 1..K 的小序号，保证父子关系完整。
+        for i, pid in enumerate(children.keys(), 1):
+            self.conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (i, pid))
 
 
 def build(slug, out, max_nodes=0, max_cards=0):
@@ -163,6 +167,54 @@ def build(slug, out, max_nodes=0, max_cards=0):
     conn.execute('vacuum')
     conn.close()
     print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} topic={cfg["title"]!r}')
+
+
+
+def build_from_mn(slug, mn_json_path, out):
+    """从 mn-sync JSON（MN 当前节点树 + 卡片）生成 .marginnotes 快照（回写 Zotero 用）。
+
+    节点层级按 parent 重建，卡片作为根级节点；写到 out（调用方负责原子替换）。
+    """
+    data = json.load(open(mn_json_path, encoding='utf-8'))
+    out = Path(out).expanduser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not TEMPLATE.exists():
+        sys.exit(f'template not found: {TEMPLATE}')
+    shutil.copyfile(TEMPLATE, out)
+    conn = sqlite3.connect(out)
+    b = Builder(conn, new_topic(conn, BOOKS[slug]['title']))
+    nodes = data.get('nodes') or []
+    byid = {str(n.get('id')): n for n in nodes}
+    children, roots = {}, []
+    for n in nodes:
+        pid = str(n.get('parent') or '')
+        if pid and pid in byid:
+            children.setdefault(pid, []).append(n)
+        else:
+            roots.append(n)
+    counter = 0
+
+    def walk(lst, parent=None):
+        nonlocal counter
+        for n in sorted(lst, key=lambda x: (x.get('order') or 0)):
+            counter += 1
+            nid = b.add(n.get('title', ''), '', n.get('page'), parent, counter)
+            walk(children.get(str(n.get('id')), []), nid)
+
+    walk(roots)
+    n_nodes = counter
+    cards = data.get('cards') or []
+    for i, c in enumerate(cards):
+        t = c.get('type')
+        prefix = '名词：' if t == 'term' else ('简答：' if t == 'short' else '')
+        b.add(prefix + str(c.get('q', '')), c.get('a') or '', c.get('page'), None, 100000 + i)
+    b.finish_links()
+    conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
+                 ('|'.join(nid for nid, _ in b.notes), b.tid))
+    conn.commit()
+    conn.execute('vacuum')
+    conn.close()
+    return {'nodes': n_nodes, 'cards': len(cards), 'size': out.stat().st_size}
 
 
 def main():

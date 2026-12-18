@@ -346,6 +346,9 @@ class H(BaseHTTPRequestHandler):
                 return self._send(401, {'error': 'not_logged_in'})
             z = CFG.get('zotero') or {}
             parent = z.get('book_item')
+            bk = str(body.get('book') or '')
+            if bk:
+                parent = (z.get('book_items') or {}).get(bk) or parent
             html = str(body.get('html') or '')
             if not parent or not html:
                 return self._send(400, {'error': 'bad_request'})
