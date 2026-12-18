@@ -22,7 +22,11 @@ import uuid
 from pathlib import Path
 
 HOME = Path.home()
-TEMPLATE = HOME / 'Library/Containers/QReader.MarginStudy.easy/Data/tmp/引导：你的第一个实验(2026-03-10-21-38-26).marginnotes'
+MN_TEMPLATE_SRC = HOME / 'Library/Containers/QReader.MarginStudy.easy/Data/tmp/引导：你的第一个实验(2026-03-10-21-38-26).marginnotes'
+TEMPLATE = HOME / 'Library/Application Support/study-sync/mn_template.marginnotes'
+if not TEMPLATE.exists() and MN_TEMPLATE_SRC.exists():
+    TEMPLATE.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(MN_TEMPLATE_SRC, TEMPLATE)
 # MN5 实体 ID 必须从样例库读，主库 ZTOPIC=11 / ZBOOKNOTE=5，写错会被导入器忽略
 _tpl_conn = sqlite3.connect(f'file:{TEMPLATE}?mode=ro', uri=True)
 NOTE_ENT = _tpl_conn.execute('select Z_ENT from ZBOOKNOTE limit 1').fetchone()[0]

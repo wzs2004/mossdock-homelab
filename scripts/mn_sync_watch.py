@@ -265,6 +265,12 @@ def main():
                     shutil.rmtree(tmp, ignore_errors=True)
             except Exception as e:
                 print(f'[mn-sync] ERROR {type(e).__name__}: {e}', flush=True)
+        # 每次循环顺带清理 MN 版本库（仅当 MarginNote 未运行；MN 会自动重建）
+        try:
+            import mn_version_cleanup
+            mn_version_cleanup.cleanup()
+        except Exception:
+            pass
         if not args.watch:
             break
         time.sleep(args.interval)
