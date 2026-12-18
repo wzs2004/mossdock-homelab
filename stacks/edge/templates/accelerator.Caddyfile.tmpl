@@ -47,7 +47,20 @@
 # 115 直链解析（115-Desktop 内置代理，给 strm / VidHub 用）
 # 视频本体不经过这里：只回一次 302，播放器直连 115 CDN
 :{{accel_play}} {
-    # 学习库静态页
+    # 公开学习站：根路径首页 + /study/（无需密钥）
+    handle_path /study/api/* {
+        reverse_proxy study-api:8000
+    }
+    handle /study/* {
+        root * /srv/lr
+        file_server
+    }
+    handle {
+        root * /srv/lr
+        rewrite * /home.html
+        file_server
+    }
+    # 学习库静态页（密钥路径，保留）
     # 学习进度同步 API（必须在 /lr/* 静态块之前，否则会被 file_server 吃掉）
     handle_path /{{play_secret}}/lr/study/api/* {
         reverse_proxy study-api:8000

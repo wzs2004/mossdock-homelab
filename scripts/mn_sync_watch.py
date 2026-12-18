@@ -36,8 +36,14 @@ CORE_DATA_EPOCH = 978307200  # 2001-01-01
 POLL = 10
 
 
+def as_text(v):
+    if isinstance(v, (bytes, bytearray)):
+        return v.decode('utf-8', 'ignore')
+    return str(v or '')
+
+
 def norm(s):
-    return ''.join(ch for ch in str(s or '') if ch.isalnum())
+    return ''.join(ch for ch in as_text(s) if ch.isalnum())
 
 
 def read_db_copy(db_path):
@@ -53,7 +59,7 @@ def read_db_copy(db_path):
 
 
 def note_text(n):
-    return (n['ZHIGHLIGHT_TEXT'] or n['ZNOTES_TEXT'] or '').strip()
+    return (as_text(n.get('ZHIGHLIGHT_TEXT')) or as_text(n.get('ZNOTES_TEXT')) or '').strip()
 
 
 def build_book(conn, topic_ids):
@@ -76,10 +82,12 @@ def build_book(conn, topic_ids):
     for nid, n in notes.items():
         if not used(n):
             continue
-        title = (n.get('ZNOTETITLE') or '').strip()
+        title = as_text(n.get('ZNOTETITLE')).strip()
         body = note_text(n)
+        if body.startswith('marginnote4app://'):
+            body = ''
         if not title:
-            first = (body or (n.get('ZNOTES') or '')).strip().splitlines()[0] if (body or n.get('ZNOTES')) else ''
+            first = (body or as_text(n.get('ZNOTES'))).strip().splitlines()[0] if (body or as_text(n.get('ZNOTES'))) else ''
             title = first[:40]
         page = n.get('ZSTARTPAGE') if (n.get('ZSTARTPAGE') or 0) < 100000 else None
         ts = n.get('ZNOTE_DATE') or 0
@@ -91,7 +99,9 @@ def build_book(conn, topic_ids):
                       'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
                       'updatedAt': updated})
         # 卡片：有正文的摘录/脑图节点都算；名词/简答按标题前缀归类
-        content = body or (n.get('ZNOTES') or '').strip()
+        content = body or as_text(n.get('ZNOTES')).strip()
+        if 'marginnote4app://' in content or content.startswith('bplist'):
+            content = ''
         t = 'note'
         if title.startswith(('名词', '术语', '名解')):
             t = 'term'
@@ -104,6 +114,8 @@ def build_book(conn, topic_ids):
             cards.append({'id': nid, 'type': t, 'q': title or content[:40], 'a': content,
                           'page': page, 'parent': pid, 'source': 'marginnote',
                           'updatedAt': updated, 'deleted': False})
+    # 题库卡片（名词：/简答：）只进 cards，不混进目录树
+    nodes = [n for n in nodes if not str(n.get('title') or '').startswith(('名词：', '简答：', '术语：', '问答：'))]
     nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
     return nodes, cards
 
@@ -116,6 +128,8 @@ def sync_bytes(conn, matches):
         if any(bad in nt.lower() for bad in ('prober', 'test', '测试', '引导')):
             continue
         if any(norm(k) in nt for k in matches):
+            if conn.execute('SELECT COUNT(*) FROM ZBOOKNOTE WHERE ZTOPICID=?', (r['ZTOPICID'],)).fetchone()[0] == 0:
+                continue
             topics.append(dict(r))
     nodes, cards, titles, dates = [], [], [], []
     for t in topics:
