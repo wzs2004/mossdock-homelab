@@ -202,3 +202,8 @@
 - 场景/我的做法：用户明确要求：之后类似学习站自动同步/清理的工作全部自动弄好，不需要用户手动跑或点。已实现：MN 本地库 watcher 每 10s 读改动→网站自动更新→回写 Zotero 附件+WebDAV 推送；每次改动后清旧版本库（mn_version_cleanup.py 挂 watcher 循环，MN 关闭时清 BackupSnapshots_v4.sqlite+BackupStorage）；本地快照写 /tmp 用完即删；旧测试本/旧本和本地 .marginnotes 副本已清理只留 Zotero 附件。
 - 用户反馈/结果：用户原话：「之后自动弄好，加入记忆」。
 - 规则：以后同类自动化任务默认做到全自动（常驻 watcher/自启、自动清理、失败自愈），不要给用户留手动步骤；涉及系统权限时 Bot 自己用界面自动化点，仅密码留给用户；但清理/删除类操作先备份。
+
+## 2026-12-18 16:57 · playbook · MN5 整体库：黄色名词卡 + 多根分组 + 新版替换旧本
+- 场景/我的做法：用户要求学习站→MN 整体库中名词解释卡片为黄色、目录保持现状、在 MN 里分成不同思维导图。实测 ZHIGHLIGHT_STYLE 末位十六进制=颜色索引-1（1=Light Yellow…16=Light Purple），默认 2f；名词卡写 mbooks-annotation20 在 MN 中显示黄色填充。真子脑图（ZCHILDMAPNOTEID）离线生成拿不到持久化字段，改为同一学习集多棵根树：目录根不动，名词/简答分别收进根「名词解释」「简答题」。mn_build.py 的 build 与 build_from_mn 同时支持；watcher 跳过空的纯分组根，避免进网站目录/题库。流程：改 scripts/mn_build.py → 生成到 /tmp/study-sync-build → open -a "MarginNote 5" 自动导入（约 8-15 秒）→ 停 watcher、退 MN、备份 /tmp、删同名旧正式本与测试本、VACUUM、清版本库、重启回读 → 重启 watcher 观察 changed=True 与 Zotero/WebDAV md5 对齐 → 验证 /study/api/mn/<slug>。
+- 用户反馈/结果：成功：口腔 1775 notes / 16 根（186 黄名词卡 + 46 简答），牙科 789 notes / 23 根（235 + 78）；助手分工上 Prober 的色值编码与多处 UI 实测证据是关键，Scriber 的导入/清库/回写验证闭环完成。
+- 规则：以后新书/重生成 MN 整体库默认：名词卡 mbooks-annotation20，简答与目录 2f；目录章节根保持原样、名词/简答各自挂到同名根树；旧正式本与测试本在导入核对后彻底删除（先备份退 MN），版本库随 watcher 在 MN 关闭时清空；真子脑图列表切换暂不能离线生成，不要对外承诺。另：模板路径含空格时 sqlite3 不要用 file:...?mode=ro URI，直接传路径。
