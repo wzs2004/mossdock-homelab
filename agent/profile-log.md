@@ -237,3 +237,8 @@
 - 场景/我的做法：在每张名词/简答卡下挂黄色解释note（ZNOTES_TEXT=a、ZHIGHLIGHT_TEXT=证据原句、父=卡ZMINDLINKS、ZCHILDMAPNOTEID=子脑图根noteID），卡背追加[解释](marginnote4app://note/ID)；落库流程：备份→退出MN→单事务INSERT+重排有子节点ZZINDEX为1..K→integrity_check→重启MN；watcher导出explains并由build_from_mn回写Zotero/WebDAV。
 - 用户反馈/结果：545卡全部生成（口腔232/牙科313），Zotero+WebDAV md5一致，MN UI可见解释卡；口腔9张证据未命中只建note不写坐标。
 - 规则：改MN主库必须退出MN并备份；带解释链接的卡片正文不能用 in 判断清空，只有 startswith('marginnote4app://') 才清空。
+
+## 2026-12-19 14:23 · risk-caught · MN 重开后会改写解释 note 的样式：活库 2f、快照 20 不一致
+- 场景/我的做法：13:28 用 patch_live.py 写活库：232 条口腔解释 note 设 ZHIGHLIGHT_STYLE=mbooks-annotation20（黄）。重启 MN 后 14:00 回查活库：232 条解释 note 全部变成 mbooks-annotation2f（淡紫，ZNOTE_DATE 仍是写入时刻），而 build_from_mn 重建的回写快照/Zotero 附件仍是 20（232 条）。UI 点「解释：比色」→ 文档位置 P133 → 跳到 PDF 并高亮，但颜色是淡紫（RGB≈207,175,227）不是黄。
+- 用户反馈/结果：用户要求解释高亮标黄；快照对、活库错，不能只看快照 md5/JSON 就报通过。
+- 规则：直接改 MN 活库后必须退出重开 MN 再回读 ZHIGHLIGHT_STYLE；发现 MN 会重写 ZTYPE=256 子 note 样式时，修复方案要先实测能否保持颜色，别按 20 写完就宣称黄高亮。
