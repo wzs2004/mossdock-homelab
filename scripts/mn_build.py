@@ -14,10 +14,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sqlite3
 import sys
+import time
+import unicodedata
 import uuid
 from pathlib import Path
 
@@ -34,8 +37,8 @@ TOPIC_ENT = _tpl_conn.execute('select Z_ENT from ZTOPIC limit 1').fetchone()[0]
 _note_tpl_row = _tpl_conn.execute('select * from ZBOOKNOTE limit 1').fetchone()
 _note_tpl_cols = [r[1] for r in _tpl_conn.execute('pragma table_info(ZBOOKNOTE)')]
 NOTE_TEMPLATE = dict(zip(_note_tpl_cols, _note_tpl_row)) if _note_tpl_row else {}
-STRUCT_KEYS = ('ZMINDCLOSE','ZUSNFTS','ZUSNPROPERTIES','ZBOOKMD5',
-               'ZENDPOS','ZHIGHLIGHT_STYLE','ZMEDIA_LIST','ZSTARTPOS')
+STRUCT_KEYS = ('ZMINDCLOSE','ZUSNFTS','ZUSNPROPERTIES',
+               'ZHIGHLIGHT_STYLE','ZMEDIA_LIST')
 # MN5 卡片颜色编码（App 二进制内说明）：mbooks-annotation%d%1x 末位十六进制 = 颜色索引-1，
 # 1=Light Yellow, 2=Light Green, 3=Light Blue, 4=Light Pink, 5=Bright Yellow, 6=Bright Green,
 # 7=Bright Cyan, 8=Red, 9=Orange, 10=Dark Green, 11=Dark Blue, 12=Dark Red,
@@ -57,13 +60,187 @@ BOOKS = {
         'title': '口腔修复学（学习站）',
         'toc': HOME / 'Documents/学习记录/二组/口腔修复学学习站/toc.json',
         'quiz': Path('/Volumes/NAS/WebDAV/lr/study/oral-prosthodontics/quiz.json'),
+        'pdf': HOME / 'Zotero/storage/C86ILUFX/周永胜 等 - 2020 - 口腔修复学 第3版.pdf',
     },
     'dental-materials': {
         'title': '牙科修复材料学（学习站）',
         'toc': HOME / 'Documents/学习记录/二组/牙科材料学学习站/toc.json',
         'quiz': Path('/Volumes/NAS/WebDAV/lr/study/dental-materials/quiz.json'),
+        'pdf': HOME / 'Zotero/storage/WPSDVMPQ/牙科修复材料学.pdf',
     },
 }
+
+
+# 这两本大 PDF 的 MN 文档 ID（ZMD5LONG）：MN 对 >100MB 的 PDF 生成的 64 位 ID
+# 不等于「文件 MD5×2」（小文件才相等）；优先读 MN 写在 Documents 的 .<file>.md5 侧车，
+# 侧车缺失时用这两本的实测值按标准 MD5 兜底。
+_MN_MD5LONG_BY_STD = {
+    '0344925e1e5e33cba96e3778977dde9c': '74151778f940cf94ee57d6444a90e73637b8f7a7f948fcd770ff8e2a6addebca',
+    '08c78ea3569e5771099641af113b046f': '7239dac006e19049f891688159aff4d5183b4e49df760c7537ad8f755625143d',
+}
+
+
+def mn_md5long(pdf_path, std_md5):
+    p = Path(pdf_path)
+    sc = p.parent / ('.' + p.name + '.md5')
+    try:
+        v = sc.read_text(encoding='utf-8').strip().lower()
+        if len(v) == 64 and all(c in '0123456789abcdef' for c in v):
+            return v
+    except OSError:
+        pass
+    return _MN_MD5LONG_BY_STD.get(std_md5, std_md5 * 2)
+
+
+def pdf_meta(pdf_path):
+    """PDF 元数据：ZMD5=MN 文档 ID 前 32 位、ZMD5LONG=MN 文档 ID（64 位，来自侧车/实测表）。"""
+    p = Path(pdf_path).expanduser()
+    h = hashlib.md5()
+    with open(p, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    std = h.hexdigest()
+    long = mn_md5long(p, std)
+    return {'path': p, 'filename': p.name, 'stem': p.stem, 'md5': long[:32],
+            'md5long': long, 'std_md5': std}
+
+
+def _norm_text(s):
+    s = unicodedata.normalize('NFKC', str(s or '')).lower()
+    return ''.join(ch for ch in s if ch.isalnum())
+
+
+class PdfLocator:
+    """在 PDF 指定页上找证据文本的 bbox，换算成 MN 坐标（左下原点）。
+
+    ZSTARTPOS = "x0,pageH-y0"；ZENDPOS = "x1,pageH-y1"（PyMuPDF 左上原点）。
+    找不到精确文本时用更短窗口找；仍找不到则框该页第一行/页首区域（页码仍正确）。
+    """
+
+    def __init__(self, pdf_path):
+        import fitz
+        self.fitz = fitz
+        self.doc = fitz.open(str(pdf_path))
+        self.page_count = self.doc.page_count
+        self._cache = {}
+
+    def _index(self, pno):
+        if pno in self._cache:
+            return self._cache[pno]
+        page = self.doc[pno - 1]
+        H = float(page.rect.height)
+        chars, boxes = [], []
+        raw = page.get_text('rawdict')
+        for b in raw.get('blocks', []):
+            for l in b.get('lines', []):
+                for sp in l.get('spans', []):
+                    for ch in sp.get('chars', []):
+                        for c in _norm_text(ch.get('c', '')):
+                            chars.append(c)
+                            boxes.append(ch['bbox'])
+        text = ''.join(chars)
+        self._cache[pno] = (text, boxes, H)
+        return self._cache[pno]
+
+    @staticmethod
+    def _pos(boxes, idx, n, H):
+        x0 = min(b[0] for b in boxes[idx:idx + n])
+        y0 = min(b[1] for b in boxes[idx:idx + n])
+        x1 = max(b[2] for b in boxes[idx:idx + n])
+        y1 = max(b[3] for b in boxes[idx:idx + n])
+        if x1 - x0 < 1:
+            x1 = x0 + 1
+        if y1 - y0 < 1:
+            y1 = y0 + 1
+        return f'{x0:.6f},{H - y0:.6f}', f'{x1:.6f},{H - y1:.6f}'
+
+    def locate(self, page_no, candidates, highlight=None):
+        """返回 {'page','highlight','start','end','matched'}；无合法页返回 None。"""
+        if not page_no or not (1 <= int(page_no) <= self.page_count):
+            return None
+        pno = int(page_no)
+        text, boxes, H = self._index(pno)
+        cands = []
+        for c in candidates:
+            c = str(c or '').strip()
+            if c and c not in cands:
+                cands.append(c)
+        for cand in cands:
+            cn = _norm_text(cand)
+            if not cn:
+                continue
+            hits = []
+            idx = text.find(cn)
+            if idx >= 0:
+                hits.append((idx, len(cn)))
+            if not hits:
+                L = len(cn)
+                for W in (20, 12, 8, 5):
+                    if L < W:
+                        continue
+                    # 先试开头，再试中间若干窗口
+                    starts = sorted(set([0, max(0, L // 4 - W // 2), max(0, L // 2 - W // 2),
+                                         max(0, L - W)] + list(range(0, min(L - W + 1, 12)))))
+                    for st in starts:
+                        sub = cn[st:st + W]
+                        i = text.find(sub)
+                        if i >= 0:
+                            hits.append((i, W))
+                            break
+                    if hits:
+                        break
+            if hits:
+                i, n = hits[0]
+                start, end = self._pos(boxes, i, n, H)
+                hl = (str(highlight).strip() if highlight is not None else cand)[:300]
+                return {'page': pno, 'highlight': hl, 'start': start, 'end': end, 'matched': cand}
+        # fallback：该页第一行（或页首固定区域）
+        page = self.doc[pno - 1]
+        H = float(page.rect.height)
+        W = float(page.rect.width)
+        bbox = None
+        d = page.get_text('dict')
+        for b in d.get('blocks', []):
+            for l in b.get('lines', []):
+                bb = l.get('bbox')
+                if bb and bb[2] > bb[0] and bb[3] > bb[1]:
+                    bbox = bb
+                    break
+            if bbox:
+                break
+        if not bbox:
+            bbox = (72.0, 72.0, max(80.0, min(W - 72.0, 500.0)), 96.0)
+        x0, y0, x1, y1 = [float(v) for v in bbox]
+        if x1 - x0 < 1:
+            x1 = x0 + 1
+        if y1 - y0 < 1:
+            y1 = y0 + 1
+        hl = (str(highlight).strip() if highlight is not None else (cands[0] if cands else ''))[:300]
+        return {'page': pno, 'highlight': hl,
+                'start': f'{x0:.6f},{H - y0:.6f}', 'end': f'{x1:.6f},{H - y1:.6f}', 'matched': None}
+
+    def close(self):
+        try:
+            self.doc.close()
+        except Exception:
+            pass
+
+
+def attach_pdf(conn, topic_id, pdf_info, locator):
+    """写 ZBOOK / ZBOOKCONFIG / ZTOPIC.ZLOCALBOOKMD5，把 PDF 绑定到学习集。"""
+    md5, md5long = pdf_info['md5'], pdf_info['md5long']
+    zbook_ent = conn.execute('select Z_ENT from ZBOOK limit 1').fetchone()
+    zbook_ent = zbook_ent[0] if zbook_ent else 1
+    cfg_ent = conn.execute('select Z_ENT from ZBOOKCONFIG limit 1').fetchone()
+    cfg_ent = cfg_ent[0] if cfg_ent else 2
+    conn.execute('delete from ZBOOK')
+    conn.execute('delete from ZBOOKCONFIG')
+    conn.execute('insert into ZBOOK (Z_PK,Z_ENT,Z_OPT,ZLASTVISIT,ZCURRENTTOPICID,ZFILE,ZMD5,ZMD5LONG,ZPATH) values (?,?,?,?,?,?,?,?,?)',
+                 (1, zbook_ent, 1, 0, topic_id, pdf_info['filename'], md5, md5long, ''))
+    conn.execute('insert into ZBOOKCONFIG (Z_PK,Z_ENT,Z_OPT,ZCURRPAGE,ZFONTSCALE,ZMD5,ZMD5LONG,ZTITLE) values (?,?,?,?,?,?,?,?)',
+                 (1, cfg_ent, 1, 1, 1.0, md5, md5long, pdf_info['stem']))
+    conn.execute('update ZTOPIC set ZLOCALBOOKMD5=?, ZTOPICFLAGS=0, ZSYNCMODE=0 where ZTOPICID=?',
+                 (md5long, topic_id))
 
 
 def table_cols(conn, table):
@@ -97,33 +274,38 @@ def new_topic(conn, title):
 
 
 class Builder:
-    def __init__(self, conn, topic_id):
+    def __init__(self, conn, topic_id, book_md5long=None):
         self.conn = conn
         self.tid = topic_id
+        self.book_md5long = book_md5long
         self.cols = table_cols(conn, 'ZBOOKNOTE')
         row = conn.execute('select * from ZBOOKNOTE where Z_PK=1').fetchone()
         self.tpl = dict(zip(self.cols, row)) if row else {}
         self.pk = 0
         self.notes = []  # (id, parent_id)
 
-    def add(self, title, body='', page=None, parent=None, index=0, style=None):
+    def add(self, title, body='', page=None, parent=None, index=0, style=None,
+            highlight=None, startpos=None, endpos=None):
         self.pk += 1
         note_id = str(uuid.uuid4()).upper()
         d = {c: None for c in self.cols}
         d.update({
             'Z_PK': self.pk, 'Z_ENT': NOTE_ENT, 'Z_OPT': 1,
             'ZTYPE': 256, 'ZNOTEID': note_id, 'ZTOPICID': self.tid,
-            'ZNOTETITLE': (title or '')[:300], 'ZHIGHLIGHT_TEXT': body or '',
+            'ZNOTETITLE': (title or '')[:300], 'ZHIGHLIGHT_TEXT': (highlight if highlight is not None else (body or '')),
             # MN 导入器要求 ZBOOKMD5 等结构字段非空，否则只导入 topic、丢掉全部 notes
             'ZNOTES_TEXT': body or '', 'ZCHILDMAPNOTEID': '', 'ZGROUPNOTEID': None,
             'ZMINDLINKS': None, 'ZMINDPOS': ';;;900.000000,0.000000', 'ZZINDEX': index,
-            'ZSTARTPAGE': page, 'ZENDPAGE': page, 'ZBOOKMD5': self.tpl.get('ZBOOKMD5'),
+            'ZSTARTPAGE': page, 'ZENDPAGE': page, 'ZBOOKMD5': (self.book_md5long or self.tpl.get('ZBOOKMD5')),
             'ZNOTE_DATE': 819209548.0, 'ZHIGHLIGHT_DATE': 819209548.0,
         })
         for k in STRUCT_KEYS:
             d[k] = NOTE_TEMPLATE.get(k)
         if style:
             d['ZHIGHLIGHT_STYLE'] = style
+        if startpos and endpos:
+            d['ZSTARTPOS'], d['ZENDPOS'] = startpos, endpos
+        d['ZMINDPOS'] = ';;;900.000000,0.000000'
         insert_row(self.conn, 'ZBOOKNOTE', d)
         self.notes.append((note_id, parent))
         return note_id
@@ -141,6 +323,25 @@ class Builder:
             self.conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (i, pid))
 
 
+def _quiz_candidates(x):
+    """名词卡优先用定义证据/原句；简答卡用 evidence 原句；最后才用 q。"""
+    cands = []
+    for k in ('evidence', 'source_sentence', 'q', 'a'):
+        v = x.get(k)
+        if v and str(v) != 'None' and str(v).strip():
+            cands.append(str(v).strip())
+    return cands
+
+
+def _locate_for_page(locator, page, cands, highlight=None):
+    if locator is None or not page:
+        return {'page': page, 'highlight': (str(cands[0]) if cands else '')[:300], 'start': None, 'end': None}
+    r = locator.locate(page, cands, highlight=highlight)
+    if not r:
+        return {'page': page, 'highlight': (str(cands[0]) if cands else '')[:300], 'start': None, 'end': None}
+    return r
+
+
 def build(slug, out, max_nodes=0, max_cards=0):
     cfg = BOOKS[slug]
     if not TEMPLATE.exists():
@@ -148,8 +349,10 @@ def build(slug, out, max_nodes=0, max_cards=0):
     out = Path(out).expanduser()
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(TEMPLATE, out)
+    pdf_info = pdf_meta(cfg['pdf']) if Path(cfg.get('pdf', '')).exists() else None
+    locator = PdfLocator(pdf_info['path']) if pdf_info else None
     conn = sqlite3.connect(out)
-    b = Builder(conn, new_topic(conn, cfg['title']))
+    b = Builder(conn, new_topic(conn, cfg['title']), pdf_info['md5long'] if pdf_info else None)
     toc = json.loads(Path(cfg['toc']).read_text(encoding='utf-8'))
     counter = 0
 
@@ -159,7 +362,12 @@ def build(slug, out, max_nodes=0, max_cards=0):
             counter += 1
             if max_nodes and counter > max_nodes:
                 return
-            nid = b.add(n.get('title', ''), n.get('summary', '') or '', n.get('page'), parent, counter)
+            page = n.get('page')
+            title = n.get('title', '')
+            r = _locate_for_page(locator, page, [title])
+            nid = b.add(title, n.get('summary', '') or '', page, parent, counter,
+                        highlight=(r['highlight'] if r.get('start') else None),
+                        startpos=r.get('start'), endpos=r.get('end'))
             walk(n.get('children') or [], nid)
 
     walk(toc.get('chapters') or [])
@@ -185,8 +393,12 @@ def build(slug, out, max_nodes=0, max_cards=0):
             title = '简答：' + x.get('q', '')
         else:
             title = x.get('q', '')
-        b.add(title, x.get('a', ''), x.get('page'), group_root(x.get('type')), 100000 + n_cards,
-              style=STYLE_TERM if x.get('type') == 'term' else None)
+        page = x.get('page')
+        r = _locate_for_page(locator, page, _quiz_candidates(x))
+        b.add(title, x.get('a', ''), page, group_root(x.get('type')), 100000 + n_cards,
+              style=STYLE_TERM if x.get('type') == 'term' else None,
+              highlight=(r['highlight'] if r.get('start') else None),
+              startpos=r.get('start'), endpos=r.get('end'))
         n_cards += 1
     b.finish_links()
     # 把名词解释/简答题根标记为 MN5 子脑图根（ZZINDEX bit 0x08000000），其下卡片属于子脑图
@@ -195,20 +407,25 @@ def build(slug, out, max_nodes=0, max_cards=0):
     # 导入器按 ZTOPIC.ZMINDLINKS 决定导入哪些节点：必须写全部 noteId
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
+    if pdf_info:
+        attach_pdf(conn, b.tid, pdf_info, locator)
     # Z_PRIMARYKEY.Z_MAX 必须跟上实际最大主键，否则导入器按旧上限截断
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZBOOKNOTE) where Z_NAME='BookNote'")
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZTOPIC) where Z_NAME='Topic'")
     conn.commit()
     conn.execute('vacuum')
     conn.close()
-    print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} topic={cfg["title"]!r}')
-
+    if locator:
+        locator.close()
+    extra = '' if pdf_info else ' (no PDF binding)'
+    print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} topic={cfg["title"]!r}{extra}')
 
 
 def build_from_mn(slug, mn_json_path, out):
     """从 mn-sync JSON（MN 当前节点树 + 卡片）生成 .marginnotes 快照（回写 Zotero 用）。
 
-    节点层级按 parent 重建，卡片作为根级节点；写到 out（调用方负责原子替换）。
+    节点层级按 parent 重建；带回 PDF 文档绑定与摘录位置（节点用 title，卡片用 evidence/q）。
+    写到 out（调用方负责原子替换）。
     """
     data = json.load(open(mn_json_path, encoding='utf-8'))
     out = Path(out).expanduser()
@@ -216,8 +433,11 @@ def build_from_mn(slug, mn_json_path, out):
     if not TEMPLATE.exists():
         sys.exit(f'template not found: {TEMPLATE}')
     shutil.copyfile(TEMPLATE, out)
+    cfg = BOOKS[slug]
+    pdf_info = pdf_meta(cfg['pdf']) if Path(cfg.get('pdf', '')).exists() else None
+    locator = PdfLocator(pdf_info['path']) if pdf_info else None
     conn = sqlite3.connect(out)
-    b = Builder(conn, new_topic(conn, BOOKS[slug]['title']))
+    b = Builder(conn, new_topic(conn, cfg['title']), pdf_info['md5long'] if pdf_info else None)
     nodes = data.get('nodes') or []
     byid = {str(n.get('id')): n for n in nodes}
     children, roots = {}, []
@@ -235,7 +455,13 @@ def build_from_mn(slug, mn_json_path, out):
         nonlocal counter
         for n in sorted(lst, key=lambda x: (x.get('order') or 0)):
             counter += 1
-            nid = b.add(n.get('title', ''), '', n.get('page'), parent, counter)
+            page = n.get('page')
+            title = n.get('title', '')
+            cands = [n.get('highlight'), title]
+            r = _locate_for_page(locator, page, [c for c in cands if c], highlight=n.get('highlight') or title)
+            nid = b.add(title, '', page, parent, counter,
+                        highlight=(r['highlight'] if r.get('start') else n.get('highlight') or None),
+                        startpos=r.get('start'), endpos=r.get('end'))
             idmap[str(n.get('id'))] = nid
             if not (n.get('parent') or '') and n.get('title') in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE):
                 group_root_ids.setdefault(n.get('title'), nid)
@@ -253,16 +479,27 @@ def build_from_mn(slug, mn_json_path, out):
             if gtitle not in group_root_ids:
                 group_root_ids[gtitle] = b.add(gtitle, '', None, None, 90000 + len(group_root_ids))
             pid = group_root_ids[gtitle]
-        b.add(prefix + str(c.get('q', '')), c.get('a') or '', c.get('page'), pid, 100000 + i,
-              style=STYLE_TERM if t == 'term' else None)
+        page = c.get('page')
+        cands = [c.get('evidence'), c.get('highlight'), c.get('q'), c.get('a')]
+        r = _locate_for_page(locator, page, [x for x in cands if x], highlight=c.get('evidence'))
+        b.add(prefix + str(c.get('q', '')), c.get('a') or '', page, pid, 100000 + i,
+              style=STYLE_TERM if t == 'term' else None,
+              highlight=(r['highlight'] if r.get('start') else c.get('evidence') or None),
+              startpos=r.get('start'), endpos=r.get('end'))
     b.finish_links()
     for i, (title, gid) in enumerate(group_root_ids.items(), 1):
         conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (CHILD_MAP_BIT | i, gid))
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
+    if pdf_info:
+        attach_pdf(conn, b.tid, pdf_info, locator)
+    conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZBOOKNOTE) where Z_NAME='BookNote'")
+    conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZTOPIC) where Z_NAME='Topic'")
     conn.commit()
     conn.execute('vacuum')
     conn.close()
+    if locator:
+        locator.close()
     return {'nodes': n_nodes, 'cards': len(cards), 'size': out.stat().st_size}
 
 

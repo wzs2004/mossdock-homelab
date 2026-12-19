@@ -93,3 +93,13 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - `skills/zotero-book-study/`：书 → 学习站完整 SOP
 - `skills/definition-extraction/`：正文定义句抽取
 - 实测报告：`~/Documents/学习记录/二组/_work/MarginNote互通调研.md`
+
+## PDF 文档绑定与摘录（2026-12-19 实测）
+
+- 快照生成器 `scripts/mn_build.py` 的 `build()` 与 `build_from_mn()` 都会写 PDF 绑定：`ZBOOK(ZFILE,ZMD5,ZMD5LONG,ZPATH='')`、`ZBOOKCONFIG(ZMD5,ZMD5LONG,ZTITLE=PDF stem)`、`ZTOPIC.ZLOCALBOOKMD5=ZMD5LONG,ZTOPICFLAGS=0,ZSYNCMODE=0`；每条 note 写 `ZBOOKMD5=ZMD5LONG`、`ZSTARTPAGE/ZENDPAGE`（1-based）、`ZSTARTPOS/ZENDPOS`（`x,页高-y` 左下原点）、`ZHIGHLIGHT_TEXT`（目录=标题；卡片=quiz 的 evidence/原句，PyMuPDF 在该页找 bbox，找不到就缩短窗口或框页首行）、`ZMINDPOS=';;;900.000000,0.000000'`。层级仍用 `ZMINDLINKS`，名词解释/简答题根保持 `ZZINDEX=0x08000000|i`。
+- **正文/摘录分字段**：答案/说明在 `ZNOTES_TEXT`，PDF 摘录在 `ZHIGHLIGHT_TEXT`；`mn_sync_watch.py` / `manual_sync.py` 的 `note_text()` 只取 `ZNOTES_TEXT`（绝不能回退到 `ZHIGHLIGHT_TEXT`，否则目录节点全被当卡片：口腔会从 232 卡变 1773 卡）。`build_book` 输出 node `highlight`、card `evidence` 供重建。
+- **大 PDF 的 MN MD5**：MN 对 >100MB PDF 的文档 ID（侧车 `Data/Documents/.<pdf>.md5` 的 64 hex，= `ZBOOK.ZMD5LONG`）不等于文件 MD5×2（小文件才相等）。`pdf_meta()` 必须优先读侧车，其次内置两本映射：标准 md5 `0344925e1e5e33cba96e3778977dde9c`→`74151778f940cf94ee57d6444a90e73637b8f7a7f948fcd770ff8e2a6addebca`；`08c78ea3569e5771099641af113b046f`→`7239dac006e19049f891688159aff4d5183b4e49df760c7537ad8f755625143d`。`ZMD5`=长 ID 前 32 位。用标准 md5 的后果：导入后「文档」标签为空。
+- PDF 本体必须复制到 `~/Library/Containers/QReader.MarginStudy.easy/Data/Documents/<PDF 文件名>.pdf`；`manual_sync.py` 自动从 `~/Zotero/storage/*/*.pdf` 或已有 MN 文档找并复制（另一台电脑需先在 Zotero 打开 PDF 附件下载）。`mn_build.py` 读 `BOOKS[slug]['pdf']`。
+- 实测：口腔 1775 notes（1541 目录+2 子脑图根+232 卡）、牙科 789 notes（474+2+313）；黄卡 186/235；带位置 1773/787；主题 `ZLOCALBOOKMD5` 与 `ZBOOK`/`ZBOOKCONFIG`/每条 note `ZBOOKMD5` 对齐。导入后 watcher 重建快照并回写；本机附件与 WebDAV zip/prop md5 一致（口腔 `131f3a…`、牙科 `aff1c0…`）。
+- 未验证：摘录在 UI 里点开能否跳到对应 PDF 页/高亮；另一台电脑对新的大 PDF 首次如何生成侧车 ID（可先让 MN 打开该 PDF 一次，或补映射）。
+

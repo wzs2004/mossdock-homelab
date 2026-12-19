@@ -48,3 +48,12 @@
 - `manual_sync.py`：服务端 + 页面 + 解析/构建/Zotero API/WebDAV/清理（单文件）。
 - `学习站手动同步.command`：双击入口。
 - `README.md`：本说明。
+
+## PDF 绑定（2026-12-19 落库实测）
+
+- 两本学习站快照现在带原书 PDF 与摘录：`ZBOOK(ZFILE, ZMD5, ZMD5LONG, ZPATH='')`、`ZBOOKCONFIG(ZMD5, ZMD5LONG, ZTITLE=PDF 名去后缀)`、`ZTOPIC.ZLOCALBOOKMD5=ZMD5LONG/ZTOPICFLAGS=0/ZSYNCMODE=0`；每条 note 带 `ZBOOKMD5=ZMD5LONG`、`ZSTARTPAGE/ZENDPAGE`（1-based PDF 页）、`ZSTARTPOS/ZENDPOS`（`x,页高-y`，左下原点）、`ZMINDPOS=';;;900.000000,0.000000'`、`ZHIGHLIGHT_TEXT`（页内证据文本；目录节点=标题）。名词卡保持黄色 `mbooks-annotation20`，其余 `2f`。
+- **正文与摘录分字段**：`ZNOTES_TEXT`=答案/说明，`ZHIGHLIGHT_TEXT`=PDF 摘录原文。watcher/工具解析正文只取 `ZNOTES_TEXT`（否则目录节点会被当成卡片）。
+- **PDF 必须在 MN 容器**：`~/Library/Containers/QReader.MarginStudy.easy/Data/Documents/<PDF 名>.pdf`。`manual_sync.py` 自动在 `~/Zotero/storage/*/*.pdf` 按书名找 PDF 并复制；**另一台电脑先在 Zotero 打开该书 PDF 附件让它下载到本机**（README 旧版已写学习集附件，PDF 同理）。找不到时工具报错并提示。另一台电脑的 `webdav.pushed=false` 限制仍在：云端要更新需挂 NAS WebDAV 或让服务器侧 watcher 回写。
+- **大 PDF 的 MN 文档 ID 坑（重要）**：MN 对这两本 >100MB PDF 的 `ZMD5`（短）与 `ZMD5LONG`（64 hex）**不等于文件 MD5 / 文件 MD5×2**（小文件 test.pdf 才相等）；MN 在 `Documents/.<PDF 名>.pdf.md5` 侧车与 `ZBOOK` 里保存自己的文档 ID。本机实测：口腔标准 md5 `0344925e…` → MN ID `74151778f940cf94ee57d6444a90e73637b8f7a7f948fcd770ff8e2a6addebca`；牙科 `08c78e…` → `7239dac006e19049f891688159aff4d5183b4e49df760c7537ad8f755625143d`（`ZMD5`=MN ID 前 32 位）。`mn_build.pdf_meta` / `manual_sync.pdf_meta` 优先读 `.<pdf>.md5` 侧车，侧车缺失时用内置映射（这两本）兜底，再否则 `md5*2`。**用错 ID 的表现**：导入后 `ZTOPIC.ZLOCALBOOKMD5` 与 `ZBOOK` 对不上，MN 学习集的「文档」标签为空、不显示 PDF。侧车缺失的其他大 PDF：先让 MN 扫描/打开一次生成侧车，或把实测 ID 加进映射。
+- 修复后验证：MN DB 口腔 topic 61（1775 notes=1541+2+232；文档/脑图/复习三标签，文档页显示原书 PDF）、牙科 topic 62（789 notes=474+2+313）；学习站网页仍 232/313 卡。Zotero 本机附件与 WebDAV 云端 zip/prop md5 一致（口腔 `131f3aa19b8037c4a41ca8948b2738ff`、牙科 `aff1c0161f3add6abba13593df17eedc`）。
+- 未做/未验证：网页/UI 里点开具体摘录跳转到 PDF 页码的视觉确认（目前证据是 DB 的页/坐标/高亮字段 + 文档标签截图）；另一台电脑无侧车的通用大 PDF ID 生成；网络 WebDAV 直传。

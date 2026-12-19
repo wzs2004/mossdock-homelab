@@ -62,7 +62,15 @@ def read_db_copy(db_path):
 
 
 def note_text(n):
-    return (as_text(n.get('ZHIGHLIGHT_TEXT')) or as_text(n.get('ZNOTES_TEXT')) or '').strip()
+    # 笔记正文（答案/说明）只取 ZNOTES_TEXT；ZHIGHLIGHT_TEXT 存 PDF 摘录/标题，不能当正文
+    return (as_text(n.get('ZNOTES_TEXT')) or '').strip()
+
+
+def note_highlight(n):
+    raw = as_text(n.get('ZHIGHLIGHT_TEXT')).strip()
+    if raw.startswith('marginnote4app://') or raw.startswith('bplist'):
+        return None
+    return raw or None
 
 
 def build_book(conn, topic_ids):
@@ -88,6 +96,7 @@ def build_book(conn, topic_ids):
             continue
         title = as_text(n.get('ZNOTETITLE')).strip()
         body = note_text(n)
+        excerpt = note_highlight(n)
         # 只做分组的空根（名词解释/简答题）不进网站目录，也不当作题库卡片
         if title in GROUP_TITLES and not body:
             continue
@@ -104,7 +113,7 @@ def build_book(conn, topic_ids):
             pid = None
         nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
                       'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
-                      'updatedAt': updated})
+                      'updatedAt': updated, 'highlight': excerpt})
         # 卡片：有正文的摘录/脑图节点都算；名词/简答按标题前缀归类
         content = body or as_text(n.get('ZNOTES')).strip()
         if 'marginnote4app://' in content or content.startswith('bplist'):
@@ -120,7 +129,7 @@ def build_book(conn, topic_ids):
         if content or t in ('term', 'short'):
             cards.append({'id': nid, 'type': t, 'q': title or content[:40], 'a': content,
                           'page': page, 'parent': pid, 'source': 'marginnote',
-                          'updatedAt': updated, 'deleted': False})
+                          'evidence': excerpt, 'updatedAt': updated, 'deleted': False})
     # 题库卡片（名词：/简答：）只进 cards，不混进目录树
     nodes = [n for n in nodes if not str(n.get('title') or '').startswith(('名词：', '简答：', '术语：', '问答：'))]
     nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
@@ -259,6 +268,11 @@ def main():
                                 tmp = str(snap) + '.tmp'
                                 st = mn_build.build_from_mn(slug, out_dir / (slug + '.json'), tmp)
                                 os.replace(tmp, snap)
+                                for suffix in ('-wal', '-shm'):
+                                    try:
+                                        os.unlink(tmp + suffix)
+                                    except OSError:
+                                        pass
                                 rec = zotero_mn_writeback.update_from_snapshot(slug, snap)
                                 try:
                                     snap.unlink(missing_ok=True)

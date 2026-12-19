@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import unicodedata
 import time
 import urllib.error
 import urllib.parse
@@ -43,6 +44,7 @@ KEY_DIR = HOME / '.config/study-sync-manual'
 KEY_FILE = KEY_DIR / 'zotero_key'
 SID_FILE = KEY_DIR / 'zotero_server_id'
 ZOTERO_DB = HOME / 'Zotero/zotero.sqlite'
+MN_DOCUMENTS = HOME / 'Library/Containers/QReader.MarginStudy.easy/Data/Documents'
 ZOTERO_BASE = 'http://127.0.0.1:23119'
 WEBDAV_DIR = Path(os.environ.get('ZOTERO_WEBDAV_DIR', '/Volumes/NAS/WebDAV/zotero'))
 CORE_DATA_EPOCH = 978307200
@@ -109,7 +111,15 @@ def read_db_copy(db_path=MN_DB):
 
 
 def note_text(n):
-    return (as_text(n.get('ZHIGHLIGHT_TEXT')) or as_text(n.get('ZNOTES_TEXT')) or '').strip()
+    # 仅取笔记正文（答案/说明）；ZHIGHLIGHT_TEXT 是 PDF 摘录，不能当正文
+    return (as_text(n.get('ZNOTES_TEXT')) or '').strip()
+
+
+def note_highlight(n):
+    raw = as_text(n.get('ZHIGHLIGHT_TEXT')).strip()
+    if raw.startswith('marginnote4app://') or raw.startswith('bplist'):
+        return None
+    return raw or None
 
 
 def build_book(conn, topic_id):
@@ -132,6 +142,7 @@ def build_book(conn, topic_id):
             continue
         title = as_text(n.get('ZNOTETITLE')).strip()
         body = note_text(n)
+        excerpt = note_highlight(n)
         if title in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE) and not body:
             continue
         if body.startswith('marginnote4app://'):
@@ -147,7 +158,7 @@ def build_book(conn, topic_id):
             pid = None
         nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
                       'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
-                      'updatedAt': updated})
+                      'updatedAt': updated, 'highlight': excerpt})
         content = body or as_text(n.get('ZNOTES')).strip()
         if 'marginnote4app://' in content or content.startswith('bplist'):
             content = ''
@@ -160,7 +171,7 @@ def build_book(conn, topic_id):
             title = title.split('：', 1)[-1].split(':', 1)[-1].strip()
         if content or t in ('term', 'short'):
             cards.append({'id': nid, 'type': t, 'q': title or content[:40], 'a': content,
-                          'page': page, 'parent': pid, 'updatedAt': updated})
+                          'page': page, 'parent': pid, 'evidence': excerpt, 'updatedAt': updated})
     nodes = [n for n in nodes if not str(n.get('title') or '').startswith(TERM_PREFIXES)]
     nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
     return nodes, cards
@@ -179,11 +190,198 @@ def _insert_row(conn, table, values):
                  [d[c] for c in cols])
 
 
-def build_snapshot(title, nodes, cards, template, out):
-    """把解析后的 nodes/cards 生成为可导入/Zotero 附件用的 .marginnotes。"""
+_MN_MD5LONG_BY_STD = {
+    '0344925e1e5e33cba96e3778977dde9c': '74151778f940cf94ee57d6444a90e73637b8f7a7f948fcd770ff8e2a6addebca',
+    '08c78ea3569e5771099641af113b046f': '7239dac006e19049f891688159aff4d5183b4e49df760c7537ad8f755625143d',
+}
+
+
+def pdf_meta(pdf_path):
+    p = Path(pdf_path).expanduser()
+    h = hashlib.md5()
+    with open(p, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    std = h.hexdigest()
+    long = None
+    sc = p.parent / ('.' + p.name + '.md5')
+    try:
+        v = sc.read_text(encoding='utf-8').strip().lower()
+        if len(v) == 64 and all(c in '0123456789abcdef' for c in v):
+            long = v
+    except OSError:
+        pass
+    long = long or _MN_MD5LONG_BY_STD.get(std, std * 2)
+    return {'path': p, 'filename': p.name, 'stem': p.stem, 'md5': long[:32],
+            'md5long': long, 'std_md5': std}
+
+
+def _norm_text(s):
+    s = unicodedata.normalize('NFKC', str(s or '')).lower()
+    return ''.join(ch for ch in s if ch.isalnum())
+
+
+class PdfLocator:
+    """PDF 页内证据文本 bbox → MN 坐标（左下原点）；找不到文本时框该页首行。"""
+
+    def __init__(self, pdf_path):
+        import fitz
+        self.doc = fitz.open(str(pdf_path))
+        self.page_count = self.doc.page_count
+        self._cache = {}
+
+    def _index(self, pno):
+        if pno in self._cache:
+            return self._cache[pno]
+        page = self.doc[pno - 1]
+        H = float(page.rect.height)
+        chars, boxes = [], []
+        raw = page.get_text('rawdict')
+        for b in raw.get('blocks', []):
+            for l in b.get('lines', []):
+                for sp in l.get('spans', []):
+                    for ch in sp.get('chars', []):
+                        for c in _norm_text(ch.get('c', '')):
+                            chars.append(c)
+                            boxes.append(ch['bbox'])
+        self._cache[pno] = (''.join(chars), boxes, H)
+        return self._cache[pno]
+
+    @staticmethod
+    def _pos(boxes, idx, n, H):
+        x0 = min(b[0] for b in boxes[idx:idx + n]); y0 = min(b[1] for b in boxes[idx:idx + n])
+        x1 = max(b[2] for b in boxes[idx:idx + n]); y1 = max(b[3] for b in boxes[idx:idx + n])
+        if x1 - x0 < 1: x1 = x0 + 1
+        if y1 - y0 < 1: y1 = y0 + 1
+        return f'{x0:.6f},{H - y0:.6f}', f'{x1:.6f},{H - y1:.6f}'
+
+    def locate(self, page_no, candidates, highlight=None):
+        if not page_no or not (1 <= int(page_no) <= self.page_count):
+            return None
+        pno = int(page_no)
+        text, boxes, H = self._index(pno)
+        cands = []
+        for c in candidates:
+            c = str(c or '').strip()
+            if c and c not in cands:
+                cands.append(c)
+        for cand in cands:
+            cn = _norm_text(cand)
+            if not cn:
+                continue
+            hits = []
+            idx = text.find(cn)
+            if idx >= 0:
+                hits.append((idx, len(cn)))
+            if not hits:
+                L = len(cn)
+                for W in (20, 12, 8, 5):
+                    if L < W:
+                        continue
+                    starts = sorted(set([0, max(0, L // 4 - W // 2), max(0, L // 2 - W // 2),
+                                         max(0, L - W)] + list(range(0, min(L - W + 1, 12)))))
+                    for st in starts:
+                        i = text.find(cn[st:st + W])
+                        if i >= 0:
+                            hits.append((i, W))
+                            break
+                    if hits:
+                        break
+            if hits:
+                i, n = hits[0]
+                st_pos, en_pos = self._pos(boxes, i, n, H)
+                hl = (str(highlight).strip() if highlight is not None else cand)[:300]
+                return {'page': pno, 'highlight': hl, 'start': st_pos, 'end': en_pos, 'matched': cand}
+        page = self.doc[pno - 1]
+        H = float(page.rect.height); W = float(page.rect.width)
+        bbox = None
+        for b in page.get_text('dict').get('blocks', []):
+            for l in b.get('lines', []):
+                bb = l.get('bbox')
+                if bb and bb[2] > bb[0] and bb[3] > bb[1]:
+                    bbox = bb
+                    break
+            if bbox:
+                break
+        if not bbox:
+            bbox = (72.0, 72.0, max(80.0, min(W - 72.0, 500.0)), 96.0)
+        x0, y0, x1, y1 = [float(v) for v in bbox]
+        if x1 - x0 < 1: x1 = x0 + 1
+        if y1 - y0 < 1: y1 = y0 + 1
+        hl = (str(highlight).strip() if highlight is not None else (cands[0] if cands else ''))[:300]
+        return {'page': pno, 'highlight': hl, 'start': f'{x0:.6f},{H - y0:.6f}',
+                'end': f'{x1:.6f},{H - y1:.6f}', 'matched': None}
+
+    def close(self):
+        try:
+            self.doc.close()
+        except Exception:
+            pass
+
+
+def find_pdf_for_topic(title):
+    """在 Zotero storage 或 MN Documents 找这本书的 PDF。"""
+    if '口腔修复学' in title:
+        terms = ['口腔修复学']
+    elif '牙科' in title:
+        terms = ['牙科修复材料学', '牙科材料学']
+    else:
+        base = title.replace('（学习站）', '').replace('(学习站)', '')
+        terms = [base]
+    cands = []
+    for src in ZOTERO_STORAGE.glob('*/*.pdf'):
+        if src.is_file() and any(t in src.name for t in terms):
+            cands.append(src)
+    docs = MN_DOCUMENTS
+    if docs.exists():
+        for src in docs.glob('*.pdf'):
+            if src.is_file() and any(t in src.name for t in terms) and src not in cands:
+                cands.append(src)
+    if not cands:
+        return None
+    cands.sort(key=lambda x: x.stat().st_size, reverse=True)
+    return cands[0]
+
+
+def ensure_pdf_in_mn(src):
+    """把 PDF 复制进 MN 容器 Documents（同名/同大小已存在则跳过）。"""
+    docs = MN_DOCUMENTS
+    docs.mkdir(parents=True, exist_ok=True)
+    dest = docs / src.name
+    try:
+        if dest.exists() and dest.stat().st_size == src.stat().st_size:
+            return dest
+    except OSError:
+        pass
+    tmp = docs / (src.name + '.manual.tmp')
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, dest)
+    return dest
+
+
+def attach_pdf(conn, topic_id, pdf_info):
+    md5, md5long = pdf_info['md5'], pdf_info['md5long']
+    e = conn.execute('select Z_ENT from ZBOOK limit 1').fetchone()
+    zbook_ent = e[0] if e else 1
+    e = conn.execute('select Z_ENT from ZBOOKCONFIG limit 1').fetchone()
+    cfg_ent = e[0] if e else 2
+    conn.execute('delete from ZBOOK')
+    conn.execute('delete from ZBOOKCONFIG')
+    conn.execute('insert into ZBOOK (Z_PK,Z_ENT,Z_OPT,ZLASTVISIT,ZCURRENTTOPICID,ZFILE,ZMD5,ZMD5LONG,ZPATH) values (?,?,?,?,?,?,?,?,?)',
+                 (1, zbook_ent, 1, 0, topic_id, pdf_info['filename'], md5, md5long, ''))
+    conn.execute('insert into ZBOOKCONFIG (Z_PK,Z_ENT,Z_OPT,ZCURRPAGE,ZFONTSCALE,ZMD5,ZMD5LONG,ZTITLE) values (?,?,?,?,?,?,?,?)',
+                 (1, cfg_ent, 1, 1, 1.0, md5, md5long, pdf_info['stem']))
+    conn.execute('update ZTOPIC set ZLOCALBOOKMD5=?, ZTOPICFLAGS=0, ZSYNCMODE=0 where ZTOPICID=?',
+                 (md5long, topic_id))
+
+
+def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
+    """把解析后的 nodes/cards 生成为可导入/Zotero 附件用的 .marginnotes（带 PDF 绑定与摘录）。"""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(template, out)
+    locator = PdfLocator(pdf_info['path']) if pdf_info else None
+    book_md5long = pdf_info['md5long'] if pdf_info else None
     tpl = sqlite3.connect(str(template))
     note_ent = tpl.execute('select Z_ENT from ZBOOKNOTE limit 1').fetchone()[0]
     topic_ent = tpl.execute('select Z_ENT from ZTOPIC limit 1').fetchone()[0]
@@ -194,8 +392,7 @@ def build_snapshot(title, nodes, cards, template, out):
     trow = tpl.execute('select * from ZTOPIC limit 1').fetchone()
     topic_tpl = dict(zip(tcols, trow)) if trow else {}
     tpl.close()
-    struct_keys = ('ZMINDCLOSE', 'ZUSNFTS', 'ZUSNPROPERTIES', 'ZBOOKMD5',
-                   'ZENDPOS', 'ZHIGHLIGHT_STYLE', 'ZMEDIA_LIST', 'ZSTARTPOS')
+    struct_keys = ('ZMINDCLOSE', 'ZUSNFTS', 'ZUSNPROPERTIES', 'ZMEDIA_LIST')
 
     conn = sqlite3.connect(str(out))
     tid = str(uuid.uuid4()).upper()
@@ -214,7 +411,7 @@ def build_snapshot(title, nodes, cards, template, out):
     pk = 0
     notes = []
 
-    def add(ntitle, nbody, page, parent, index, style=None):
+    def add(ntitle, nbody, page, parent, index, style=None, highlight=None, startpos=None, endpos=None):
         nonlocal pk
         pk += 1
         nid = str(uuid.uuid4()).upper()
@@ -222,16 +419,18 @@ def build_snapshot(title, nodes, cards, template, out):
         row.update({
             'Z_PK': pk, 'Z_ENT': note_ent, 'Z_OPT': 1,
             'ZTYPE': 256, 'ZNOTEID': nid, 'ZTOPICID': tid,
-            'ZNOTETITLE': (ntitle or '')[:300], 'ZHIGHLIGHT_TEXT': nbody or '',
-            'ZNOTES_TEXT': nbody or '', 'ZCHILDMAPNOTEID': '', 'ZGROUPNOTEID': None,
+            'ZNOTETITLE': (ntitle or '')[:300], 'ZHIGHLIGHT_TEXT': (highlight if highlight is not None else (nbody or '')),
+            'ZNOTES_TEXT': nbody or '', 'ZNOTE_DATE': 819209548.0, 'ZHIGHLIGHT_DATE': 819209548.0, 'ZCHILDMAPNOTEID': '', 'ZGROUPNOTEID': None,
             'ZMINDLINKS': None, 'ZMINDPOS': ';;;900.000000,0.000000', 'ZZINDEX': index,
-            'ZSTARTPAGE': page, 'ZENDPAGE': page, 'ZBOOKMD5': note_tpl.get('ZBOOKMD5'),
-            'ZNOTE_DATE': 819209548.0, 'ZHIGHLIGHT_DATE': 819209548.0,
+            'ZSTARTPAGE': page, 'ZENDPAGE': page, 'ZBOOKMD5': (book_md5long or note_tpl.get('ZBOOKMD5')),
         })
         for k in struct_keys:
             row[k] = note_tpl.get(k)
         if style:
             row['ZHIGHLIGHT_STYLE'] = style
+        if startpos and endpos:
+            row['ZSTARTPOS'], row['ZENDPOS'] = startpos, endpos
+        row['ZMINDPOS'] = ';;;900.000000,0.000000'
         _insert_row(conn, 'ZBOOKNOTE', row)
         notes.append((nid, parent))
         return nid
@@ -252,7 +451,12 @@ def build_snapshot(title, nodes, cards, template, out):
         nonlocal counter
         for n in sorted(lst, key=lambda x: (x.get('order') or 0)):
             counter += 1
-            nid = add(n.get('title', ''), '', n.get('page'), parent, counter)
+            page = n.get('page')
+            title = n.get('title', '')
+            r = locator.locate(page, [n.get('highlight'), title]) if (locator and page) else None
+            nid = add(title, '', page, parent, counter,
+                      highlight=(r['highlight'] if r else (n.get('highlight') or None)),
+                      startpos=(r.get('start') if r else None), endpos=(r.get('end') if r else None))
             idmap[str(n.get('id'))] = nid
             if not (n.get('parent') or '') and n.get('title') in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE):
                 group_root_ids.setdefault(n.get('title'), nid)
@@ -268,8 +472,12 @@ def build_snapshot(title, nodes, cards, template, out):
             if gtitle not in group_root_ids:
                 group_root_ids[gtitle] = add(gtitle, '', None, None, 90000 + len(group_root_ids))
             pid = group_root_ids[gtitle]
-        add(prefix + str(c.get('q', '')), c.get('a') or '', c.get('page'), pid, 100000 + i,
-            style=STYLE_TERM if t == 'term' else None)
+        page = c.get('page')
+        r = locator.locate(page, [c.get('evidence'), c.get('q'), c.get('a')], highlight=c.get('evidence')) if (locator and page) else None
+        add(prefix + str(c.get('q', '')), c.get('a') or '', page, pid, 100000 + i,
+            style=STYLE_TERM if t == 'term' else None,
+            highlight=(r['highlight'] if r else (c.get('evidence') or None)),
+            startpos=(r.get('start') if r else None), endpos=(r.get('end') if r else None))
     children_links = {}
     for nid, parent in notes:
         if parent:
@@ -282,12 +490,17 @@ def build_snapshot(title, nodes, cards, template, out):
         conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (CHILD_MAP_BIT | i, gid))
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in notes), tid))
+    if pdf_info:
+        attach_pdf(conn, tid, pdf_info)
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZBOOKNOTE) where Z_NAME='BookNote'")
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZTOPIC) where Z_NAME='Topic'")
     conn.commit()
+    conn.commit()
     conn.execute('vacuum')
     conn.close()
-    return {'size': out.stat().st_size, 'nodes': counter, 'cards': len(cards),
+    if locator:
+        locator.close()
+    return {'size': out.stat().st_size, 'nodes': counter, 'cards': len(cards), 'pdf': pdf_info['filename'] if pdf_info else None,
             'groups': {k: sum(1 for c in cards if (c.get('type') == 'term' and k == TERM_ROOT_TITLE) or (c.get('type') == 'short' and k == SHORT_ROOT_TITLE)) for k in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE)}}
 
 
@@ -627,8 +840,13 @@ def sync_notebook(pk, key_override=''):
         bdir = backup_dir(ts)
         work = Path(tempfile.mkdtemp(prefix='manual-snap-'))
         try:
+            pdf_src = find_pdf_for_topic(title)
+            if not pdf_src:
+                return {'ok': False, 'error': f'找不到「{title}」的 PDF：请先在 Zotero 打开该书的 PDF 附件让它下载到本机（或已有 MN 文档），再重试。'}
+            pdf_path = ensure_pdf_in_mn(pdf_src)
+            pdf_info = pdf_meta(pdf_path)
             snap = work / (title + '.marginnotes')
-            st = build_snapshot(title, nodes, cards, template, snap)
+            st = build_snapshot(title, nodes, cards, template, snap, pdf_info=pdf_info)
             data = snap.read_bytes()
             md5 = hashlib.md5(data).hexdigest()
             att_key, att_path = find_attachment(title)
