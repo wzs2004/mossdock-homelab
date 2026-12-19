@@ -160,6 +160,37 @@ class PdfLocator:
             self._pages = [_norm_text(p.get_text()) for p in self.doc]
         return self._pages
 
+    def locate_exact(self, text, near_page=None, highlight=None, level='a'):
+        """整本 PDF 里原样查找 text（归一化后完全包含）；取离 near_page 最近的命中页。
+        找不到返回 None（不会 fallback 到页首）。"""
+        cn = _norm_text(text)
+        if not cn:
+            return None
+        pages = self._all_pages()
+        hit_pages = [i + 1 for i, t in enumerate(pages) if cn in t]
+        if not hit_pages:
+            return None
+        try:
+            hint = int(near_page or 1)
+        except Exception:
+            hint = 1
+        hint = min(max(hint, 1), self.page_count)
+        pno = min(hit_pages, key=lambda x: abs(x - hint))
+        pt, boxes, H = self._index(pno)
+        i = pt.find(cn)
+        if i < 0:
+            for p2 in hit_pages:
+                pt, boxes, H = self._index(p2)
+                i = pt.find(cn)
+                if i >= 0:
+                    pno = p2
+                    break
+        if i < 0:
+            return None
+        st, en = self._pos(boxes, i, len(cn), H)
+        hl = (str(highlight).strip() if highlight is not None else str(text).strip())[:300]
+        return {'page': pno, 'highlight': hl, 'start': st, 'end': en, 'matched': str(text).strip(), 'level': level}
+
     def locate(self, page_no, candidates, highlight=None, search_all=False):
         """返回 {'page','highlight','start','end','matched'}；无合法页返回 None。"""
         if not page_no or not (1 <= int(page_no) <= self.page_count):
@@ -320,9 +351,9 @@ class Builder:
         self.notes = []  # (id, parent_id)
 
     def add(self, title, body='', page=None, parent=None, index=0, style=None,
-            highlight=None, startpos=None, endpos=None):
+            highlight=None, startpos=None, endpos=None, note_id=None):
         self.pk += 1
-        note_id = str(uuid.uuid4()).upper()
+        note_id = str(note_id or '').strip().upper() or str(uuid.uuid4()).upper()
         d = {c: None for c in self.cols}
         d.update({
             'Z_PK': self.pk, 'Z_ENT': NOTE_ENT, 'Z_OPT': 1,
@@ -375,6 +406,49 @@ def _locate_for_page(locator, page, cands, highlight=None, search_all=False):
     if not r:
         return {'page': page, 'highlight': (str(cands[0]) if cands else '')[:300], 'start': None, 'end': None}
     return r
+
+
+def locate_explanation(locator, a, evidences, page_hint=None):
+    """解释 note 定位：先整本原样找解释 a（level='a'）；不行再用 evidence 原句
+    （locate 的 matched 必须非空才算命中，不取 fallback 页首；level='evidence'）。
+    都找不到返回 None（不写坐标）。"""
+    if locator is None:
+        return None
+    try:
+        hint = int(page_hint or 1)
+    except Exception:
+        hint = 1
+    hint = min(max(hint, 1), locator.page_count)
+    a = str(a or '').strip()
+    if a:
+        r = locator.locate_exact(a, near_page=hint, level='a')
+        if r:
+            return r
+    cands = []
+    for e in evidences or []:
+        e = str(e or '').strip()
+        if e and e not in cands:
+            cands.append(e)
+    if cands:
+        # 只用原句整句（归一化后）原样命中的结果；滑窗部分命中视为不可定位，不硬造高亮
+        for cand in cands:
+            r = locator.locate_exact(cand, near_page=hint, highlight=cand[:300], level='evidence')
+            if r:
+                return r
+    return None
+
+
+def _add_explain_note(b, card_nid, item_title, a, loc, page_hint, index, note_id=None):
+    """在卡片下挂解释 note（黄色摘录，mbooks-annotation20），并返回 note id。
+    loc None 时只建 note 不写坐标；note 正文=解释 a。"""
+    a = str(a or '').strip()
+    title = '解释：' + str(item_title or '').strip()
+    if loc:
+        return b.add(title, a, loc.get('page') or page_hint, card_nid, index, style=STYLE_TERM,
+                     highlight=(loc.get('highlight') or a)[:300] if (loc.get('highlight') or a) else None,
+                     startpos=loc.get('start'), endpos=loc.get('end'), note_id=note_id)
+    return b.add(title, a, page_hint, card_nid, index, style=STYLE_TERM,
+                 highlight=(a[:300] or None), note_id=note_id)
 
 
 def build(slug, out, max_nodes=0, max_cards=0):
@@ -431,10 +505,19 @@ def build(slug, out, max_nodes=0, max_cards=0):
         page = x.get('page')
         r = _locate_for_page(locator, page, _quiz_candidates(x), search_all=True)
         use_page = r.get('page') or page
-        b.add(title, x.get('a', ''), use_page, group_root(x.get('type')), 100000 + n_cards,
-              style=STYLE_TERM if x.get('type') == 'term' else None,
-              highlight=(r['highlight'] if r.get('start') else None),
-              startpos=r.get('start'), endpos=r.get('end'))
+        a = x.get('a', '') or ''
+        card_nid = b.add(title, a, use_page, group_root(x.get('type')), 100000 + n_cards,
+                         style=STYLE_TERM if x.get('type') == 'term' else None,
+                         highlight=(r['highlight'] if r.get('start') else None),
+                         startpos=r.get('start'), endpos=r.get('end'))
+        # 每张卡在背面解释里加一条「解释」note：a 原样命中→高亮 a；否则 evidence/source_sentence；
+        # 都找不到→只建 note 不写坐标。note 正文=解释 a，卡背链接指向该 note。
+        a_clean = a.strip()
+        loc = locate_explanation(locator, a_clean, [x.get('evidence'), x.get('source_sentence')], use_page)
+        ex_id = _add_explain_note(b, card_nid, x.get('q', ''), a_clean, loc, use_page,
+                                  200000 + n_cards)
+        b.conn.execute('update ZBOOKNOTE set ZNOTES_TEXT=? where ZNOTEID=?',
+                       (a_clean + f'\n\n[解释](marginnote4app://note/{ex_id})', card_nid))
         n_cards += 1
     b.finish_links()
     # 把名词解释/简答题根标记为 MN5 子脑图根（ZZINDEX bit 0x08000000），其下卡片属于子脑图
@@ -506,6 +589,9 @@ def build_from_mn(slug, mn_json_path, out):
     walk(roots)
     n_nodes = counter
     cards = data.get('cards') or []
+    explains = data.get('explains') or []
+    ex_by_card = {str(e.get('cardId') or ''): e for e in explains if e.get('cardId')}
+    used_ex = set()
     for i, c in enumerate(cards):
         t = c.get('type')
         prefix = '简答：' if t == 'short' else ''  # 名词卡不加前缀；简答卡保持原样
@@ -519,10 +605,35 @@ def build_from_mn(slug, mn_json_path, out):
         cands = [c.get('evidence'), c.get('highlight'), c.get('q'), c.get('a')]
         r = _locate_for_page(locator, page, [x for x in cands if x], highlight=c.get('evidence'), search_all=True)
         use_page = r.get('page') or page
-        b.add(prefix + str(c.get('q', '')), c.get('a') or '', use_page, pid, 100000 + i,
-              style=STYLE_TERM if t == 'term' else None,
-              highlight=(r['highlight'] if r.get('start') else c.get('evidence') or None),
-              startpos=r.get('start'), endpos=r.get('end'))
+        a_clean = str(c.get('a') or '').strip()
+        card_nid = b.add(prefix + str(c.get('q', '')), a_clean, use_page, pid, 100000 + i,
+                         style=STYLE_TERM if t == 'term' else None,
+                         highlight=(r['highlight'] if r.get('start') else c.get('evidence') or None),
+                         startpos=r.get('start'), endpos=r.get('end'))
+        ex = ex_by_card.get(str(c.get('id') or ''))
+        if ex:
+            ex_located = bool(ex.get('located') and ex.get('page') and ex.get('start') and ex.get('end'))
+            ex_loc = {'page': ex.get('page') or use_page, 'highlight': ex.get('highlight') or a_clean[:300],
+                      'start': ex.get('start'), 'end': ex.get('end')} if ex_located else None
+            ex_id = _add_explain_note(b, card_nid, c.get('q', ''), ex.get('text') or a_clean, ex_loc,
+                                      ex.get('page') or use_page, 200000 + i,
+                                      note_id=ex.get('id'))
+            ex_link = ex_id
+            used_ex.add(str(c.get('id') or ''))
+            b.conn.execute('update ZBOOKNOTE set ZNOTES_TEXT=? where ZNOTEID=?',
+                           (a_clean + f'\n\n[解释](marginnote4app://note/{ex_link})', card_nid))
+    # 兜底：JSON 里 explain 的 cardId 没匹配到已建卡片（如孤立解释 note）时仍建出来，挂到其所属子脑图根
+    orphan_i = 0
+    for ex in explains:
+        if str(ex.get('cardId') or '') in used_ex:
+            continue
+        used_ex.add(str(ex.get('cardId') or ''))
+        ex_located = bool(ex.get('located') and ex.get('page') and ex.get('start') and ex.get('end'))
+        ex_loc = {'page': ex.get('page'), 'highlight': ex.get('highlight') or '', 'start': ex.get('start'),
+                  'end': ex.get('end')} if ex_located else None
+        _add_explain_note(b, None, ex.get('title', '').replace('解释：', ''), ex.get('text') or '',
+                          ex_loc, ex.get('page'), 200000 + len(cards) + orphan_i, note_id=ex.get('id'))
+        orphan_i += 1
     b.finish_links()
     for i, (title, gid) in enumerate(group_root_ids.items(), 1):
         conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (CHILD_MAP_BIT | i, gid))

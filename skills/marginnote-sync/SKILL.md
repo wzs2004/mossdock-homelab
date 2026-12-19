@@ -110,5 +110,15 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - `PdfLocator.locate(..., search_all=True)`：原 page 找不到摘录时，先在全 PDF 归一化文本中查 evidence（全精确→20/12/8 字前缀→12/8 字滑窗步长 4，命中后就近原页），再在原页/全页取 bbox；`_locate_for_page` 用于目录节点。`build_book` 解析卡片的 `ZSTARTPAGE` 现在用重定位后的页。
 - 两本主库 545 张卡（口腔 232、牙科 313）全部重算：545 matched、545 更新、261 张卡页码改变；`ZSTARTPAGE/ZENDPAGE/ZSTARTPOS/ZENDPOS/ZHIGHLIGHT_TEXT` 已写入 MN 主库。快照/本机附件/WebDAV zip 最终 md5：口腔 `9d06620a51c7ac3d19bad6ab739329c8`，牙科 `504fae471a6b3dfa09b1cde0b18402ef`。
 - UI 已见：口腔 PDF 跳到第 403 页，`种植修复体邻接触丧失` 的摘录文字黄色高亮在正确位置（截图 `~/Documents/学习记录/二组/_work/mn_highlight_p403.png`）。
-- 待做/待确认：简答卡是否去前缀；卡片背面加黄色解释高亮、卡片间链接（等 Prober §22 调研结论）；点卡片是否自动跳到 PDF 仍需按调研结果处理。
 - 操作前备份：`~/Documents/学习站同步备份/20261219-103941-mntitle/`（去前缀前）、`~/Documents/学习站同步备份/20261219-105705-mncoords/`（重算坐标前）。
+
+## 卡片背面解释（黄色摘录 note + 卡间链接，2026-12-19 已落地）
+
+- 每张 term/short 卡下挂一条解释 note：`ZNOTETITLE='解释：'+q`（q 不带「简答：」前缀）、`ZTYPE=256`、`ZNOTES_TEXT=a`、`ZHIGHLIGHT_STYLE='mbooks-annotation20'`（黄）、`ZCHILDMAPNOTEID` 复制所属卡的子脑图根 noteID、父节点=卡（写入卡的 `ZMINDLINKS`）。卡片 `ZNOTES_TEXT` 末尾追加 `[解释](marginnote4app://note/<EXNOTEID>)`。
+- 定位分三档（`locate_explanation`）：`a` 全文原样命中（level=a）；`a` 不中则 `evidence`/`source_sentence` 全文原样命中（level=evidence，黄高亮证据原句，note 正文仍为 a）；都不中（口腔 9 张：聚合度/支托/解剖式牙/非解剖式牙/支持/早接触/缺牙间隙/即刻修复等）只建 note 写卡片所在页、不写坐标不硬造高亮。
+- 正式两本结果：口腔 232 张（a 112 / evidence 111 / 未定位 9）；牙科 313 张（a 105 / evidence 208 / 未定位 0）；共 545 条解释 note。
+- 落库方式：直接更新 MN 主库（先备份 + 退出 MN + 事务写入 + integrity_check；重启 MN 后验证），保留原目录节点与两本结构；watcher 新代码 `explains` 解析并通过 `build_from_mn` 重建快照回写 Zotero+WebDAV。**注意直接改 MN 库前必须退出 MarginNote**。
+- 两个已修 bug：`mn_sync_watch.py` 与 `manual_sync.py` 中 `if 'marginnote4app://' in content` 会把带解释链接的卡片正文整段清空，已改为仅 `startswith('marginnote4app://')` 才清空；`build_book` 入口参数是 topic id 列表（传字符串会空解析）。
+- 验证：NAS `mn/*.json` 中 `explains` 为 232/313，cards 的 `explainId` 全覆盖，`a` 空 0；MN UI 可见子脑图下拉出现「简答题/名词解释」，卡片列表显示「解释：…」卡，口腔名词解释子脑图有大量黄色解释卡。
+- 备份：`~/Documents/学习站同步备份/20261219-131820-explain-live/`（写库前）。
+- 仍未做/未验证：UI 里点击解释卡的跳转与黄高亮截图（下一步可按需验证）；解释卡在卡片列表中以独立卡片显示符合 MN 原生行为；简答卡是否去前缀仍待用户确认。

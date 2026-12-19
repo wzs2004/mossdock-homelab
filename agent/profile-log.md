@@ -232,3 +232,8 @@
 - 场景/我的做法：题库/卡片的页码是出处概览页，直接用该页搜 evidence 会把坐标 fallback 到页首错误段落。改为 PdfLocator.locate(search_all=True)：全 PDF 精确搜 evidence，失败再试 20/12/8 字前缀与 12/8 字滑窗（步长 4）就近原页，再取 bbox；写回 ZSTARTPAGE/ZENDPAGE/ZSTARTPOS/ZENDPOS/ZHIGHLIGHT_TEXT。两本 545 卡全部重算命中，261 卡页码变化，UI 403 页看到正确黄高亮。
 - 用户反馈/结果：用户要求名词卡显示无前缀名词标题、点开能在 PDF 对应位置看到黄色原文高亮；简答卡是否去前缀待确认。
 - 规则：卡片摘录依赖页码前，先全 PDF 搜原文并验证 bbox；重定位后同步更新 MN 主库与 .marginnotes 快照再回写 Zotero/WebDAV。
+
+## 2026-12-19 13:35 · playbook · MN解释note直接写主库并回写快照
+- 场景/我的做法：在每张名词/简答卡下挂黄色解释note（ZNOTES_TEXT=a、ZHIGHLIGHT_TEXT=证据原句、父=卡ZMINDLINKS、ZCHILDMAPNOTEID=子脑图根noteID），卡背追加[解释](marginnote4app://note/ID)；落库流程：备份→退出MN→单事务INSERT+重排有子节点ZZINDEX为1..K→integrity_check→重启MN；watcher导出explains并由build_from_mn回写Zotero/WebDAV。
+- 用户反馈/结果：545卡全部生成（口腔232/牙科313），Zotero+WebDAV md5一致，MN UI可见解释卡；口腔9张证据未命中只建note不写坐标。
+- 规则：改MN主库必须退出MN并备份；带解释链接的卡片正文不能用 in 判断清空，只有 startswith('marginnote4app://') 才清空。

@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import tempfile
@@ -89,9 +90,22 @@ def split_card_prefix(title):
     return None, title
 
 
+EXPLAIN_TITLE_PREFIXES = ('解释：', '解释:')
+EXPLAIN_LINK_RE = re.compile(r'\n*\[解释[^\]]*\]\(marginnote4app://note/([0-9A-Fa-f-]{36})\)\s*$')
+
+
+def strip_explain_marker(text):
+    """卡片正文末尾的 `[解释](marginnote4app://note/<解释note>)` 不当作解释正文。"""
+    text = as_text(text)
+    m = EXPLAIN_LINK_RE.search(text)
+    if m:
+        return text[:m.start()].rstrip(), m.group(1).upper()
+    return text, None
+
+
 def build_book(conn, topic_ids):
-    """把一个或多个 topic 下的笔记解析成 nodes / cards。"""
-    notes, nodes, cards = {}, [], []
+    """把一个或多个 topic 下的笔记解析成 nodes / cards / explains。"""
+    notes, nodes, cards, explains = {}, [], [], []
     for tid in topic_ids:
         for r in conn.execute('SELECT * FROM ZBOOKNOTE WHERE ZTOPICID=? ORDER BY Z_PK', (tid,)):
             notes[r['ZNOTEID']] = dict(r)
@@ -107,7 +121,29 @@ def build_book(conn, topic_ids):
         return bool(n.get('ZNOTETITLE') or note_text(n) or n.get('ZNOTES'))
 
     GROUP_TITLES = ('名词解释', '简答题')
+    # 解释 note：标题「解释：…」且挂在某张卡下面的子节点（不当作卡片/目录节点）
+    ex_notes = {
+        nid: n for nid, n in notes.items()
+        if as_text(n.get('ZNOTETITLE')).strip().startswith(EXPLAIN_TITLE_PREFIXES)
+        and parent.get(nid) in notes
+        and as_text(notes[parent[nid]].get('ZNOTETITLE')).strip() not in GROUP_TITLES
+    }
+
+    def group_of(nid):
+        anc, seen = parent.get(nid), set()
+        while anc and anc in notes and anc not in seen:
+            at = as_text(notes[anc].get('ZNOTETITLE')).strip()
+            if at == '名词解释':
+                return 'term'
+            if at == '简答题':
+                return 'short'
+            seen.add(anc)
+            anc = parent.get(anc)
+        return None
+
     for nid, n in notes.items():
+        if nid in ex_notes:
+            continue
         if not used(n):
             continue
         title = as_text(n.get('ZNOTETITLE')).strip()
@@ -127,44 +163,65 @@ def build_book(conn, topic_ids):
         pid = parent.get(nid)
         if pid not in notes:
             pid = None
-        # 卡片类型：优先旧标题前缀；否则 ZTYPE=5 按祖先根标题（名词解释/简答题）判定
+        # 卡片类型：优先旧标题前缀；否则按所在子脑图根（名词解释/简答题）判定，
+        # 不再依赖 ZTYPE=5（新导入本里 MN 可能先把卡片留成 ZTYPE=256）
         t, card_title = split_card_prefix(title)
         if t is None:
-            if int(n.get('ZTYPE') or 0) == 5:
-                anc, seen = parent.get(nid), set()
-                while anc and anc in notes and anc not in seen:
-                    at = as_text(notes[anc].get('ZNOTETITLE')).strip()
-                    if at == '名词解释':
-                        t = 'term'
-                        break
-                    if at == '简答题':
-                        t = 'short'
-                        break
-                    seen.add(anc)
-                    anc = parent.get(anc)
-                if t is None:
-                    t = 'term' if as_text(n.get('ZHIGHLIGHT_STYLE')).rstrip().endswith('20') else 'short'
+            g = group_of(nid)
+            if g:
+                t = g
+            elif int(n.get('ZTYPE') or 0) == 5:
+                t = 'term' if as_text(n.get('ZHIGHLIGHT_STYLE')).rstrip().endswith('20') else 'short'
             else:
                 t = 'note'
         else:
             title = card_title
         content = body or as_text(n.get('ZNOTES')).strip()
-        if 'marginnote4app://' in content or content.startswith('bplist'):
+        if content.startswith('marginnote4app://') or content.startswith('bplist'):
             content = ''
+        explain_id = None
         is_card = t in ('term', 'short')
         if is_card:
+            content, explain_id = strip_explain_marker(content)
             card_title = card_title or content[:40] or title
-        else:
-            nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
-                          'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
-                          'updatedAt': updated, 'highlight': excerpt})
-        if content or is_card:
-            cards.append({'id': nid, 'type': t, 'q': card_title if is_card else title, 'a': content,
+            cards.append({'id': nid, 'type': t, 'q': card_title, 'a': content,
                           'page': page, 'parent': pid, 'source': 'marginnote',
                           'evidence': excerpt, 'updatedAt': updated, 'deleted': False})
+            continue
+        nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
+                      'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
+                      'updatedAt': updated, 'highlight': excerpt})
+        if content:
+            # 用户在 MN 里另写的普通笔记仍保留为 note 型卡片（不进名词/简答题库）
+            cards.append({'id': nid, 'type': t, 'q': title, 'a': content,
+                          'page': page, 'parent': pid, 'source': 'marginnote',
+                          'evidence': excerpt, 'updatedAt': updated, 'deleted': False})
+
+    for nid, n in ex_notes.items():
+        pid = parent.get(nid)
+        page = n.get('ZSTARTPAGE') if (n.get('ZSTARTPAGE') or 0) < 100000 else None
+        ts = n.get('ZNOTE_DATE') or 0
+        updated = int(CORE_DATA_EPOCH + float(ts)) if ts else 0
+        sp = as_text(n.get('ZSTARTPOS')).strip() or None
+        ep = as_text(n.get('ZENDPOS')).strip() or None
+        explains.append({
+            'id': nid, 'cardId': pid,
+            'title': as_text(n.get('ZNOTETITLE')).strip(),
+            # MN 导入后的黄色摘录 note 可能把 ZNOTES_TEXT 清空，此时正文退到摘录文本
+            'text': note_text(n) or (note_highlight(n) or ''), 'highlight': note_highlight(n),
+            'page': page, 'start': sp, 'end': ep,
+            'located': bool(page and sp and ep),
+            'updatedAt': updated,
+        })
+    ex_by_card = {e['cardId']: e['id'] for e in explains}
+    for c in cards:
+        eid = c.get('explainId') or ex_by_card.get(c['id'])
+        if eid:
+            c['explainId'] = eid
     nodes = [n for n in nodes if not str(n.get('title') or '').startswith(('名词：', '简答：', '术语：', '问答：'))]
     nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
-    return nodes, cards
+    explains.sort(key=lambda x: (x['page'] or 0, x['updatedAt'] or 0, x['id']))
+    return nodes, cards, explains
 
 
 def sync_bytes(conn, matches):
@@ -181,20 +238,21 @@ def sync_bytes(conn, matches):
     # 同名多本时取最近导入的那本（ZDATE），避免多本重复合并；用户删旧本后自动切到剩下的
     topics.sort(key=lambda t: t.get('ZDATE') or 0, reverse=True)
     topics = topics[:1]
-    nodes, cards, titles, dates = [], [], [], []
+    nodes, cards, explains, titles, dates = [], [], [], [], []
     for t in topics:
-        ns, cs = build_book(conn, [t['ZTOPICID']])
+        ns, cs, xs = build_book(conn, [t['ZTOPICID']])
         # 同一 topic 合并（一般一本书一个 notebook）
         nodes += ns
         cards += cs
+        explains += xs
         titles.append(t['ZTITLE'])
         for c in conn.execute('SELECT MAX(ZNOTE_DATE) m FROM ZBOOKNOTE WHERE ZTOPICID=?', (t['ZTOPICID'],)):
             if c['m']:
                 dates.append(c['m'])
-    return nodes, cards, titles, dates
+    return nodes, cards, explains, titles, dates
 
 
-def write_sync(slug, nodes, cards, titles, dates, out_dir):
+def write_sync(slug, nodes, cards, explains, titles, dates, out_dir):
     prev = None
     p = out_dir / (slug + '.json')
     if p.exists():
@@ -213,10 +271,11 @@ def write_sync(slug, nodes, cards, titles, dates, out_dir):
         'source': 'marginnote',
         'nodes': nodes,
         'cards': cards,
-        'stats': {'notes': len(nodes), 'cards': len(cards)},
+        'explains': explains,
+        'stats': {'notes': len(nodes), 'cards': len(cards), 'explains': len(explains)},
     }
     # 内容未变：不动文件（updatedAt 也不刷）
-    sig_fields = ('notebookTitle', 'nodes', 'cards', 'mnUpdatedAt')
+    sig_fields = ('notebookTitle', 'nodes', 'cards', 'explains', 'mnUpdatedAt')
     if prev and all(prev.get(k) == data.get(k) for k in sig_fields):
         return False, prev
     day = datetime.now().strftime('%Y%m%d')
@@ -249,14 +308,15 @@ def main():
     if args.test_title:
         conn, tmp = read_db_copy(args.db)
         try:
-            nodes, cards, titles, dates = sync_bytes(conn, [args.test_title])
+            nodes, cards, explains, titles, dates = sync_bytes(conn, [args.test_title])
         finally:
             conn.close()
             shutil.rmtree(tmp, ignore_errors=True)
         out = {'schema': 'mn-sync/1', 'notebookTitle': titles, 'updatedAt': int(time.time()),
-               'nodes': nodes, 'cards': cards, 'stats': {'notes': len(nodes), 'cards': len(cards)}}
+               'nodes': nodes, 'cards': cards, 'explains': explains,
+               'stats': {'notes': len(nodes), 'cards': len(cards), 'explains': len(explains)}}
         Path(args.out or '/tmp/mn-sync-test.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
-        print(f"test title={args.test_title!r}: notebooks={titles} nodes={len(nodes)} cards={len(cards)}")
+        print(f"test title={args.test_title!r}: notebooks={titles} nodes={len(nodes)} cards={len(cards)} explains={len(explains)}")
         return
 
     out_dir = Path(args.out_dir)
@@ -278,7 +338,7 @@ def main():
                 conn, tmp = read_db_copy(args.db)
                 try:
                     for slug, cfg in BOOKS.items():
-                        nodes, cards, titles, dates = sync_bytes(conn, cfg['match'])
+                        nodes, cards, explains, titles, dates = sync_bytes(conn, cfg['match'])
                         if not titles or not (nodes or cards):
                             msg = 'no notebook matching' if not titles else f'notebooks={titles} empty (no notes)'
                             msg = msg if not titles else f'{msg} -> skipped'
@@ -286,8 +346,8 @@ def main():
                                 print(f'[mn-sync] {slug}: {msg}', flush=True)
                                 seen_state[slug] = msg
                             continue
-                        changed, data = write_sync(slug, nodes, cards, titles, dates, out_dir)
-                        msg = f'notebooks={titles} nodes={len(nodes)} cards={len(cards)} changed={changed}'
+                        changed, data = write_sync(slug, nodes, cards, explains, titles, dates, out_dir)
+                        msg = f'notebooks={titles} nodes={len(nodes)} cards={len(cards)} explains={len(explains)} changed={changed}'
                         if seen_state.get(slug) != msg:
                             print(f'[mn-sync] {slug}: {msg}', flush=True)
                             seen_state[slug] = msg

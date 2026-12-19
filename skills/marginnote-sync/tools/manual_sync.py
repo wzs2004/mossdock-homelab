@@ -19,6 +19,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -138,9 +139,22 @@ def split_card_prefix(title):
     return None, title
 
 
+EXPLAIN_TITLE_PREFIXES = ('解释：', '解释:')
+EXPLAIN_LINK_RE = re.compile(r'\n*\[解释[^\]]*\]\(marginnote4app://note/([0-9A-Fa-f-]{36})\)\s*$')
+
+
+def strip_explain_marker(text):
+    """卡片正文末尾的 `[解释](marginnote4app://note/<解释note>)` 不当作解释正文。"""
+    text = as_text(text)
+    m = EXPLAIN_LINK_RE.search(text)
+    if m:
+        return text[:m.start()].rstrip(), m.group(1).upper()
+    return text, None
+
+
 def build_book(conn, topic_id):
-    """从 MN 本地库解析一个 topic 成 nodes / cards（与学习站 watcher 同一口径）。"""
-    notes, nodes, cards = {}, [], []
+    """从 MN 本地库解析一个 topic 成 nodes / cards / explains（与学习站 watcher 同一口径）。"""
+    notes, nodes, cards, explains = {}, [], [], []
     for r in conn.execute('SELECT * FROM ZBOOKNOTE WHERE ZTOPICID=? ORDER BY Z_PK', (topic_id,)):
         notes[r['ZNOTEID']] = dict(r)
     parent = {}
@@ -153,7 +167,30 @@ def build_book(conn, topic_id):
             return False
         return bool(n.get('ZNOTETITLE') or note_text(n) or n.get('ZNOTES'))
 
+    GROUP_TITLES = ('名词解释', '简答题')
+    # 解释 note：标题「解释：…」且挂在某张卡下面的子节点（不当作卡片/目录节点）
+    ex_notes = {
+        nid: n for nid, n in notes.items()
+        if as_text(n.get('ZNOTETITLE')).strip().startswith(EXPLAIN_TITLE_PREFIXES)
+        and parent.get(nid) in notes
+        and as_text(notes[parent[nid]].get('ZNOTETITLE')).strip() not in GROUP_TITLES
+    }
+
+    def group_of(nid):
+        anc, seen = parent.get(nid), set()
+        while anc and anc in notes and anc not in seen:
+            at = as_text(notes[anc].get('ZNOTETITLE')).strip()
+            if at == '名词解释':
+                return 'term'
+            if at == '简答题':
+                return 'short'
+            seen.add(anc)
+            anc = parent.get(anc)
+        return None
+
     for nid, n in notes.items():
+        if nid in ex_notes:
+            continue
         if not used(n):
             continue
         title = as_text(n.get('ZNOTETITLE')).strip()
@@ -172,43 +209,62 @@ def build_book(conn, topic_id):
         pid = parent.get(nid)
         if pid not in notes:
             pid = None
-        # 卡片类型：优先旧标题前缀；否则 ZTYPE=5 按祖先根标题（名词解释/简答题）判定
+        # 卡片类型：优先旧标题前缀；否则按所在子脑图根（名词解释/简答题）判定
         t, card_title = split_card_prefix(title)
         if t is None:
-            if int(n.get('ZTYPE') or 0) == 5:
-                anc, seen = parent.get(nid), set()
-                while anc and anc in notes and anc not in seen:
-                    at = as_text(notes[anc].get('ZNOTETITLE')).strip()
-                    if at == '名词解释':
-                        t = 'term'
-                        break
-                    if at == '简答题':
-                        t = 'short'
-                        break
-                    seen.add(anc)
-                    anc = parent.get(anc)
-                if t is None:
-                    t = 'term' if as_text(n.get('ZHIGHLIGHT_STYLE')).rstrip().endswith('20') else 'short'
+            g = group_of(nid)
+            if g:
+                t = g
+            elif int(n.get('ZTYPE') or 0) == 5:
+                t = 'term' if as_text(n.get('ZHIGHLIGHT_STYLE')).rstrip().endswith('20') else 'short'
             else:
                 t = 'note'
         else:
             title = card_title
         content = body or as_text(n.get('ZNOTES')).strip()
-        if 'marginnote4app://' in content or content.startswith('bplist'):
+        if content.startswith('marginnote4app://') or content.startswith('bplist'):
             content = ''
+        explain_id = None
         is_card = t in ('term', 'short')
         if is_card:
+            content, explain_id = strip_explain_marker(content)
             card_title = card_title or content[:40] or title
-        else:
-            nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
-                          'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
-                          'updatedAt': updated, 'highlight': excerpt})
-        if content or is_card:
-            cards.append({'id': nid, 'type': t, 'q': card_title if is_card else title, 'a': content,
+            card = {'id': nid, 'type': t, 'q': card_title, 'a': content,
+                    'page': page, 'parent': pid, 'evidence': excerpt, 'updatedAt': updated}
+            if explain_id:
+                card['explainId'] = explain_id
+            cards.append(card)
+            continue
+        nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
+                      'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
+                      'updatedAt': updated, 'highlight': excerpt})
+        if content:
+            cards.append({'id': nid, 'type': t, 'q': title, 'a': content,
                           'page': page, 'parent': pid, 'evidence': excerpt, 'updatedAt': updated})
+    for nid, n in ex_notes.items():
+        pid = parent.get(nid)
+        page = n.get('ZSTARTPAGE') if (n.get('ZSTARTPAGE') or 0) < 100000 else None
+        ts = n.get('ZNOTE_DATE') or 0
+        updated = int(CORE_DATA_EPOCH + float(ts)) if ts else 0
+        sp = as_text(n.get('ZSTARTPOS')).strip() or None
+        ep = as_text(n.get('ZENDPOS')).strip() or None
+        explains.append({
+            'id': nid, 'cardId': pid,
+            'title': as_text(n.get('ZNOTETITLE')).strip(),
+            # MN 导入后的黄色摘录 note 可能把 ZNOTES_TEXT 清空，此时正文退到摘录文本
+            'text': note_text(n) or (note_highlight(n) or ''), 'highlight': note_highlight(n),
+            'page': page, 'start': sp, 'end': ep,
+            'located': bool(page and sp and ep), 'updatedAt': updated,
+        })
+    ex_by_card = {e['cardId']: e['id'] for e in explains}
+    for c in cards:
+        eid = c.get('explainId') or ex_by_card.get(c['id'])
+        if eid:
+            c['explainId'] = eid
     nodes = [n for n in nodes if not str(n.get('title') or '').startswith(TERM_PREFIXES)]
     nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
-    return nodes, cards
+    explains.sort(key=lambda x: (x['page'] or 0, x['updatedAt'] or 0, x['id']))
+    return nodes, cards, explains
 
 
 # ---------------------------------------------------------------- .marginnotes 快照构建（与 scripts/mn_build.py 同规则）
@@ -294,6 +350,36 @@ class PdfLocator:
         if self._pages is None:
             self._pages = [_norm_text(p.get_text()) for p in self.doc]
         return self._pages
+
+    def locate_exact(self, text, near_page=None, highlight=None):
+        """整本 PDF 里原样（归一化后）查找；取离 near_page 最近的命中页；不 fallback。"""
+        cn = _norm_text(text)
+        if not cn:
+            return None
+        pages = self._all_pages()
+        hit_pages = [i + 1 for i, t in enumerate(pages) if cn in t]
+        if not hit_pages:
+            return None
+        try:
+            hint = int(near_page or 1)
+        except Exception:
+            hint = 1
+        hint = min(max(hint, 1), self.page_count)
+        pno = min(hit_pages, key=lambda x: abs(x - hint))
+        pt, boxes, H = self._index(pno)
+        i = pt.find(cn)
+        if i < 0:
+            for p2 in hit_pages:
+                pt, boxes, H = self._index(p2)
+                i = pt.find(cn)
+                if i >= 0:
+                    pno = p2
+                    break
+        if i < 0:
+            return None
+        st, en = self._pos(boxes, i, len(cn), H)
+        hl = (str(highlight).strip() if highlight is not None else str(text).strip())[:300]
+        return {'page': pno, 'highlight': hl, 'start': st, 'end': en, 'matched': str(text).strip(), 'level': 'a'}
 
     def locate(self, page_no, candidates, highlight=None, search_all=False):
         if not page_no or not (1 <= int(page_no) <= self.page_count):
@@ -444,8 +530,8 @@ def attach_pdf(conn, topic_id, pdf_info):
                  (md5long, topic_id))
 
 
-def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
-    """把解析后的 nodes/cards 生成为可导入/Zotero 附件用的 .marginnotes（带 PDF 绑定与摘录）。"""
+def build_snapshot(title, nodes, cards, template, out, pdf_info=None, explains=None):
+    """把解析后的 nodes/cards/explains 生成为可导入/Zotero 附件用的 .marginnotes（带 PDF 绑定与摘录）。"""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(template, out)
@@ -480,10 +566,11 @@ def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
     pk = 0
     notes = []
 
-    def add(ntitle, nbody, page, parent, index, style=None, highlight=None, startpos=None, endpos=None):
+    def add(ntitle, nbody, page, parent, index, style=None, highlight=None, startpos=None, endpos=None,
+            note_id=None):
         nonlocal pk
         pk += 1
-        nid = str(uuid.uuid4()).upper()
+        nid = str(note_id or '').strip().upper() or str(uuid.uuid4()).upper()
         row = {c: None for c in cols}
         row.update({
             'Z_PK': pk, 'Z_ENT': note_ent, 'Z_OPT': 1,
@@ -532,6 +619,7 @@ def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
             walk(children.get(str(n.get('id')), []), nid)
 
     walk(roots)
+    card_nids = []
     for i, c in enumerate(cards):
         t = c.get('type')
         prefix = '简答：' if t == 'short' else ''  # 名词卡不加前缀；简答卡保持原样
@@ -544,10 +632,33 @@ def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
         page = c.get('page')
         r = locator.locate(page, [c.get('evidence'), c.get('q'), c.get('a')], highlight=c.get('evidence'), search_all=True) if (locator and page) else None
         use_page = (r.get('page') if r else None) or page
-        add(prefix + str(c.get('q', '')), c.get('a') or '', use_page, pid, 100000 + i,
-            style=STYLE_TERM if t == 'term' else None,
-            highlight=(r['highlight'] if r else (c.get('evidence') or None)),
-            startpos=(r.get('start') if r else None), endpos=(r.get('end') if r else None))
+        a_clean = str(c.get('a') or '').strip()
+        card_nids.append(add(prefix + str(c.get('q', '')), a_clean, use_page, pid, 100000 + i,
+                             style=STYLE_TERM if t == 'term' else None,
+                             highlight=(r['highlight'] if r else (c.get('evidence') or None)),
+                             startpos=(r.get('start') if r else None), endpos=(r.get('end') if r else None)))
+    # 解释 note：作为原卡片的子节点挂同一子脑图根；保留原 ZNOTEID，卡背链接指向它
+    ex_by_card = {}
+    for e in (explains or []):
+        ex_by_card.setdefault(str(e.get('cardId') or ''), []).append(e)
+    for i, c in enumerate(cards):
+        exs = ex_by_card.get(str(c.get('id') or ''), [])
+        if not exs and c.get('explainId'):
+            exs = [e for e in (explains or []) if str(e.get('id')) == str(c.get('explainId'))]
+        a_clean = str(c.get('a') or '').strip()
+        for j, ex in enumerate(exs):
+            located = bool(ex.get('located') and ex.get('page') and ex.get('start') and ex.get('end'))
+            ex_text = str(ex.get('text') or a_clean).strip()
+            ex_nid = add('解释：' + str(c.get('q', '')).strip(), ex_text,
+                         (ex.get('page') if located else (ex.get('page') or c.get('page'))),
+                         card_nids[i], 200000 + i * 10 + j,
+                         style=STYLE_TERM,
+                         highlight=((ex.get('highlight') or ex_text)[:300] if located else (ex_text[:300] or None)),
+                         startpos=(ex.get('start') if located else None),
+                         endpos=(ex.get('end') if located else None),
+                         note_id=ex.get('id'))
+            conn.execute('update ZBOOKNOTE set ZNOTES_TEXT=? where ZNOTEID=?',
+                         (a_clean + f'\n\n[解释](marginnote4app://note/{ex_nid})', card_nids[i]))
     children_links = {}
     for nid, parent in notes:
         if parent:
@@ -570,7 +681,8 @@ def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
     conn.close()
     if locator:
         locator.close()
-    return {'size': out.stat().st_size, 'nodes': counter, 'cards': len(cards), 'pdf': pdf_info['filename'] if pdf_info else None,
+    return {'size': out.stat().st_size, 'nodes': counter, 'cards': len(cards), 'explains': len(explains or []),
+            'pdf': pdf_info['filename'] if pdf_info else None,
             'groups': {k: sum(1 for c in cards if (c.get('type') == 'term' and k == TERM_ROOT_TITLE) or (c.get('type') == 'short' and k == SHORT_ROOT_TITLE)) for k in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE)}}
 
 
@@ -859,7 +971,7 @@ def list_notebooks():
     try:
         rows = conn.execute('SELECT Z_PK, ZTOPICID, ZTITLE, ZDATE FROM ZTOPIC ORDER BY ZDATE DESC').fetchall()
         counts = {r[0]: (r[1], r[2]) for r in conn.execute(
-            "SELECT ZTOPICID, COUNT(*), SUM(CASE WHEN ZTYPE=5 OR ZNOTETITLE LIKE '名词：%' OR ZNOTETITLE LIKE '简答：%' OR ZNOTETITLE LIKE '术语：%' OR ZNOTETITLE LIKE '问答：%' THEN 1 ELSE 0 END) FROM ZBOOKNOTE GROUP BY ZTOPICID")}
+            "SELECT ZTOPICID, COUNT(*), SUM(CASE WHEN (ZTYPE=5 OR ZNOTETITLE LIKE '名词：%' OR ZNOTETITLE LIKE '简答：%' OR ZNOTETITLE LIKE '术语：%' OR ZNOTETITLE LIKE '问答：%') AND ZNOTETITLE NOT LIKE '解释：%' AND ZNOTETITLE NOT LIKE '解释:%' THEN 1 ELSE 0 END) FROM ZBOOKNOTE GROUP BY ZTOPICID")}
         lastnote = {r[0]: r[1] for r in conn.execute('SELECT ZTOPICID, MAX(ZNOTE_DATE) FROM ZBOOKNOTE GROUP BY ZTOPICID')}
         out = []
         for pk, tid, title, zdate in rows:
@@ -900,11 +1012,11 @@ def sync_notebook(pk, key_override=''):
             if not row:
                 return {'ok': False, 'error': '找不到所选学习集（可能在 MN 里被删了）'}
             sel_pk, tid, title = row['Z_PK'], row['ZTOPICID'], row['ZTITLE']
-            nodes, cards = build_book(conn, tid)
+            nodes, cards, explains = build_book(conn, tid)
         finally:
             conn.close()
             shutil.rmtree(tmp, ignore_errors=True)
-        if not nodes and not cards:
+        if not nodes and not cards and not explains:
             return {'ok': False, 'error': '所选学习集为空（0 条笔记）'}
         ts = time.strftime('%Y%m%d-%H%M%S')
         bdir = backup_dir(ts)
@@ -916,7 +1028,7 @@ def sync_notebook(pk, key_override=''):
             pdf_path = ensure_pdf_in_mn(pdf_src)
             pdf_info = pdf_meta(pdf_path)
             snap = work / (title + '.marginnotes')
-            st = build_snapshot(title, nodes, cards, template, snap, pdf_info=pdf_info)
+            st = build_snapshot(title, nodes, cards, template, snap, pdf_info=pdf_info, explains=explains)
             data = snap.read_bytes()
             md5 = hashlib.md5(data).hexdigest()
             att_key, att_path = find_attachment(title)
