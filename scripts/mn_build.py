@@ -123,6 +123,7 @@ class PdfLocator:
         self.doc = fitz.open(str(pdf_path))
         self.page_count = self.doc.page_count
         self._cache = {}
+        self._pages = None
 
     def _index(self, pno):
         if pno in self._cache:
@@ -154,25 +155,59 @@ class PdfLocator:
             y1 = y0 + 1
         return f'{x0:.6f},{H - y0:.6f}', f'{x1:.6f},{H - y1:.6f}'
 
-    def locate(self, page_no, candidates, highlight=None):
+    def _all_pages(self):
+        if self._pages is None:
+            self._pages = [_norm_text(p.get_text()) for p in self.doc]
+        return self._pages
+
+    def locate(self, page_no, candidates, highlight=None, search_all=False):
         """返回 {'page','highlight','start','end','matched'}；无合法页返回 None。"""
         if not page_no or not (1 <= int(page_no) <= self.page_count):
             return None
         pno = int(page_no)
-        text, boxes, H = self._index(pno)
         cands = []
         for c in candidates:
             c = str(c or '').strip()
             if c and c not in cands:
                 cands.append(c)
+        global_pages = self._all_pages() if search_all else None
         for cand in cands:
             cn = _norm_text(cand)
             if not cn:
                 continue
+            # 卡片证据：不受题库旧 page 限制，先在全 PDF 找原文所在页（就近原页）
+            global_sub = None
+            if global_pages is not None:
+                hit_pages = []
+                for sub in (cn, cn[:20], cn[:12], cn[:8]):
+                    if len(sub) < 5:
+                        continue
+                    hp = [i + 1 for i, t in enumerate(global_pages) if sub in t]
+                    if hp:
+                        hit_pages, global_sub = hp, sub
+                        break
+                if not hit_pages and len(cn) > 8:
+                    # 证据含 OCR 异体字/符号时退到 12/8 字滑窗全 PDF 查找（步长 4）
+                    for L in (12, 8):
+                        for st in range(0, max(1, len(cn) - L + 1), 4):
+                            sub = cn[st:st + L]
+                            hp = [i + 1 for i, t in enumerate(global_pages) if sub in t]
+                            if hp:
+                                hit_pages, global_sub = hp, sub
+                                break
+                        if hit_pages:
+                            break
+                if hit_pages:
+                    pno = min(hit_pages, key=lambda x: abs(x - int(page_no)))
+            text, boxes, H = self._index(pno)
             hits = []
             idx = text.find(cn)
             if idx >= 0:
                 hits.append((idx, len(cn)))
+            if not hits and global_sub:
+                idx = text.find(global_sub)
+                if idx >= 0:
+                    hits.append((idx, len(global_sub)))
             if not hits:
                 L = len(cn)
                 for W in (20, 12, 8, 5):
@@ -333,10 +368,10 @@ def _quiz_candidates(x):
     return cands
 
 
-def _locate_for_page(locator, page, cands, highlight=None):
+def _locate_for_page(locator, page, cands, highlight=None, search_all=False):
     if locator is None or not page:
         return {'page': page, 'highlight': (str(cands[0]) if cands else '')[:300], 'start': None, 'end': None}
-    r = locator.locate(page, cands, highlight=highlight)
+    r = locator.locate(page, cands, highlight=highlight, search_all=search_all)
     if not r:
         return {'page': page, 'highlight': (str(cands[0]) if cands else '')[:300], 'start': None, 'end': None}
     return r
@@ -388,14 +423,15 @@ def build(slug, out, max_nodes=0, max_cards=0):
         if max_cards and n_cards >= max_cards:
             break
         if x.get('type') == 'term':
-            title = '名词：' + x.get('q', '')
+            title = x.get('q', '')  # 名词卡标题直接用名词本身（不加「名词：」前缀）
         elif x.get('type') == 'short':
             title = '简答：' + x.get('q', '')
         else:
             title = x.get('q', '')
         page = x.get('page')
-        r = _locate_for_page(locator, page, _quiz_candidates(x))
-        b.add(title, x.get('a', ''), page, group_root(x.get('type')), 100000 + n_cards,
+        r = _locate_for_page(locator, page, _quiz_candidates(x), search_all=True)
+        use_page = r.get('page') or page
+        b.add(title, x.get('a', ''), use_page, group_root(x.get('type')), 100000 + n_cards,
               style=STYLE_TERM if x.get('type') == 'term' else None,
               highlight=(r['highlight'] if r.get('start') else None),
               startpos=r.get('start'), endpos=r.get('end'))
@@ -472,7 +508,7 @@ def build_from_mn(slug, mn_json_path, out):
     cards = data.get('cards') or []
     for i, c in enumerate(cards):
         t = c.get('type')
-        prefix = '名词：' if t == 'term' else ('简答：' if t == 'short' else '')
+        prefix = '简答：' if t == 'short' else ''  # 名词卡不加前缀；简答卡保持原样
         pid = idmap.get(str(c.get('parent') or '')) or None
         if pid is None and t in ('term', 'short'):
             gtitle = TERM_ROOT_TITLE if t == 'term' else SHORT_ROOT_TITLE
@@ -481,8 +517,9 @@ def build_from_mn(slug, mn_json_path, out):
             pid = group_root_ids[gtitle]
         page = c.get('page')
         cands = [c.get('evidence'), c.get('highlight'), c.get('q'), c.get('a')]
-        r = _locate_for_page(locator, page, [x for x in cands if x], highlight=c.get('evidence'))
-        b.add(prefix + str(c.get('q', '')), c.get('a') or '', page, pid, 100000 + i,
+        r = _locate_for_page(locator, page, [x for x in cands if x], highlight=c.get('evidence'), search_all=True)
+        use_page = r.get('page') or page
+        b.add(prefix + str(c.get('q', '')), c.get('a') or '', use_page, pid, 100000 + i,
               style=STYLE_TERM if t == 'term' else None,
               highlight=(r['highlight'] if r.get('start') else c.get('evidence') or None),
               startpos=r.get('start'), endpos=r.get('end'))

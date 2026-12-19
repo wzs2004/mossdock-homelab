@@ -57,3 +57,9 @@
 - **大 PDF 的 MN 文档 ID 坑（重要）**：MN 对这两本 >100MB PDF 的 `ZMD5`（短）与 `ZMD5LONG`（64 hex）**不等于文件 MD5 / 文件 MD5×2**（小文件 test.pdf 才相等）；MN 在 `Documents/.<PDF 名>.pdf.md5` 侧车与 `ZBOOK` 里保存自己的文档 ID。本机实测：口腔标准 md5 `0344925e…` → MN ID `74151778f940cf94ee57d6444a90e73637b8f7a7f948fcd770ff8e2a6addebca`；牙科 `08c78e…` → `7239dac006e19049f891688159aff4d5183b4e49df760c7537ad8f755625143d`（`ZMD5`=MN ID 前 32 位）。`mn_build.pdf_meta` / `manual_sync.pdf_meta` 优先读 `.<pdf>.md5` 侧车，侧车缺失时用内置映射（这两本）兜底，再否则 `md5*2`。**用错 ID 的表现**：导入后 `ZTOPIC.ZLOCALBOOKMD5` 与 `ZBOOK` 对不上，MN 学习集的「文档」标签为空、不显示 PDF。侧车缺失的其他大 PDF：先让 MN 扫描/打开一次生成侧车，或把实测 ID 加进映射。
 - 修复后验证：MN DB 口腔 topic 61（1775 notes=1541+2+232；文档/脑图/复习三标签，文档页显示原书 PDF）、牙科 topic 62（789 notes=474+2+313）；学习站网页仍 232/313 卡。Zotero 本机附件与 WebDAV 云端 zip/prop md5 一致（口腔 `131f3aa19b8037c4a41ca8948b2738ff`、牙科 `aff1c0161f3add6abba13593df17eedc`）。
 - 未做/未验证：网页/UI 里点开具体摘录跳转到 PDF 页码的视觉确认（目前证据是 DB 的页/坐标/高亮字段 + 文档标签截图）；另一台电脑无侧车的通用大 PDF ID 生成；网络 WebDAV 直传。
+
+## 2026-12-19 更新（标题与 PDF 定位）
+
+- 名词卡标题不带「名词：」前缀；简答卡暂保留「简答：」。
+- 全 PDF 兜底定位摘录：`search_all=True` 先在全 PDF 找 evidence（全精确→20/12/8 字前缀→12/8 字滑窗步长 4，就近原页）再取 bbox；卡片保存实际页码/坐标。
+- 本机实测 545 卡全部命中；同步/回写最终 md5：口腔 `9d06620a51c7ac3d19bad6ab739329c8`、牙科 `504fae471a6b3dfa09b1cde0b18402ef`。

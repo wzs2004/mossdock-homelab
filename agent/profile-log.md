@@ -227,3 +227,8 @@
 - 场景/我的做法：mn_build.py/manual_sync.py 写 ZBOOK/ZBOOKCONFIG/ZTOPIC.ZLOCALBOOKMD5/note ZBOOKMD5+ZSTARTPAGE/ZENDPAGE+ZSTARTPOS/ZENDPOS(ZHIGHLIGHT_TEXT)；PDF 复制到 MN 容器 Data/Documents；pdf_meta 优先读 .<pdf>.md5 侧车，其次内置两本映射，再否则标准 md5*2（ZMD5=长 ID 前 32 位）。大 PDF(>100MB) MN 文档 ID 与文件 MD5×2 不同；用错会主题 ZLOCALBOOKMD5 与 ZBOOK 不一致、学习集文档 tab 空白。watcher note_text 只取 ZNOTES_TEXT，不能回退 ZHIGHLIGHT_TEXT（否则目录节点全变卡）。
 - 用户反馈/结果：实测两本：口腔 1775 notes(1541+2+232)/牙科 789(474+2+313)，卡片字段缺失 0，文档 tab 显示 PDF；本机附件/WebDAV zip md5 对齐。
 - 规则：以后生成含 PDF 的 MN 快照：先读 Documents/.<PDF文件名>.md5 侧车；没有就先让 MN 打开 PDF 一次生成侧车（或加映射），别假设 ZMD5LONG=文件md5*2；ZNOTES_TEXT=正文、ZHIGHLIGHT_TEXT=摘录分开；页/坐标用 PyMuPDF 验证。
+
+## 2026-12-19 11:13 · playbook · MN 卡片摘录在整本 PDF 内重定位
+- 场景/我的做法：题库/卡片的页码是出处概览页，直接用该页搜 evidence 会把坐标 fallback 到页首错误段落。改为 PdfLocator.locate(search_all=True)：全 PDF 精确搜 evidence，失败再试 20/12/8 字前缀与 12/8 字滑窗（步长 4）就近原页，再取 bbox；写回 ZSTARTPAGE/ZENDPAGE/ZSTARTPOS/ZENDPOS/ZHIGHLIGHT_TEXT。两本 545 卡全部重算命中，261 卡页码变化，UI 403 页看到正确黄高亮。
+- 用户反馈/结果：用户要求名词卡显示无前缀名词标题、点开能在 PDF 对应位置看到黄色原文高亮；简答卡是否去前缀待确认。
+- 规则：卡片摘录依赖页码前，先全 PDF 搜原文并验证 bbox；重定位后同步更新 MN 主库与 .marginnotes 快照再回写 Zotero/WebDAV。

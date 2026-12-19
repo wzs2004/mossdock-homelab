@@ -73,6 +73,22 @@ def note_highlight(n):
     return raw or None
 
 
+CARD_TITLE_PREFIXES = (
+    ('term', ('名词：', '名词:', '术语：', '术语:', '名解：', '名解:')),
+    ('short', ('简答：', '简答:', '问答：', '问答:', '思考：', '思考:')),
+)
+
+
+def split_card_prefix(title):
+    """兼容旧库标题前缀，返回 (term/short/None, 去前缀标题)。"""
+    title = (title or '').strip()
+    for kind, prefixes in CARD_TITLE_PREFIXES:
+        for pre in prefixes:
+            if title.startswith(pre):
+                return kind, title[len(pre):].strip()
+    return None, title
+
+
 def build_book(conn, topic_ids):
     """把一个或多个 topic 下的笔记解析成 nodes / cards。"""
     notes, nodes, cards = {}, [], []
@@ -111,26 +127,41 @@ def build_book(conn, topic_ids):
         pid = parent.get(nid)
         if pid not in notes:
             pid = None
-        nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
-                      'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
-                      'updatedAt': updated, 'highlight': excerpt})
-        # 卡片：有正文的摘录/脑图节点都算；名词/简答按标题前缀归类
+        # 卡片类型：优先旧标题前缀；否则 ZTYPE=5 按祖先根标题（名词解释/简答题）判定
+        t, card_title = split_card_prefix(title)
+        if t is None:
+            if int(n.get('ZTYPE') or 0) == 5:
+                anc, seen = parent.get(nid), set()
+                while anc and anc in notes and anc not in seen:
+                    at = as_text(notes[anc].get('ZNOTETITLE')).strip()
+                    if at == '名词解释':
+                        t = 'term'
+                        break
+                    if at == '简答题':
+                        t = 'short'
+                        break
+                    seen.add(anc)
+                    anc = parent.get(anc)
+                if t is None:
+                    t = 'term' if as_text(n.get('ZHIGHLIGHT_STYLE')).rstrip().endswith('20') else 'short'
+            else:
+                t = 'note'
+        else:
+            title = card_title
         content = body or as_text(n.get('ZNOTES')).strip()
         if 'marginnote4app://' in content or content.startswith('bplist'):
             content = ''
-        t = 'note'
-        if title.startswith(('名词', '术语', '名解')):
-            t = 'term'
-            title = title.split('：', 1)[-1].split(':', 1)[-1].strip()
-        elif title.startswith(('简答', '问答', '思考')):
-            t = 'short'
-            title = title.split('：', 1)[-1].split(':', 1)[-1].strip()
-        # 只有正文的摘录/脑图节点、或带 名词/简答 前缀的标题才当卡片；纯目录节点不进题库
-        if content or t in ('term', 'short'):
-            cards.append({'id': nid, 'type': t, 'q': title or content[:40], 'a': content,
+        is_card = t in ('term', 'short')
+        if is_card:
+            card_title = card_title or content[:40] or title
+        else:
+            nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
+                          'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
+                          'updatedAt': updated, 'highlight': excerpt})
+        if content or is_card:
+            cards.append({'id': nid, 'type': t, 'q': card_title if is_card else title, 'a': content,
                           'page': page, 'parent': pid, 'source': 'marginnote',
                           'evidence': excerpt, 'updatedAt': updated, 'deleted': False})
-    # 题库卡片（名词：/简答：）只进 cards，不混进目录树
     nodes = [n for n in nodes if not str(n.get('title') or '').startswith(('名词：', '简答：', '术语：', '问答：'))]
     nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
     return nodes, cards

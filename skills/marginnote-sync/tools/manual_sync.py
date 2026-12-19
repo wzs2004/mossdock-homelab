@@ -122,6 +122,22 @@ def note_highlight(n):
     return raw or None
 
 
+CARD_TITLE_PREFIXES = (
+    ('term', ('名词：', '名词:', '术语：', '术语:', '名解：', '名解:')),
+    ('short', ('简答：', '简答:', '问答：', '问答:', '思考：', '思考:')),
+)
+
+
+def split_card_prefix(title):
+    """兼容旧库标题前缀，返回 (term/short/None, 去前缀标题)。"""
+    title = (title or '').strip()
+    for kind, prefixes in CARD_TITLE_PREFIXES:
+        for pre in prefixes:
+            if title.startswith(pre):
+                return kind, title[len(pre):].strip()
+    return None, title
+
+
 def build_book(conn, topic_id):
     """从 MN 本地库解析一个 topic 成 nodes / cards（与学习站 watcher 同一口径）。"""
     notes, nodes, cards = {}, [], []
@@ -156,21 +172,39 @@ def build_book(conn, topic_id):
         pid = parent.get(nid)
         if pid not in notes:
             pid = None
-        nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
-                      'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
-                      'updatedAt': updated, 'highlight': excerpt})
+        # 卡片类型：优先旧标题前缀；否则 ZTYPE=5 按祖先根标题（名词解释/简答题）判定
+        t, card_title = split_card_prefix(title)
+        if t is None:
+            if int(n.get('ZTYPE') or 0) == 5:
+                anc, seen = parent.get(nid), set()
+                while anc and anc in notes and anc not in seen:
+                    at = as_text(notes[anc].get('ZNOTETITLE')).strip()
+                    if at == '名词解释':
+                        t = 'term'
+                        break
+                    if at == '简答题':
+                        t = 'short'
+                        break
+                    seen.add(anc)
+                    anc = parent.get(anc)
+                if t is None:
+                    t = 'term' if as_text(n.get('ZHIGHLIGHT_STYLE')).rstrip().endswith('20') else 'short'
+            else:
+                t = 'note'
+        else:
+            title = card_title
         content = body or as_text(n.get('ZNOTES')).strip()
         if 'marginnote4app://' in content or content.startswith('bplist'):
             content = ''
-        t = 'note'
-        if title.startswith(('名词', '术语', '名解')):
-            t = 'term'
-            title = title.split('：', 1)[-1].split(':', 1)[-1].strip()
-        elif title.startswith(('简答', '问答', '思考')):
-            t = 'short'
-            title = title.split('：', 1)[-1].split(':', 1)[-1].strip()
-        if content or t in ('term', 'short'):
-            cards.append({'id': nid, 'type': t, 'q': title or content[:40], 'a': content,
+        is_card = t in ('term', 'short')
+        if is_card:
+            card_title = card_title or content[:40] or title
+        else:
+            nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
+                          'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
+                          'updatedAt': updated, 'highlight': excerpt})
+        if content or is_card:
+            cards.append({'id': nid, 'type': t, 'q': card_title if is_card else title, 'a': content,
                           'page': page, 'parent': pid, 'evidence': excerpt, 'updatedAt': updated})
     nodes = [n for n in nodes if not str(n.get('title') or '').startswith(TERM_PREFIXES)]
     nodes.sort(key=lambda x: (x['page'] or 0, x['order']))
@@ -229,6 +263,7 @@ class PdfLocator:
         self.doc = fitz.open(str(pdf_path))
         self.page_count = self.doc.page_count
         self._cache = {}
+        self._pages = None
 
     def _index(self, pno):
         if pno in self._cache:
@@ -255,24 +290,58 @@ class PdfLocator:
         if y1 - y0 < 1: y1 = y0 + 1
         return f'{x0:.6f},{H - y0:.6f}', f'{x1:.6f},{H - y1:.6f}'
 
-    def locate(self, page_no, candidates, highlight=None):
+    def _all_pages(self):
+        if self._pages is None:
+            self._pages = [_norm_text(p.get_text()) for p in self.doc]
+        return self._pages
+
+    def locate(self, page_no, candidates, highlight=None, search_all=False):
         if not page_no or not (1 <= int(page_no) <= self.page_count):
             return None
         pno = int(page_no)
-        text, boxes, H = self._index(pno)
         cands = []
         for c in candidates:
             c = str(c or '').strip()
             if c and c not in cands:
                 cands.append(c)
+        global_pages = self._all_pages() if search_all else None
         for cand in cands:
             cn = _norm_text(cand)
             if not cn:
                 continue
+            # 卡片证据：不受题库旧 page 限制，先在全 PDF 找原文所在页（就近原页）
+            global_sub = None
+            if global_pages is not None:
+                hit_pages = []
+                for sub in (cn, cn[:20], cn[:12], cn[:8]):
+                    if len(sub) < 5:
+                        continue
+                    hp = [i + 1 for i, t in enumerate(global_pages) if sub in t]
+                    if hp:
+                        hit_pages, global_sub = hp, sub
+                        break
+                if not hit_pages and len(cn) > 8:
+                    # 证据含 OCR 异体字/符号时退到 12/8 字滑窗全 PDF 查找（步长 4）
+                    for L in (12, 8):
+                        for st in range(0, max(1, len(cn) - L + 1), 4):
+                            sub = cn[st:st + L]
+                            hp = [i + 1 for i, t in enumerate(global_pages) if sub in t]
+                            if hp:
+                                hit_pages, global_sub = hp, sub
+                                break
+                        if hit_pages:
+                            break
+                if hit_pages:
+                    pno = min(hit_pages, key=lambda x: abs(x - int(page_no)))
+            text, boxes, H = self._index(pno)
             hits = []
             idx = text.find(cn)
             if idx >= 0:
                 hits.append((idx, len(cn)))
+            if not hits and global_sub:
+                idx = text.find(global_sub)
+                if idx >= 0:
+                    hits.append((idx, len(global_sub)))
             if not hits:
                 L = len(cn)
                 for W in (20, 12, 8, 5):
@@ -465,7 +534,7 @@ def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
     walk(roots)
     for i, c in enumerate(cards):
         t = c.get('type')
-        prefix = '名词：' if t == 'term' else ('简答：' if t == 'short' else '')
+        prefix = '简答：' if t == 'short' else ''  # 名词卡不加前缀；简答卡保持原样
         pid = idmap.get(str(c.get('parent') or '')) or None
         if pid is None and t in ('term', 'short'):
             gtitle = TERM_ROOT_TITLE if t == 'term' else SHORT_ROOT_TITLE
@@ -473,8 +542,9 @@ def build_snapshot(title, nodes, cards, template, out, pdf_info=None):
                 group_root_ids[gtitle] = add(gtitle, '', None, None, 90000 + len(group_root_ids))
             pid = group_root_ids[gtitle]
         page = c.get('page')
-        r = locator.locate(page, [c.get('evidence'), c.get('q'), c.get('a')], highlight=c.get('evidence')) if (locator and page) else None
-        add(prefix + str(c.get('q', '')), c.get('a') or '', page, pid, 100000 + i,
+        r = locator.locate(page, [c.get('evidence'), c.get('q'), c.get('a')], highlight=c.get('evidence'), search_all=True) if (locator and page) else None
+        use_page = (r.get('page') if r else None) or page
+        add(prefix + str(c.get('q', '')), c.get('a') or '', use_page, pid, 100000 + i,
             style=STYLE_TERM if t == 'term' else None,
             highlight=(r['highlight'] if r else (c.get('evidence') or None)),
             startpos=(r.get('start') if r else None), endpos=(r.get('end') if r else None))

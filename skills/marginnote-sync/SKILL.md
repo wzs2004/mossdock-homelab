@@ -103,3 +103,12 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - 实测：口腔 1775 notes（1541 目录+2 子脑图根+232 卡）、牙科 789 notes（474+2+313）；黄卡 186/235；带位置 1773/787；主题 `ZLOCALBOOKMD5` 与 `ZBOOK`/`ZBOOKCONFIG`/每条 note `ZBOOKMD5` 对齐。导入后 watcher 重建快照并回写；本机附件与 WebDAV zip/prop md5 一致（口腔 `131f3a…`、牙科 `aff1c0…`）。
 - 未验证：摘录在 UI 里点开能否跳到对应 PDF 页/高亮；另一台电脑对新的大 PDF 首次如何生成侧车 ID（可先让 MN 打开该 PDF 一次，或补映射）。
 
+
+## 卡片标题与 PDF 出处定位（2026-12-19 修）
+
+- 名词解释卡标题直接是名词，不再带「名词：」前缀（口腔 186 / 牙科 235）；简答卡暂保留「简答：」前缀（待用户确认是否也去掉）。`mn_build.py` 与 `tools/manual_sync.py` 的 `build_from_mn` 已按此生成。
+- `PdfLocator.locate(..., search_all=True)`：原 page 找不到摘录时，先在全 PDF 归一化文本中查 evidence（全精确→20/12/8 字前缀→12/8 字滑窗步长 4，命中后就近原页），再在原页/全页取 bbox；`_locate_for_page` 用于目录节点。`build_book` 解析卡片的 `ZSTARTPAGE` 现在用重定位后的页。
+- 两本主库 545 张卡（口腔 232、牙科 313）全部重算：545 matched、545 更新、261 张卡页码改变；`ZSTARTPAGE/ZENDPAGE/ZSTARTPOS/ZENDPOS/ZHIGHLIGHT_TEXT` 已写入 MN 主库。快照/本机附件/WebDAV zip 最终 md5：口腔 `9d06620a51c7ac3d19bad6ab739329c8`，牙科 `504fae471a6b3dfa09b1cde0b18402ef`。
+- UI 已见：口腔 PDF 跳到第 403 页，`种植修复体邻接触丧失` 的摘录文字黄色高亮在正确位置（截图 `~/Documents/学习记录/二组/_work/mn_highlight_p403.png`）。
+- 待做/待确认：简答卡是否去前缀；卡片背面加黄色解释高亮、卡片间链接（等 Prober §22 调研结论）；点卡片是否自动跳到 PDF 仍需按调研结果处理。
+- 操作前备份：`~/Documents/学习站同步备份/20261219-103941-mntitle/`（去前缀前）、`~/Documents/学习站同步备份/20261219-105705-mncoords/`（重算坐标前）。
