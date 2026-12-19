@@ -5,10 +5,12 @@
 | 文件 | 安装到 | 作用 |
 |---|---|---|
 | `AGENTS.md` | `~/.dsh/AGENTS.md` | 全局协议：复杂任务先搜网页/文献/开源项目，学习总结创新后再回答 |
-| `skills/pre-answer-research/`（在仓库根 `skills/`） | `~/.agents/skills/pre-answer-research/` | 上述协议的可执行手册（检索引擎、深度分档、总结模板） |
-| `skills/user-profile/`（在仓库根 `skills/`） | `~/.agents/skills/user-profile/` | 协作学习循环：日志 → 画像 → 推送 → 记忆 |
-| `USER-PROFILE.md` | 只读引用（不安装） | 沉淀后的协作规则：语言、思路、偏好、硬性要求 |
-| `profile-log.md` | 只读引用（不安装） | 原始证据日志，一次一条，只追加 |
+| `skills/*/`（在仓库根 `skills/`） | `~/.agents/skills/<name>/` | 全部技能（pre-answer-research、user-profile、deliverable-conventions、team-dispatch 等） |
+| `USER-PROFILE.md` | `~/.dsh/USER-PROFILE.md` | 沉淀后的协作规则：语言、思路、偏好、硬性要求（v2 2026-12-19，52 条规则） |
+| `profile-log.md` | `~/.dsh/profile-log.md` | 原始证据日志，一次一条，只追加 |
+| （仓库根） | `~/.dsh/homelab` | 仓库软链，AGENTS.md / skills 用 `~/.dsh/homelab/...` 定位，clone 到哪都能用 |
+
+`AGENTS.md`、skills、`USER-PROFILE.md`、`profile-log.md` 全部是**符号链接**；改仓库里的文件即生效。
 
 ## 安装
 
@@ -17,6 +19,13 @@ bash install/bootstrap.sh
 ```
 
 脚本用**符号链接**安装，改仓库里的文件即生效；不需要重新安装。
+
+## 新电脑怎么一模一样
+
+1. 把仓库 clone 到任意目录（推荐 `~/Documents/Codex/mossdock-homelab`）：`git clone https://github.com/wzs2004/mossdock-homelab.git`
+2. `bash install/bootstrap.sh` —— 装好 `~/.dsh/AGENTS.md`、`~/.dsh/USER-PROFILE.md`、`~/.dsh/profile-log.md`、`~/.dsh/homelab` 与全部 15+ 个 skill 软链（另会生成 `site.local.json`、渲染配置、检查 Docker）。
+3. 需要人工补的（不在仓库）：按 `docs/SECRETS.md` 填各栈 `.env`、按 `docs/BACKUP.md` 挂 NAS 恢复数据、DS Bot 名册与群按 `docs/DS-BOT-TEAM.md` 建。装完运行 `bash scripts/deploy.sh`。
+4. 验收：`ls -l ~/.dsh/` 有 4 个链接；`ls ~/.agents/skills/ | wc -l` 与 `skills/` 目录数一致。
 
 ## 改配置
 

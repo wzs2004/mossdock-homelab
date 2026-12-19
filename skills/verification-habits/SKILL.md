@@ -39,8 +39,8 @@ description: 干活与汇报的自检习惯：先读真实版本/当前状态、
 
 ## 教训沉淀闭环
 
-- 任务收尾/被纠正/做成功后：用 homelab `scripts/log_lesson.py` 追加一条到 `agent/profile-log.md`
+- 任务收尾/被纠正/做成功后：用 `~/.dsh/homelab/scripts/log_lesson.py` 追加一条到 `~/.dsh/homelab/agent/profile-log.md`
   （type：playbook/failure/correction/success/risk-caught…；playbook 必须写可执行步骤与命令），并更新对应的 `skills/<name>/SKILL.md`。
 - 提交并推送：`git add … && git commit -m "docs(profile): …" && git push`；GitHub 直连失败时加 `-c http.proxy=http://127.0.0.1:7897`。
-- 同一规律第 2 次出现再写进 `agent/USER-PROFILE.md`；冲突时新规则覆盖旧规则并注明日期。
+- 同一规律第 2 次出现再写进 `~/.dsh/USER-PROFILE.md`；冲突时新规则覆盖旧规则并注明日期。
 - 不记密钥、隐私、一次性任务细节。

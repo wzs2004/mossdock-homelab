@@ -43,4 +43,4 @@ description: 给用户交付文档/表格时的硬性规范：所有交付物带
 - 每给用户一条进展消息都带**进度条**与预计剩余时间：`**进度：\`██░░░░░░░░ 40%\` · 预计剩余 X 分钟**`。
 - 汇报先给结论/数字，再给依据；用表；不要长篇散文。
 - 没验证过的不要写成已验证；失败项写清原文与原因。
-- 用户偏好见 `agent/USER-PROFILE.md` 与本仓库 `docs/AI-WORKFLOW.md`。
+- 用户偏好见 `~/.dsh/USER-PROFILE.md`（= 仓库 `agent/USER-PROFILE.md`）与 `~/.dsh/homelab/docs/AI-WORKFLOW.md`。

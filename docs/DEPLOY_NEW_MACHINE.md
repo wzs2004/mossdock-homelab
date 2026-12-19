@@ -11,7 +11,7 @@
 ```bash
 git clone https://github.com/wzs2004/mossdock-homelab.git ~/mossdock-homelab
 cd ~/mossdock-homelab
-bash install/bootstrap.sh          # 依赖检查 + 本机密钥 + 渲染 + 安装 AI 全局配置
+bash install/bootstrap.sh          # 依赖检查 + 本机密钥 + 渲染 + 安装 AI 全局配置（AGENTS.md、USER-PROFILE.md、profile-log.md、~/.dsh/homelab 软链与全部 skills 软链）
 ```
 
 ## 2. 恢复数据

@@ -36,6 +36,12 @@ backup_if_real() {  # 已有真实文件/目录先备份，再换成符号链接
 }
 backup_if_real "$HOME/.dsh/AGENTS.md"
 ln -sfn "$ROOT/agent/AGENTS.md" "$HOME/.dsh/AGENTS.md"
+backup_if_real "$HOME/.dsh/USER-PROFILE.md"
+ln -sfn "$ROOT/agent/USER-PROFILE.md" "$HOME/.dsh/USER-PROFILE.md"
+backup_if_real "$HOME/.dsh/profile-log.md"
+ln -sfn "$ROOT/agent/profile-log.md" "$HOME/.dsh/profile-log.md"
+backup_if_real "$HOME/.dsh/homelab"
+ln -sfn "$ROOT" "$HOME/.dsh/homelab"
 for s in "$ROOT"/skills/*/; do
   [ -f "$s/SKILL.md" ] || continue
   dest="$HOME/.agents/skills/$(basename "$s")"
@@ -43,7 +49,7 @@ for s in "$ROOT"/skills/*/; do
   ln -sfn "${s%/}" "$dest"
   echo "   skill: $(basename "$s")"
 done
-echo "   全局协议 -> ~/.dsh/AGENTS.md（符号链接，改仓库即生效）"
+echo "   全局协议 -> ~/.dsh/AGENTS.md；画像 -> ~/.dsh/USER-PROFILE.md；仓库 -> ~/.dsh/homelab（都是符号链接，改仓库即生效）"
 
 say "检查 Docker"
 if ! command -v docker >/dev/null; then

@@ -12,22 +12,22 @@ description: 每次任务收尾或收到纠正/表扬后，把用户的语言、
 - 每次任务收尾（哪怕没被纠正）。
 - 用户纠正你、或明确表扬。
 - 用户说「记住」「以后都这样」「写进记忆」。
-- 开工前需要个人偏好时：先读 agent/USER-PROFILE.md，再动手。
+- 开工前需要个人偏好时：先读 `~/.dsh/USER-PROFILE.md`（= 仓库 `agent/USER-PROFILE.md`），再动手。
 
 ## 两层结构（别混）
 
 | 文件 | 作用 | 写法 |
 |---|---|---|
-| agent/profile-log.md | 原始证据，一次一条 | 只追加，不改写 |
-| agent/USER-PROFILE.md | 沉淀规则 | 证据 ≥2 次才升级；冲突注明覆盖 |
+| `~/.dsh/homelab/agent/profile-log.md` | 原始证据，一次一条 | 只追加，不改写 |
+| `~/.dsh/USER-PROFILE.md`（= 仓库 `agent/USER-PROFILE.md`） | 沉淀规则 | 证据 ≥2 次才升级；冲突注明覆盖 |
 
 ## 循环步骤
 
-1. 定位仓库：~/Documents/Codex/mossdock-homelab。找不到就写 ~/.dsh/profile-log.md 并提醒同步。
+1. 定位仓库：`~/.dsh/homelab`（bootstrap 装的软链；等价于 clone 位置，通常是 `~/Documents/Codex/mossdock-homelab`）。找不到就写 `~/.dsh/profile-log.md` 并提醒同步。
 2. 判定事件类型：correction / self-correction / risk-caught / success / preference / style。
 3. 追加原始日志：
 
-       python3 scripts/log_lesson.py --type correction --title '标题' \
+       python3 ~/.dsh/homelab/scripts/log_lesson.py --type correction --title '标题' \
            --what '我做了什么' --feedback '用户反馈/结果' --rule '以后怎么做'
 
 4. 沉淀：同类规律第 2 次出现，改 USER-PROFILE.md 对应小节，并在变更记录里写日期与来源。
