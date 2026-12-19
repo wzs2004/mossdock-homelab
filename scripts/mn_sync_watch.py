@@ -34,7 +34,7 @@ BOOKS = {
     'dental-materials': {'title': '牙科修复材料学', 'match': ['牙科修复材料学', '牙科材料学', '牙科修复材料']},
 }
 CORE_DATA_EPOCH = 978307200  # 2001-01-01
-POLL = 10
+POLL = 60
 SN_SITE = Path('/tmp/study-sync-snap')  # 临时快照目录；用完即删，不在网站目录留 .marginnotes
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -198,6 +198,8 @@ def main():
     ap.add_argument('--watch', action='store_true')
     ap.add_argument('--once', action='store_true')
     ap.add_argument('--interval', type=int, default=POLL)
+    ap.add_argument('--maintenance-interval', type=int, default=600,
+                    help='版本库/同名旧本清理的最小间隔秒数（默认 10 分钟；只在 MN 未运行时做）')
     ap.add_argument('--db', default=str(MN_DB))
     ap.add_argument('--out-dir', default=str(OUT_DIR))
     ap.add_argument('--test-title', default=None, help='拿匹配该标题的 notebook 做解析验证')
@@ -222,6 +224,7 @@ def main():
     last_stat = {}
     seen_state = {}
     print(f'[mn-sync] watching {args.db} every {args.interval}s -> {out_dir}', flush=True)
+    last_maint = float('-inf')
     while True:
         try:
             st = os.stat(args.db)
@@ -269,22 +272,26 @@ def main():
                     shutil.rmtree(tmp, ignore_errors=True)
             except Exception as e:
                 print(f'[mn-sync] ERROR {type(e).__name__}: {e}', flush=True)
-        # 每次循环顺带清理 MN 版本库（仅当 MarginNote 未运行；MN 会自动重建）
-        try:
-            import mn_version_cleanup
-            mn_version_cleanup.cleanup()
-        except Exception:
-            pass
-        # 同名旧本清理：从 Zotero 打开/重新导入会新建同名本，只在 MN 未运行时
-        # 保留每本书 ZDATE 最新且有内容的那一本，删掉其余重复本（示例本不匹配）。
-        try:
-            import mn_duplicate_cleanup
-            r = mn_duplicate_cleanup.cleanup()
-            if r.get('changed') and seen_state.get('__dups__') != str(r):
-                print(f'[mn-sync] duplicate cleanup: {r}', flush=True)
-                seen_state['__dups__'] = str(r)
-        except Exception as e:
-            print(f'[mn-sync] duplicate cleanup ERROR {type(e).__name__}: {e}', flush=True)
+        # 低频维护（默认每 10 分钟一次，不在每轮轮询里重复打开数据库/删文件）：
+        # 1) 清理 MN 自动保存版本库（仅当 MN 未运行；MN 会自动重建）
+        # 2) 同名旧本清理：从 Zotero 打开/重新导入会新建同名本，只在 MN 未运行时
+        #    保留每本书 ZDATE 最新且有内容的那一本，删掉其余重复本（示例本不匹配）。
+        now_m = time.monotonic()
+        if args.maintenance_interval > 0 and now_m - last_maint >= args.maintenance_interval:
+            last_maint = now_m
+            try:
+                import mn_version_cleanup
+                mn_version_cleanup.cleanup()
+            except Exception:
+                pass
+            try:
+                import mn_duplicate_cleanup
+                r = mn_duplicate_cleanup.cleanup()
+                if r.get('changed') and seen_state.get('__dups__') != str(r):
+                    print(f'[mn-sync] duplicate cleanup: {r}', flush=True)
+                    seen_state['__dups__'] = str(r)
+            except Exception as e:
+                print(f'[mn-sync] duplicate cleanup ERROR {type(e).__name__}: {e}', flush=True)
         if not args.watch:
             break
         time.sleep(args.interval)

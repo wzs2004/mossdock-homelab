@@ -23,6 +23,7 @@ description: 在 MarginNote 5 与学习站之间同步「目录脑图 + 黄色�
 - `<学习站>/mn/<slug>.marginnotes`：可导入的整体库
 - `<学习站>/mn/README.md`：用户导入步骤
 - 同步 JSON：由 `scripts/mn_sync_watch.py`（Scriber 维护）写 `/Volumes/NAS/Apps/study-progress/mn/<slug>.json`
+  - watcher 轮询间隔默认 **60 秒**（`--interval` 可调；原 10 秒太频繁）；版本库/同名旧本清理是低频维护，默认每 **600 秒** 且只在 MN 未运行时做（`--maintenance-interval`）。`study_outline_sync.py` 默认也 60 秒。
 
 ## 一、MN5 字段映射（实测，类型语义为推断）
 

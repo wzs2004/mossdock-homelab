@@ -228,7 +228,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--once', action='store_true')
     ap.add_argument('--watch', action='store_true')
-    ap.add_argument('--interval', type=float, default=3.0)
+    ap.add_argument('--interval', type=float, default=60.0)
     a = ap.parse_args()
     if a.once:
         sync_once()
