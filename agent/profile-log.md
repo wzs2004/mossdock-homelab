@@ -242,3 +242,8 @@
 - 场景/我的做法：13:28 用 patch_live.py 写活库：232 条口腔解释 note 设 ZHIGHLIGHT_STYLE=mbooks-annotation20（黄）。重启 MN 后 14:00 回查活库：232 条解释 note 全部变成 mbooks-annotation2f（淡紫，ZNOTE_DATE 仍是写入时刻），而 build_from_mn 重建的回写快照/Zotero 附件仍是 20（232 条）。UI 点「解释：比色」→ 文档位置 P133 → 跳到 PDF 并高亮，但颜色是淡紫（RGB≈207,175,227）不是黄。
 - 用户反馈/结果：用户要求解释高亮标黄；快照对、活库错，不能只看快照 md5/JSON 就报通过。
 - 规则：直接改 MN 活库后必须退出重开 MN 再回读 ZHIGHLIGHT_STYLE；发现 MN 会重写 ZTYPE=256 子 note 样式时，修复方案要先实测能否保持颜色，别按 20 写完就宣称黄高亮。
+
+## 2026-12-19 15:44 · playbook · MN 解释 note 重开变淡紫 + 幽灵本清理
+- 场景/我的做法：直接给已有正式本补 ZTYPE=256 解释 note，重开 MN 后 ZHIGHLIGHT_STYLE 从 annotation20 变回 annotation2f；SQL 删测试本后学习库仍显示幽灵本
+- 用户反馈/结果：整本用 mn_build 重新生成（全新 UUID、解释 note 挂卡片下）导入后 20 保持；幽灵来自 mindbooks_uistatus.mdb plist 里残留的旧 topic UUID
+- 规则：改 MN 卡片样式要整本重建导入而不是补字段；删测试本后若 UI 有幽灵，备份并清理 mindbooks_uistatus.mdb 中旧 UUID；详见 skills/marginnote-sync/SKILL.md

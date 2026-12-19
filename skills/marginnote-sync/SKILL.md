@@ -122,3 +122,13 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - 验证：NAS `mn/*.json` 中 `explains` 为 232/313，cards 的 `explainId` 全覆盖，`a` 空 0；MN UI 可见子脑图下拉出现「简答题/名词解释」，卡片列表显示「解释：…」卡，口腔名词解释子脑图有大量黄色解释卡。
 - 备份：`~/Documents/学习站同步备份/20261219-131820-explain-live/`（写库前）。
 - 仍未做/未验证：UI 里点击解释卡的跳转与黄高亮截图（下一步可按需验证）；解释卡在卡片列表中以独立卡片显示符合 MN 原生行为；简答卡是否去前缀仍待用户确认。
+
+## 重开后退色修复、整本重建与幽灵本清理（2026-12-19 收尾实测）
+
+- **现象**：直接往已有正式本写 `ZTYPE=256` 的解释 note 且 `ZHIGHLIGHT_STYLE='mbooks-annotation20'`，退出重开 MN 后 232/313 条解释 note 全部变回 `mbooks-annotation2f`（淡紫）；名词卡保持 20。
+- **修法（实测保住 20）**：不要只给旧本补字段；用 `mn_build.py` 重新生成全新 `.marginnotes`（新 topic + **全新 UUID**，解释 note 以子节点挂在卡片 `ZMINDLINKS` 下）后整体导入，重开多次后仍保持 20。`build_from_mn` 已改为不沿用 JSON 里解释 note 的旧 `ZNOTEID`（会与旧本碰撞）。
+- **无标题占位根**：watcher 导出的节点树可能缺少无标题父节点（牙科「目录」根，`title=''`），`build_from_mn` 现在对缺失 parent id 补 `{'title':'','parent':None,'highlight':'目录',...}` 占位节点（节点 474→475）；JSON/网站仍保持 474。
+- **幽灵本清理**：只用 SQL 删除 `ZTOPIC/ZBOOKNOTE` 后，学习库网格仍出现已删本（「牙科修复材料学（颜色重建）」「颜色测试」）。根因是 `Library/Private Documents/MN4NotebookDatabase/0/mindbooks_uistatus.mdb`（NSKeyedArchiver 二进制 plist）的 `TopicStatusMap` / `MindMapScrollPosEx` 等字典里残留旧 topic UUID；删 `MNFTS0005.sqlite` 索引无效。修法：先备份该 plist、退出 MN，用 Python `plistlib` 遍历 NSKeyedArchiver 所有 `NS.keys/NS.objects` 字典删除含旧 UUID 的条目，重开 MN 后学习库只剩 3 本（口腔/牙科/引导）。示例脚本思路见本轮记录；删除任何库前先备份并确认。
+- **UI 点验（已通过）**：学习库打开「口腔修复学（学习站）」→ 右侧列表搜索「比色」→ 黄色「解释：比色时医师的眼睛先注视蓝色背景有什么作用?」卡 → 点击弹出「文档位置：周永胜 等 - 2020 - 口腔修复学 第3版 / P103」→ 点击后 PDF 跳到 103/502，对应原句黄色高亮。截图存 `~/Documents/学习记录/二组/_work/mn_ui_verify_20261219/final_ui4..6.png`。卡背 `marginnote4app://note` 链接的点击仍未验证。
+- **最终快照 md5（2026-12-19 15:32）**：口腔 `c2c8644d103c41504627e7f0ec59b783`（Zotero 附件 `2F2DKQUQ`），牙科 `fa8eda937b4308f9ba584c61290ed2a2`（`9FXTY7VQ`），WebDAV 同步 md5 一致。Zotero 未开时 `syncTriggered=False`（System Events 找不到 Zotero 窗口），附件文件仍写入成功；打开 Zotero 后手动同步或等下一次触发。
+- **本轮备份**：`~/Documents/学习站同步备份/20261219-150440-colorfix-predelete/`、`...-clean-testdocs/`、`...-fts-ghostfix/`、`...-uistatus-ghost/`。

@@ -540,7 +540,7 @@ def build(slug, out, max_nodes=0, max_cards=0):
     print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} topic={cfg["title"]!r}{extra}')
 
 
-def build_from_mn(slug, mn_json_path, out):
+def build_from_mn(slug, mn_json_path, out, title=None):
     """从 mn-sync JSON（MN 当前节点树 + 卡片）生成 .marginnotes 快照（回写 Zotero 用）。
 
     节点层级按 parent 重建；带回 PDF 文档绑定与摘录位置（节点用 title，卡片用 evidence/q）。
@@ -556,8 +556,19 @@ def build_from_mn(slug, mn_json_path, out):
     pdf_info = pdf_meta(cfg['pdf']) if Path(cfg.get('pdf', '')).exists() else None
     locator = PdfLocator(pdf_info['path']) if pdf_info else None
     conn = sqlite3.connect(out)
-    b = Builder(conn, new_topic(conn, cfg['title']), pdf_info['md5long'] if pdf_info else None)
+    b = Builder(conn, new_topic(conn, title or cfg['title']), pdf_info['md5long'] if pdf_info else None)
     nodes = data.get('nodes') or []
+    byid = {str(n.get('id')): n for n in nodes}
+    # Watcher 输出只含「有内容」的节点；若父节点标题为空等被跳过， JSON 里子节点仍带它的
+    # parent id。为保持树结构，给缺失父 id 补一个占位根（如牙科的未命名「目录」父节点）。
+    missing = []
+    for n in nodes:
+        pid = str(n.get('parent') or '')
+        if pid and pid not in byid and pid not in missing:
+            missing.append(pid)
+    for pid in missing:
+        nodes.append({'id': pid, 'parent': None, 'title': '', 'page': None,
+                      'order': -1, 'highlight': '目录', 'placeholder': True})
     byid = {str(n.get('id')): n for n in nodes}
     children, roots = {}, []
     for n in nodes:
@@ -615,9 +626,9 @@ def build_from_mn(slug, mn_json_path, out):
             ex_located = bool(ex.get('located') and ex.get('page') and ex.get('start') and ex.get('end'))
             ex_loc = {'page': ex.get('page') or use_page, 'highlight': ex.get('highlight') or a_clean[:300],
                       'start': ex.get('start'), 'end': ex.get('end')} if ex_located else None
+            # 不沿用 JSON 里的旧 note UUID（会与旧本碰撞）；导入必须用全新 UUID
             ex_id = _add_explain_note(b, card_nid, c.get('q', ''), ex.get('text') or a_clean, ex_loc,
-                                      ex.get('page') or use_page, 200000 + i,
-                                      note_id=ex.get('id'))
+                                      ex.get('page') or use_page, 200000 + i)
             ex_link = ex_id
             used_ex.add(str(c.get('id') or ''))
             b.conn.execute('update ZBOOKNOTE set ZNOTES_TEXT=? where ZNOTEID=?',
@@ -632,7 +643,7 @@ def build_from_mn(slug, mn_json_path, out):
         ex_loc = {'page': ex.get('page'), 'highlight': ex.get('highlight') or '', 'start': ex.get('start'),
                   'end': ex.get('end')} if ex_located else None
         _add_explain_note(b, None, ex.get('title', '').replace('解释：', ''), ex.get('text') or '',
-                          ex_loc, ex.get('page'), 200000 + len(cards) + orphan_i, note_id=ex.get('id'))
+                          ex_loc, ex.get('page'), 200000 + len(cards) + orphan_i)
         orphan_i += 1
     b.finish_links()
     for i, (title, gid) in enumerate(group_root_ids.items(), 1):
