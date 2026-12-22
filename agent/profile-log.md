@@ -247,3 +247,8 @@
 - 场景/我的做法：直接给已有正式本补 ZTYPE=256 解释 note，重开 MN 后 ZHIGHLIGHT_STYLE 从 annotation20 变回 annotation2f；SQL 删测试本后学习库仍显示幽灵本
 - 用户反馈/结果：整本用 mn_build 重新生成（全新 UUID、解释 note 挂卡片下）导入后 20 保持；幽灵来自 mindbooks_uistatus.mdb plist 里残留的旧 topic UUID
 - 规则：改 MN 卡片样式要整本重建导入而不是补字段；删测试本后若 UI 有幽灵，备份并清理 mindbooks_uistatus.mdb 中旧 UUID；详见 skills/marginnote-sync/SKILL.md
+
+## 2026-12-22 10:01 · playbook · M1 Pro 无头降级 macOS 26→15（DFU 指定 IPSW）
+- 场景/我的做法：目标：2021 款 MacBook Pro M1 Pro/Max（MacBookPro18,1–18,4）无显示器从 macOS 26/27 降到 15。步骤：1) 宿主机需另一台 macOS 14+ Mac、USB-C 数据线（非雷雳 3）、联网、60GB 空间；目标机关查找我的 Mac/退 Apple 账户、接电源；2) 下载 15.6.1 24G90 IPSW（16.8GB，Apple CDN 直链，ipsw.me 2026-12-22 核四型号 signed=true；15.6.1 是最后可 DFU 的 15.x，最新完整安装器是 15.8.5，装完再升级）；3) 目标机按住电源 10 秒关机；4) 接 DFU 口（机身左侧最靠外 USB-C，其它口清空）；按一下电源，立即同时按住 左Ctrl+左Option+右Shift+电源 约 10 秒，松开三键只留电源，继续按 ≤10 秒到宿主机 Finder 出现 Mac DFU 模式（目标机全程黑屏正常）；5) 宿主机按住 Option 点 Restore Mac… 选 15.6.1 IPSW（不按 Option 会装最新版），等 10–30 分钟；6) 装完进 Setup Assistant，必须临时接一块真显示器+键鼠一次（HDMI 虚拟头只骗系统有屏，看不到画面），过完后开远程登录+屏幕共享再拔屏；7) 常驻防睡 pmset -c sleep 0 disksleep 0 displaysleep 30 womp 1 autorestart 1。为什么：安装/恢复不需要显示器，会卡是合盖睡眠或没人过 Setup Assistant；U 盘+Recovery 要屏选启动盘，EACS 不降版本，startosinstall 需本地管理员/SecureToken 且仍进 Setup Assistant。
+- 用户反馈/结果：用户问 M1 Pro 无头从 26 降 15 是否因无显示器卡进度条；追查 Apple 108900、Addigy 2025-12-31 指南、Apple Configurator 指南、ipsw.me API、clamshell.dev、Apple 102501/102655/102551/ADE 自动推进文档。新增核验：2021 款四个机型 15.6.1 IPSW 均 signed；Finder 恢复指定 IPSW 需 Option+Restore；15.8.5 只有完整安装器。
+- 规则：无头降级 Mac 首选 DFU Restore 指定已签名 IPSW；无显示器不是卡进度条原因，查宿主机休眠/VPN、线材（非 TB3）、DFU 口、激活锁；Setup Assistant 是唯一必须真屏的环节；恢复前关查找/退账户并备份。
