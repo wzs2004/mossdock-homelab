@@ -267,3 +267,13 @@
 - 场景/我的做法：名词解释卡标题=名词本身，简答卡标题=题干本身；MN 与网站一致，不写「名词：」「简答：」「名词解释：」。
 - 用户反馈/结果：用户 2026-12-23 要求去掉简答卡「简答：」前缀；12-19 已定名词卡去前缀。
 - 规则：生成或同步任何卡片/题库标题时默认不加类型前缀。
+
+## 2026-12-23 13:47 · playbook · 物质卡上线：学习站材料卡 tab + MN 第三子脑图「物质」+ 重存后正文漂移
+- 场景/我的做法：12-23 给 dental-materials 学习站加 materials.json/assets + 物质卡 tab（详情/筛选/搜索/图片放大），并用 mn_build 在牙科本加第三子脑图根 物质（annotation22 浅蓝，20 卡，ZZINDEX 134217731），新本 1124 notes；旧本/测试本与 uistatus 一起清掉后重开校验。
+- 用户反馈/结果：失败点：全新导入的蓝色卡重开 MN 后 ZTYPE 256→5，正文从 ZNOTES_TEXT 漂到 ZHIGHLIGHT_TEXT，watcher 只读 ZNOTES_TEXT 会把 20 张物质卡正文同步成空；launchd 的 mn-sync 读容器 DB 报 PermissionError。
+- 规则：物质卡流水线：materials-cards.json（+candidates name_en）→ NAS dental-materials/materials.json + assets/materials + index.html 物质卡 tab；MN 用 mn_build.py 加 物质 root（0x08000000|3）/annotation22，不建解释 note；watcher 保留特例 if not content and t=='material': content=excerpt；导入后退出 MN 删旧本+uistatus 旧 UUID，重开验证 口腔 2007/牙科 1124；launchd TCC 报错就 bootout 后 nohup 跑 Application Support 副本并同步脚本副本。
+
+## 2026-12-23 13:47 · failure · mn-sync launchd 读 MN 容器 DB 被 TCC 拒：Operation not permitted
+- 场景/我的做法：launchctl bootstrap com.mossdock.mn-sync 后进程 95919 立即报 PermissionError: [Errno 1] Operation not permitted: …/MarginNotes.sqlite，日志 /tmp/mn_sync_watch.err。
+- 用户反馈/结果：launchd 的 Python3.9 没拿到容器目录 FDA；同一脚本在当前 shell nohup 起就正常读库（95945）。
+- 规则：不要反复重载 LaunchAgent；bootout 后用当前会话 nohup python3 <Application Support>/mn_sync_watch.py --watch 起，并确认日志出现 watching 与 changed=False；改动 mn_build/mn_sync_watch 后先 cp 到 Application Support/study-sync/scripts 再起。

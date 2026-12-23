@@ -46,6 +46,8 @@ STRUCT_KEYS = ('ZMINDCLOSE','ZUSNFTS','ZUSNPROPERTIES',
 # 节点/简答沿用模板默认 2f（16=Light Purple）；名词解释卡片用 20（1=Light Yellow）。
 STYLE_DEFAULT = 'mbooks-annotation2f'
 STYLE_TERM = 'mbooks-annotation20'
+# 物质卡：Light Blue（颜色索引 3 → 十六进制 2），与名词/解释黄卡(20)、简答紫卡(2f) 区分
+STYLE_MATERIAL = 'mbooks-annotation22'
 # MN5 子脑图根：ZBOOKNOTE.ZZINDEX 带 0x08000000 (134217728) 位（Prober 从
 # WebViewerKernel 前端源码 kt(o,Eo) 反出，本地小库导入实测：菜单「主脑图」下拉
 # 出现「名词解释」，子卡自动带 ZCHILDMAPNOTEID）。目录章节根不加此位。
@@ -54,6 +56,10 @@ CHILD_MAP_BIT = 1 << 27  # 134217728
 # 所有卡片以该根为父节点挂在它下面（成为一个整体，而不是散落的根级卡片）
 TERM_ROOT_TITLE = '名词解释'
 SHORT_ROOT_TITLE = '简答题'
+MATERIAL_ROOT_TITLE = '物质'
+# 子脑图根 ZZINDEX 低位的固定序号（1=名词解释 2=简答题 3=物质）
+GROUP_INDEX = {TERM_ROOT_TITLE: 1, SHORT_ROOT_TITLE: 2, MATERIAL_ROOT_TITLE: 3}
+MATERIAL_SITE_URL = 'https://play.mossdock.autos/study/dental-materials/#materials'
 _tpl_conn.close()
 BOOKS = {
     'oral-prosthodontics': {
@@ -67,6 +73,7 @@ BOOKS = {
         'toc': HOME / 'Documents/学习记录/二组/牙科材料学学习站/toc.json',
         'quiz': Path('/Volumes/NAS/WebDAV/lr/study/dental-materials/quiz.json'),
         'pdf': HOME / 'Zotero/storage/WPSDVMPQ/牙科修复材料学.pdf',
+        'materials': HOME / 'Documents/学习记录/二组/牙科材料学学习站/materials-cards.json',
     },
 }
 
@@ -389,6 +396,78 @@ class Builder:
             self.conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (i, pid))
 
 
+
+def load_material_cards(path):
+    """读取物质卡 JSON（materials-cards.json 或已发布 materials.json），补 name_en（candidates 兜底）。"""
+    if not path or not Path(path).exists():
+        return []
+    d = json.loads(Path(path).read_text(encoding='utf-8'))
+    if isinstance(d, list):
+        return d
+    cands = {c.get('id'): c for c in (d.get('candidates') or [])}
+    out = []
+    for c in d.get('cards') or []:
+        c = dict(c)
+        if not c.get('name_en'):
+            en = (cands.get(c.get('id')) or {}).get('name_en')
+            if en:
+                c['name_en'] = en
+        out.append(c)
+    return out
+
+
+def material_title(c):
+    """物质卡标题：中文名（缩写），不带「物质：」前缀。"""
+    name = str(c.get('name_zh') or '').strip()
+    ab = str(c.get('abbrev') or '').strip()
+    if not ab or ab in name:
+        return name
+    return f'{name}（{ab}）'
+
+
+def material_body(c):
+    """物质卡卡背正文：英文名/缩写/类别/分子式/SMILES/反应式与原理/书内出处；图见学习站·物质卡。"""
+    p = c.get('properties') or {}
+    i = c.get('identifiers') or {}
+    m = c.get('mechanism') or {}
+    lines = []
+
+    def kv(k, v, sep='：'):
+        v = '' if v is None else str(v).strip()
+        if v:
+            lines.append(f'{k}{sep}{v}')
+
+    kv('英文名', c.get('name_en'))
+    kv('缩写', c.get('abbrev'))
+    kv('类别', c.get('category'))
+    kv('分子式', p.get('molecular_formula'))
+    kv('分子量', p.get('molecular_weight'))
+    cas = i.get('cas')
+    kv('CAS', '、'.join(cas) if isinstance(cas, list) else cas)
+    kv('PubChem CID', i.get('pubchem_cid'))
+    kv('SMILES', p.get('connectivity_smiles'))
+    kv('InChI', p.get('inchi'))
+    kv('InChIKey', p.get('inchikey'))
+    kv('IUPAC 名', p.get('iupac_name'))
+    if any(m.get(k) for k in ('caption', 'equation', 'balance_note', 'source')):
+        lines.append('')
+        kv('反应/原理', m.get('caption'))
+        kv('反应方程', m.get('equation'))
+        kv('配平说明', m.get('balance_note'))
+        kv('反应来源', m.get('source'))
+    if c.get('in_book_usage'):
+        lines.append('')
+        kv('书内出处', c.get('in_book_usage'))
+    if c.get('book_chapters'):
+        kv('章节', '；'.join(c['book_chapters']))
+    lines.append('')
+    lines.append('结构图 / 产品图见学习站·物质卡：' + MATERIAL_SITE_URL)
+    return '\n'.join(lines)
+
+
+def _submap_zzindex(title, fallback_i):
+    return CHILD_MAP_BIT | GROUP_INDEX.get(title, 10 + fallback_i)
+
 def _quiz_candidates(x):
     """名词卡优先用定义证据/原句；简答卡用 evidence 原句；最后才用 q。"""
     cands = []
@@ -486,7 +565,7 @@ def build(slug, out, max_nodes=0, max_cards=0):
     group_roots = {}
 
     def group_root(kind):
-        title = TERM_ROOT_TITLE if kind == 'term' else (SHORT_ROOT_TITLE if kind == 'short' else None)
+        title = {'term': TERM_ROOT_TITLE, 'short': SHORT_ROOT_TITLE, 'material': MATERIAL_ROOT_TITLE}.get(kind)
         if not title:
             return None
         if title not in group_roots:
@@ -519,10 +598,20 @@ def build(slug, out, max_nodes=0, max_cards=0):
         b.conn.execute('update ZBOOKNOTE set ZNOTES_TEXT=? where ZNOTEID=?',
                        (a_clean + f'\n\n[解释](marginnote4app://note/{ex_id})', card_nid))
         n_cards += 1
+    materials = load_material_cards(cfg.get('materials'))
+    n_materials = 0
+    for i, mc in enumerate(materials):
+        if max_cards and n_cards + n_materials >= max_cards:
+            break
+        pages = mc.get('pdf_pages') or []
+        page = pages[0] if pages else None
+        b.add(material_title(mc), material_body(mc), page, group_root('material'), 150000 + i,
+              style=STYLE_MATERIAL)
+        n_materials += 1
     b.finish_links()
-    # 把名词解释/简答题根标记为 MN5 子脑图根（ZZINDEX bit 0x08000000），其下卡片属于子脑图
+    # 把名词解释/简答题/物质根标记为 MN5 子脑图根（ZZINDEX bit 0x08000000），其下卡片属于子脑图
     for i, (title, gid) in enumerate(group_roots.items(), 1):
-        conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (CHILD_MAP_BIT | i, gid))
+        conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (_submap_zzindex(title, i), gid))
     # 导入器按 ZTOPIC.ZMINDLINKS 决定导入哪些节点：必须写全部 noteId
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
@@ -537,7 +626,7 @@ def build(slug, out, max_nodes=0, max_cards=0):
     if locator:
         locator.close()
     extra = '' if pdf_info else ' (no PDF binding)'
-    print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} topic={cfg["title"]!r}{extra}')
+    print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} materials={n_materials} topic={cfg["title"]!r}{extra}')
 
 
 def build_from_mn(slug, mn_json_path, out, title=None):
@@ -593,7 +682,7 @@ def build_from_mn(slug, mn_json_path, out, title=None):
                         highlight=(r['highlight'] if r.get('start') else n.get('highlight') or None),
                         startpos=r.get('start'), endpos=r.get('end'))
             idmap[str(n.get('id'))] = nid
-            if not (n.get('parent') or '') and n.get('title') in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE):
+            if not (n.get('parent') or '') and n.get('title') in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE, MATERIAL_ROOT_TITLE):
                 group_root_ids.setdefault(n.get('title'), nid)
             walk(children.get(str(n.get('id')), []), nid)
 
@@ -607,16 +696,20 @@ def build_from_mn(slug, mn_json_path, out, title=None):
         t = c.get('type')
         prefix = ''  # 名词卡与简答卡都不加前缀（与 MN 实际标题一致）
         pid = idmap.get(str(c.get('parent') or '')) or None
-        if pid is None and t in ('term', 'short'):
-            gtitle = TERM_ROOT_TITLE if t == 'term' else SHORT_ROOT_TITLE
+        if pid is None and t in ('term', 'short', 'material'):
+            gtitle = {'term': TERM_ROOT_TITLE, 'short': SHORT_ROOT_TITLE, 'material': MATERIAL_ROOT_TITLE}[t]
             if gtitle not in group_root_ids:
                 group_root_ids[gtitle] = b.add(gtitle, '', None, None, 90000 + len(group_root_ids))
             pid = group_root_ids[gtitle]
+        a_clean = str(c.get('a') or '').strip()
+        if t == 'material':
+            # 物质卡：直接挂在「物质」子脑图根下，无解释 note；颜色 Light Blue
+            b.add(prefix + str(c.get('q', '')), a_clean, c.get('page'), pid, 100000 + i, style=STYLE_MATERIAL)
+            continue
         page = c.get('page')
         cands = [c.get('evidence'), c.get('highlight'), c.get('q'), c.get('a')]
         r = _locate_for_page(locator, page, [x for x in cands if x], highlight=c.get('evidence'), search_all=True)
         use_page = r.get('page') or page
-        a_clean = str(c.get('a') or '').strip()
         card_nid = b.add(prefix + str(c.get('q', '')), a_clean, use_page, pid, 100000 + i,
                          style=STYLE_TERM if t == 'term' else None,
                          highlight=(r['highlight'] if r.get('start') else c.get('evidence') or None),
@@ -647,7 +740,7 @@ def build_from_mn(slug, mn_json_path, out, title=None):
         orphan_i += 1
     b.finish_links()
     for i, (title, gid) in enumerate(group_root_ids.items(), 1):
-        conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (CHILD_MAP_BIT | i, gid))
+        conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (_submap_zzindex(title, i), gid))
     conn.execute('update ZTOPIC set ZMINDLINKS=? where ZTOPICID=?',
                  ('|'.join(nid for nid, _ in b.notes), b.tid))
     if pdf_info:
@@ -668,8 +761,13 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--max-nodes', type=int, default=0)
     ap.add_argument('--max-cards', type=int, default=0)
+    ap.add_argument('--from-mn', default=None, help='从 mn-sync JSON 重建快照（不重建题目）')
     a = ap.parse_args()
-    build(a.slug, a.out, a.max_nodes, a.max_cards)
+    if a.from_mn:
+        st = build_from_mn(a.slug, a.from_mn, a.out)
+        print(f'built from mn {a.out}: nodes={st["nodes"]} cards={st["cards"]} size={st["size"]}')
+    else:
+        build(a.slug, a.out, a.max_nodes, a.max_cards)
 
 
 if __name__ == '__main__':

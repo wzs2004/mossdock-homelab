@@ -120,7 +120,7 @@ def build_book(conn, topic_ids):
             return False
         return bool(n.get('ZNOTETITLE') or note_text(n) or n.get('ZNOTES'))
 
-    GROUP_TITLES = ('名词解释', '简答题')
+    GROUP_TITLES = ('名词解释', '简答题', '物质')
     # 解释 note：标题「解释：…」且挂在某张卡下面的子节点（不当作卡片/目录节点）
     ex_notes = {
         nid: n for nid, n in notes.items()
@@ -137,6 +137,8 @@ def build_book(conn, topic_ids):
                 return 'term'
             if at == '简答题':
                 return 'short'
+            if at == '物质':
+                return 'material'
             seen.add(anc)
             anc = parent.get(anc)
         return None
@@ -177,10 +179,13 @@ def build_book(conn, topic_ids):
         else:
             title = card_title
         content = body or as_text(n.get('ZNOTES')).strip()
+        if not content and t == 'material':
+            # 物质卡经 MN 重存后正文会落到摘录文本（ZHIGHLIGHT_TEXT），与黄色术语卡不同
+            content = excerpt or ''
         if content.startswith('marginnote4app://') or content.startswith('bplist'):
             content = ''
         explain_id = None
-        is_card = t in ('term', 'short')
+        is_card = t in ('term', 'short', 'material')
         if is_card:
             content, explain_id = strip_explain_marker(content)
             card_title = card_title or content[:40] or title
@@ -272,7 +277,7 @@ def write_sync(slug, nodes, cards, explains, titles, dates, out_dir):
         'nodes': nodes,
         'cards': cards,
         'explains': explains,
-        'stats': {'notes': len(nodes), 'cards': len(cards), 'explains': len(explains)},
+        'stats': {'notes': len(nodes), 'cards': len(cards), 'explains': len(explains), 'materials': sum(1 for c in cards if c.get('type') == 'material')},
     }
     # 内容未变：不动文件（updatedAt 也不刷）
     sig_fields = ('notebookTitle', 'nodes', 'cards', 'explains', 'mnUpdatedAt')
