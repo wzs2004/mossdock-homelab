@@ -317,3 +317,13 @@
 - 场景/我的做法：v3 测试本：卡片 ZNOTES 用 NSKeyedArchiver NSMutableArray 放 2 个 PaintNote（结构图+产品图），导入后学习集可见、结构图正常显示；产品图不显示（脑图区中央一直转圈）。v3 原字节（产品图 124006B）被 app 外置到 MarginNotes.sqlite.files/<md5>（ZDATA 置 NULL）；v3b 把产品图重编码为 560x420 JPEG 24.7KB 内联 ZDATA，仍只显示第一张。app 打开编辑后只给第一个 PaintNote 加 mnCommentId/mnCommentDisplay，评论计数=1。
 - 用户反馈/结果：Coach 指令：测试本 UI 不过就不上正式 80，已停止并回报
 - 规则：ZNOTES 的 PaintNote 多图结构尚未验证：一条评论数组里放 2 个 PaintNote 只渲染第一个；要补第二张图需另取「第二条评论」的黄金样本（app 自己写入的 mnCommentId 分组），不要仅凭数组推断
+
+## 2026-12-23 19:07 · playbook · Marginnote 物质卡多图内嵌：v5 配方与正式牙科 70 卡写入
+- 场景/我的做法：v2 (ZMEDIA_LIST only) 不显示图；v3 (PaintNote+JPEG) 只显示结构图；v5 = 产品图转 PNG + 每条 PaintNote 带 mnCommentId(UUID)+mnCommentDisplay{v:1,collapsed:False} + ZMEDIA_LIST 列两条 paint + 新 ZTOPICID → 结构图与产品图都显示且重启持久。用于正式 topic 80：83 张 annotation22 物质卡中 70 张写入 ZNOTES/ZMEDIA_LIST，新增 ZMEDIA 81 行，Z_PRIMARYKEY Media 修正 414，integrity ok，重开牙科 1187 / 口腔 2010 不变。
+- 用户反馈/结果：Coach 验收通过，UI 搜索 Bis-GMA 两图可见；watcher changed=False 三端 md5 未变（同步快照仍无图）。
+- 规则：步骤：读 mn_image_v3_20261223/install_formal_dental_images_20261223.py；先 quit MN + cp 备份 MarginNotes.sqlite* 和 .files 到 ~/Documents/学习站同步备份/<ts>-pre-formal-images；确认 annotation22 的 83 张 title 匹配；产品 960×720 JPG→PIL convert RGB→PNG；ZNOTES = NSKeyedArchiver bplist NSMutableArray of {type,PaintNote,paint,size,mnCommentId,mnCommentDisplay}；ZMEDIA 行用 make_media_zdata(raw)；Z_PRIMARYKEY Media=MAX(Z_PK)；重开后 DB 查 70 张 ZNOTES/1187 notes，UI 搜索 Bis-GMA。验证失败就 cp 备份回去。不适用：如果产品图仍用 JPEG 或复用旧 ZTOPICID（会弹替换/合并）。
+
+## 2026-12-23 19:07 · failure · MN 清理测试本时别只删 ZTOPIC/ZBOOK：app 会按 freed Z_PK 自建幽灵本
+- 场景/我的做法：清理 topic 82–90、ZBOOK 25、ZBOOKCONFIG 55/59 并重算 Z_PRIMARYKEY 后，重启 MN 又自动建了 Z_PK 82 'Bis-GMA-image-embed-test'（ZMINDLINKS NULL、0 笔记），来自已删 ZBOOK 25 的残留状态；另外重开首屏脑图右栏空白只见蓝虚线，切学习集再切回→脑图▾→主脑图即恢复，不是数据坏。
+- 用户反馈/结果：清理后牙科 1187/70 张带图仍好，学习集剩 3 本 + 4 张历史版本灰卡。
+- 规则：清理前先备份；清理后必须重开并在 DB 确认是否又生成了测试 topic（查 ZTOPIC 是否有非 80/81 的新行）并二次删除；同时清 mindbooks_uistatus.mdb 的 TopicStatusMap/BookViewStatus 键，否则残留。验证：重开后 ZTOPIC 只应 16/19-25/80/81，dental 1187、70 张 ZNOTES、口腔 2010。
