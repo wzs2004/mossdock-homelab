@@ -277,3 +277,13 @@
 - 场景/我的做法：launchctl bootstrap com.mossdock.mn-sync 后进程 95919 立即报 PermissionError: [Errno 1] Operation not permitted: …/MarginNotes.sqlite，日志 /tmp/mn_sync_watch.err。
 - 用户反馈/结果：launchd 的 Python3.9 没拿到容器目录 FDA；同一脚本在当前 shell nohup 起就正常读库（95945）。
 - 规则：不要反复重载 LaunchAgent；bootout 后用当前会话 nohup python3 <Application Support>/mn_sync_watch.py --watch 起，并确认日志出现 watching 与 changed=False；改动 mn_build/mn_sync_watch 后先 cp 到 Application Support/study-sync/scripts 再起。
+
+## 2026-12-23 14:07 · playbook · 物质卡 20→83：学习站 + MN 物质子脑图 + 全链路同步
+- 场景/我的做法：materials-cards.json 83 张→ 合入 candidates 的 name_en/aliases 写回 NAS materials.json + 全量复制 assets/materials 95 文件 → index.html 图片加 ?v= → mn_build.py 重建牙科快照（1186 notes，Z_PK78）→ quit/backup/import → 删旧 topic 76 → 重开校验 → watcher--once + trigger_sync。
+- 用户反馈/结果：成功：线上 83 卡/13 chips/两图/搜索/分类全过，图片 83 URL 全 200；MN 牙科 20 类 548 / 22 类 83 / 2f 类 555，口腔 2007 不变；Zotero 9FXTY7VQ md5 f51fbfadc8eee02ad2a1dae1375b157d 与 WebDAV .prop 一致。期间修了口腔/牙科 index.html 的 SLUG 取错位 bug 和 toc-test 复活。
+- 规则：以后扩展物质卡：先合 name_en/aliases 再发布 materials.json（card_count 同步）；图片必带版本查询串；重建 MN 用 mn_build.py --slug dental-materials，导入后核对 20/22/2f 三色计数与口腔 2007 不动；同步后核对 JSON stats、Zotero 附件 md5 与 WebDAV prop hash 三者一致。
+
+## 2026-12-23 14:07 · failure · MN 测试本 toc-test 删 DB 后仍复活：uistatus plist + Documents PDF 未清
+- 场景/我的做法：只删 ZTOPIC/ZBOOKNOTE/ZBOOK/ZBOOKCONFIG 后，MN 重启反复生成 toc-test（Z_PK 77、79，0 notes）。根因：mindbooks_uistatus.mdb 里 TopicStatusMap/BookViewStatus key CBDAE0FB-E98F-4777-8A22-A0F65091CB35 → md5 a23984…，MindMapScrollPosEx 同理；且 Documents/toc-test.pdf 与 .md5 侧车还在，MN 启动/打开文档会重建 topic。
+- 用户反馈/结果：清完 DB 仍复活；改用 UID 解引用 plist dict 删键/值含 a23984/CBDAE0FB/2CB326EA 的 7 对 + 删 Documents 里 toc-test.pdf 与侧车后，重开只剩 口腔/牙科/引导 三本。
+- 规则：以后删 MN 测试/临时本必须四件套一起清：ZTOPIC/ZBOOKNOTE/ZBOOK/ZBOOKCONFIG 行 + mindbooks_uistatus.mdb 所有引用该 topic UUID 与 PDF md5 的键值对（plistlib.UID 解引用，NS.keys/NS.objects 成对删）+ Container Documents 里对应 PDF 与 .md5 侧车 + 备份在前；重开 2 次校验不复活。
