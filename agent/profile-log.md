@@ -252,3 +252,18 @@
 - 场景/我的做法：目标：2021 款 MacBook Pro M1 Pro/Max（MacBookPro18,1–18,4）无显示器从 macOS 26/27 降到 15。步骤：1) 宿主机需另一台 macOS 14+ Mac、USB-C 数据线（非雷雳 3）、联网、60GB 空间；目标机关查找我的 Mac/退 Apple 账户、接电源；2) 下载 15.6.1 24G90 IPSW（16.8GB，Apple CDN 直链，ipsw.me 2026-12-22 核四型号 signed=true；15.6.1 是最后可 DFU 的 15.x，最新完整安装器是 15.8.5，装完再升级）；3) 目标机按住电源 10 秒关机；4) 接 DFU 口（机身左侧最靠外 USB-C，其它口清空）；按一下电源，立即同时按住 左Ctrl+左Option+右Shift+电源 约 10 秒，松开三键只留电源，继续按 ≤10 秒到宿主机 Finder 出现 Mac DFU 模式（目标机全程黑屏正常）；5) 宿主机按住 Option 点 Restore Mac… 选 15.6.1 IPSW（不按 Option 会装最新版），等 10–30 分钟；6) 装完进 Setup Assistant，必须临时接一块真显示器+键鼠一次（HDMI 虚拟头只骗系统有屏，看不到画面），过完后开远程登录+屏幕共享再拔屏；7) 常驻防睡 pmset -c sleep 0 disksleep 0 displaysleep 30 womp 1 autorestart 1。为什么：安装/恢复不需要显示器，会卡是合盖睡眠或没人过 Setup Assistant；U 盘+Recovery 要屏选启动盘，EACS 不降版本，startosinstall 需本地管理员/SecureToken 且仍进 Setup Assistant。
 - 用户反馈/结果：用户问 M1 Pro 无头从 26 降 15 是否因无显示器卡进度条；追查 Apple 108900、Addigy 2025-12-31 指南、Apple Configurator 指南、ipsw.me API、clamshell.dev、Apple 102501/102655/102551/ADE 自动推进文档。新增核验：2021 款四个机型 15.6.1 IPSW 均 signed；Finder 恢复指定 IPSW 需 Option+Restore；15.8.5 只有完整安装器。
 - 规则：无头降级 Mac 首选 DFU Restore 指定已签名 IPSW；无显示器不是卡进度条原因，查宿主机休眠/VPN、线材（非 TB3）、DFU 口、激活锁；Setup Assistant 是唯一必须真屏的环节；恢复前关查找/退账户并备份。
+
+## 2026-12-23 13:10 · playbook · MN 学习本卡片去「简答：」前缀（SQL patch + watcher 回写）
+- 场景/我的做法：备份主库 → osascript 退出 MarginNote 5 → 事务 UPDATE ZBOOKNOTE SET ZNOTETITLE=substr(ZNOTETITLE,4), ZNOTE_DATE=time.time()-978307200, Z_OPT=Z_OPT+1 WHERE ZNOTETITLE LIKE '简答：%'（口腔46/牙科78）→ integrity_check → 重开 → 复制库校验 → mn_sync_watch.py --once 触发 JSON/snapshot/Zotero/WebDAV 回写。同步改 mn_build.py build() 与 build_from_mn() 去掉前缀。
+- 用户反馈/结果：用户明确卡片标题不带类型前缀；实测重开保留，2007/1103 笔记数、annotation20/2f 颜色数不变；NAS JSON 前缀 0；site/源站无前缀。
+- 规则：以后增删卡片前缀类字段：先备份+退出 MN，只改 ZNOTETITLE，watcher 靠子脑图根判类型（不靠前缀）；改后必跑 --once 并查 mn/*.json、Zotero 附件 mtime/md5、WebDAV zip。
+
+## 2026-12-23 13:10 · playbook · MN5「目录→转化成脑图」原生按钮实测入口与 DB 字段
+- 场景/我的做法：打开 PDF → 顶部书本图标开目录视图 → 底栏左侧 … → 转化成脑图 → 弹窗确认是。生成根 ZTYPE=256 ZZINDEX=4096 + 目录节点 ZTYPE=6 ZZINDEX=20480，ZMINDLINKS 子节点 UUID，ZTOPIC.ZFORUMOWNER.bookGroupNotes[docmd5×2]={noteid,tocEntrySources,tocNoteIds}；再点一次幂等无新增。
+- 用户反馈/结果：测试本 toc-test 6页8书签验证；正式本无 bookGroupNotes，直接点会重复（推断，未实测）不可直接点。
+- 规则：新书目录骨架交给 MN 原生生成；正式本要切换必须重建（去旧目录节点再点）。点击用 /tmp/scriber_20261223/click2，不靠 System Events。
+
+## 2026-12-23 13:10 · preference · 卡片标题不带类型前缀
+- 场景/我的做法：名词解释卡标题=名词本身，简答卡标题=题干本身；MN 与网站一致，不写「名词：」「简答：」「名词解释：」。
+- 用户反馈/结果：用户 2026-12-23 要求去掉简答卡「简答：」前缀；12-19 已定名词卡去前缀。
+- 规则：生成或同步任何卡片/题库标题时默认不加类型前缀。

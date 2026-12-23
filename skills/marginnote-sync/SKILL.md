@@ -52,7 +52,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
   --slug dental-materials --out /tmp/study-sync-build/dental-materials.marginnotes
 ```
 
-- 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段，目录节点用 `ZTYPE=256`，卡片用标题前缀 `名词：`/`简答：`（MN 导入后会把带前缀的卡识别为卡片 `ZTYPE=5`）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
+- 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段，目录节点用 `ZTYPE=256`，卡片标题**不带类型前缀**（名词卡=名词本身、简答卡=题干本身；新导入本里卡片可能是 `ZTYPE=256`，不上 `ZTYPE=5`，watcher 按所在子脑图根「名词解释/简答题」判定类型）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
 - **内容结构（2026-12-18 已验证，最终方案）**：目录章节的根节点保持原样（主脑图）。名词解释/简答题各自作为一个 **MN 子脑图**：根节点「名词解释」「简答题」的 `ZZINDEX = 0x08000000 | 序号`（即 134217729/134217730，bit 0x08000000 = 子脑图根），所有对应卡片用 `ZMINDLINKS` 挂在该根节点下（父子链接），不再作为根级散卡。导入后 MN 把根节点变成 `ZTYPE=1`，在顶部「主脑图」下拉里出现「简答题 / 名词解释」可切换；主脑图下拉截图与源码依据见调研报告第 18 节。以后改结构只需保持 `CHILD_MAP_BIT` 根 + 子卡父子关系。
 - **注意**：`build_from_mn()`（Zotero 回写快照）也必须给这两个根写 `CHILD_MAP_BIT`；`mn_sync_watch.py` 跳过纯分组根不进网站目录/题库，所以两边结构一致。
 - **框成整体**：通过子脑图根挂全部同类型卡片实现“一个整体”，卡片不再散落成根级节点；真正的 MN “框选/成组” 字段（`ZGROUPNOTEID` 0x400 位）尚未验证，未采用。
@@ -106,7 +106,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 
 ## 卡片标题与 PDF 出处定位（2026-12-19 修）
 
-- 名词解释卡标题直接是名词，不再带「名词：」前缀（口腔 186 / 牙科 235）；简答卡暂保留「简答：」前缀（待用户确认是否也去掉）。`mn_build.py` 与 `tools/manual_sync.py` 的 `build_from_mn` 已按此生成。
+- 名词解释卡与简答卡标题都不带类型前缀（2026-12-23 完成去「简答：」：口腔 46 / 牙科 78 改标题后重开校验；`mn_build.py` 的 `build()` 与 `build_from_mn()` 均已去掉 `简答：` 前缀）。`mn_sync_watch.py` 靠父节点所在子脑图根判定 term/short，不依赖标题前缀。
 - `PdfLocator.locate(..., search_all=True)`：原 page 找不到摘录时，先在全 PDF 归一化文本中查 evidence（全精确→20/12/8 字前缀→12/8 字滑窗步长 4，命中后就近原页），再在原页/全页取 bbox；`_locate_for_page` 用于目录节点。`build_book` 解析卡片的 `ZSTARTPAGE` 现在用重定位后的页。
 - 两本主库 545 张卡（口腔 232、牙科 313）全部重算：545 matched、545 更新、261 张卡页码改变；`ZSTARTPAGE/ZENDPAGE/ZSTARTPOS/ZENDPOS/ZHIGHLIGHT_TEXT` 已写入 MN 主库。快照/本机附件/WebDAV zip 最终 md5：口腔 `9d06620a51c7ac3d19bad6ab739329c8`，牙科 `504fae471a6b3dfa09b1cde0b18402ef`。
 - UI 已见：口腔 PDF 跳到第 403 页，`种植修复体邻接触丧失` 的摘录文字黄色高亮在正确位置（截图 `~/Documents/学习记录/二组/_work/mn_highlight_p403.png`）。
@@ -121,7 +121,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - 两个已修 bug：`mn_sync_watch.py` 与 `manual_sync.py` 中 `if 'marginnote4app://' in content` 会把带解释链接的卡片正文整段清空，已改为仅 `startswith('marginnote4app://')` 才清空；`build_book` 入口参数是 topic id 列表（传字符串会空解析）。
 - 验证：NAS `mn/*.json` 中 `explains` 为 232/313，cards 的 `explainId` 全覆盖，`a` 空 0；MN UI 可见子脑图下拉出现「简答题/名词解释」，卡片列表显示「解释：…」卡，口腔名词解释子脑图有大量黄色解释卡。
 - 备份：`~/Documents/学习站同步备份/20261219-131820-explain-live/`（写库前）。
-- 仍未做/未验证：UI 里点击解释卡的跳转与黄高亮截图（下一步可按需验证）；解释卡在卡片列表中以独立卡片显示符合 MN 原生行为；简答卡是否去前缀仍待用户确认。
+- 仍未做/未验证：UI 里点击解释卡的跳转与黄高亮截图（下一步可按需验证）；解释卡在卡片列表中以独立卡片显示符合 MN 原生行为。
 
 ## 重开后退色修复、整本重建与幽灵本清理（2026-12-19 收尾实测）
 
@@ -132,3 +132,18 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - **UI 点验（已通过）**：学习库打开「口腔修复学（学习站）」→ 右侧列表搜索「比色」→ 黄色「解释：比色时医师的眼睛先注视蓝色背景有什么作用?」卡 → 点击弹出「文档位置：周永胜 等 - 2020 - 口腔修复学 第3版 / P103」→ 点击后 PDF 跳到 103/502，对应原句黄色高亮。截图存 `~/Documents/学习记录/二组/_work/mn_ui_verify_20261219/final_ui4..6.png`。卡背 `marginnote4app://note` 链接的点击仍未验证。
 - **最终快照 md5（2026-12-19 15:32）**：口腔 `c2c8644d103c41504627e7f0ec59b783`（Zotero 附件 `2F2DKQUQ`），牙科 `fa8eda937b4308f9ba584c61290ed2a2`（`9FXTY7VQ`），WebDAV 同步 md5 一致。Zotero 未开时 `syncTriggered=False`（System Events 找不到 Zotero 窗口），附件文件仍写入成功；打开 Zotero 后手动同步或等下一次触发。
 - **本轮备份**：`~/Documents/学习站同步备份/20261219-150440-colorfix-predelete/`、`...-clean-testdocs/`、`...-fts-ghostfix/`、`...-uistatus-ghost/`。
+
+## 卡片去「简答：」前缀（2026-12-23 实测）
+
+- 用户硬性偏好：学习站与 MN 卡片标题一律不带类型前缀（名词卡=名词本身，简答卡=题干本身，不写「名词：」「简答：」「名词解释：」）。
+- 改法（沿用 12-19 已验证的安全 patch 流程）：备份 MN 主库（`~/Documents/学习站同步备份/20261223-130031-prefix/`）→ `osascript -e 'tell application "MarginNote 5" to quit'` 等到进程退出 → 事务里 `UPDATE ZBOOKNOTE SET ZNOTETITLE=substr(ZNOTETITLE,4), ZNOTE_DATE=?, Z_OPT=Z_OPT+1 WHERE ZNOTETITLE LIKE '简答：%'`（口腔 46 + 牙科 78，共 124）→ `integrity_check` → `open -a "MarginNote 5"`。前缀「简答：」占 3 个 UTF-8 字符，SQLite `substr(s,4)` 正确去掉。**重开 MN 后不要立即写库，先复制库确认标题被保留。**
+- 脚本：`mn_build.py` 第 502 行 `title = x.get('q','')`、第 608 行 `prefix = ''`；`mn_sync_watch.py` 仍保留旧前缀兼容剥离（读取时兼容旧 JSON/旧文本，不产生新前缀）。
+- 验证（2026-12-23 13:02）：MN 主库 简答：标题 0 条；口腔 2007 / 牙科 1103 笔记数不变；`annotation20`（名词卡+解释卡）与 `annotation2f` 数量不变；`--once` 后 NAS `mn/*.json` 前缀 0、cards 232/313（short 46/78）；Zotero 附件与 WebDAV zip 已更新（口腔 `2F2DKQUQ` md5 `3771791071fc88ee39cd0467c609e499`，牙科 `9FXTY7VQ` md5 `20d010504cae0bc41018f303ba99abb6`）；Zotero 未运行所以 `syncTriggered=False`，附件落盘成功。
+- 网站侧：`/Volumes/NAS/WebDAV/lr/study/` 与 `~/Documents/学习记录/二组/` 源站无任何「简答：」字样（题目标题本来就无前缀）。**注意**：git 里本次只提交脚本+skill；不要误提交 `stacks/edge/*.bak-*` 等无关未跟踪文件。
+
+## 目录 → 转化成脑图（MN5 原生，2026-12-23 实测）
+
+- 入口：打开 PDF → 顶部「打开的书」图标（不是页+放大镜）→ 目录视图 → 面板底栏左侧 `…` →「折页 / 转化成脑图 / 重置目录 / AI 拆书」→「转化成脑图」→ 弹窗「你确定将目录树导入脑图么？」→ 是。
+- 结果（测试本，6 页 8 书签）：新增 1 个根 `ZTYPE=256,ZZINDEX=4096,ZNOTETITLE=文档名` + 8 个目录节点 `ZTYPE=6,ZZINDEX=20480,ZMINDLINKS=子节点UUID|...`，页=书签页；`ZTOPIC.ZMINDLINKS` 追加根；`ZTOPIC.ZFORUMOWNER.bookGroupNotes[docmd5×2]` 写入 `noteid`（根）、`tocEntrySources`（每节点 UUID→anchor/level/path/title）、`tocNoteIds`（8 个）。再点一次无新增（幂等）。
+- 正式两本（口腔 68/牙科 70）`ZFORUMOWNER` 无 `bookGroupNotes`，现有 1541/474 目录节点是 `mn_build` 的 `ZTYPE=256`，**不要直接点转化成脑图**（推断会再生成一套重复目录树，未实测）。要切换需重建：去掉旧目录节点、只导入卡片与两个子脑图根，再在 MN 点一次原生转化；新书可直接让 MN 生成目录骨架。详见 `~/Documents/学习记录/二组/_work/MarginNote互通调研.md` §25。
+- 点击工具：`/tmp/scriber_20261223/click2 x y`（Swift CGEvent 先 mouseMoved 再 down/up，逻辑坐标）；`osascript` 的 System Events 键盘/粘贴在此环境不可靠。

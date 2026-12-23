@@ -499,7 +499,7 @@ def build(slug, out, max_nodes=0, max_cards=0):
         if x.get('type') == 'term':
             title = x.get('q', '')  # 名词卡标题直接用名词本身（不加「名词：」前缀）
         elif x.get('type') == 'short':
-            title = '简答：' + x.get('q', '')
+            title = x.get('q', '')  # 简答卡标题直接用题目本身（不加「简答：」前缀）
         else:
             title = x.get('q', '')
         page = x.get('page')
@@ -605,7 +605,7 @@ def build_from_mn(slug, mn_json_path, out, title=None):
     used_ex = set()
     for i, c in enumerate(cards):
         t = c.get('type')
-        prefix = '简答：' if t == 'short' else ''  # 名词卡不加前缀；简答卡保持原样
+        prefix = ''  # 名词卡与简答卡都不加前缀（与 MN 实际标题一致）
         pid = idmap.get(str(c.get('parent') or '')) or None
         if pid is None and t in ('term', 'short'):
             gtitle = TERM_ROOT_TITLE if t == 'term' else SHORT_ROOT_TITLE
