@@ -53,8 +53,9 @@ bash install/restore_machine_config.sh --apply     # 确认后执行
 `/Volumes/NAS/Backups/civilization-20261223-214731`（2026-12-23 全量备份）。
 逐项路径、大小、恢复命令见 [docs/RESTORE_MATRIX.md](docs/RESTORE_MATRIX.md)。
 原样保留：`~` 除 Library 外的整份家目录（含 `.dsh`、`.codex`、`.cc-switch`、`Zotero` 4.4G、
-`Documents` 5G、所有点开头目录）+ 整份 `~/Library`（Chrome/Codex 登录态、Keychains、
-Docker VM 盘等），在备份的 `home/` 和 `Library/` 下。NAS 上另有 Audiobookshelf（75G）/ Immich（16G）。
+`Documents` 5G、所有点开头目录）+ 整份 `~/Library`（Chrome/Codex 登录态、Keychains 等）+
+9 个 Docker 卷 tar，在备份的 `home/`、`Library/`、`docker-volumes/` 下（**`Docker.raw` 未拷**）。
+NAS 上另有 Audiobookshelf（75G）/ Immich（16G）。
 
 ## 4. 必须手动的（AI 办不了 / 别让它办）
 

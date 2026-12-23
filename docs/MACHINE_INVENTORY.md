@@ -492,7 +492,9 @@
 - `/Volumes/NAS/Backups/civilization-20261223-214731/` **48G**：`home/`（`~` 除 Library 外整份，
   含 `.dsh` 整目录、`.codex`、`.cc-switch`、Chrome/Codex 登录态、Zotero、Documents 等）+
   `Library/`（整份 `~/Library`）+ `docker-volumes/`（9 个卷 tar，3.3G）。
-- `~/Library` 实测 **34G**（Containers 13G、Application Support 12G、Caches 4.9G、Mobile Documents 1.1G 等）。
+- `~/Library` 源目录实测 **34G**（含 12G `Docker.raw`；Containers 13G、Application Support 12G、
+  Caches 4.9G、Mobile Documents 1.1G 等）；去掉 `Docker.raw` 后备份里 `Library` **22G**，
+  `home` 23G（含 `.dsh` 3.3G），`docker-volumes` 3.3G → 合计 48G。
 - 清单 50 项全部 `os.path.lexists` 验证为真；9 个 Docker 卷 tar 全部 `tar -tf` 通过。
 - 未入备份：`Docker.raw`（228G 逻辑 / 12G 实占，稀疏盘；`rsync` 会按 228G 写爆，
   跨卷 cp 实测 0.4MB/s）、34 个 unix socket、3 个 macOS 保护文件（见备份的 `WARNINGS.txt`）。
