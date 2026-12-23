@@ -312,3 +312,8 @@
 - 场景/我的做法：在测试本 topic 83 的卡片编辑器里：Preview 打开 bis-gma.png→⌘A→⌘C→编辑器底部「…」→粘贴 → 评论区与卡背都出现结构图。解析 DB：ZNOTES 是 NSKeyedArchiver bplist，NSMutableArray 内含 {type:'PaintNote', paint:'5cd556e0…', size:NSValue{NS.sizeval:'{300, 300}', NS.special:2}}；paint == ZMEDIA.ZMD5 == md5(ZDATA 内 NS.data)（MN 把 300×300 P PNG 1797B 重编码成 300×300 RGBA 5873B）；ZMEDIA_LIST='5cd556e0…-'；Z_PRIMARYKEY Media Z_MAX 319→320。无效路径：评论输入框直接⌘V、Finder 拖拽、照片库（TCC 拒绝）。黄金样本存 _work/mn_golden_paintnote_20261223/。另外已把 mn_build.py 的 with_media 默认改回 False（CLI --with-media 才开），运行副本同步、watcher 重启后 changed=False。
 - 用户反馈/结果：（成功）取得了可复刻的 PaintNote 结构
 - 规则：MN 图片评论走 编辑器「…」→粘贴；zoid ZNOTES NSMutableArray 里添 {type:'PaintNote',paint:md5(ZMEDIA bytes),size:NSValue{NS.sizeval:'{w, h}',NS.special:2}}。待 v3 验证前，with_media 默认保持关。
+
+## 2026-12-23 18:09 · failure · MN 一条评论放两张 PaintNote：只显示第一张
+- 场景/我的做法：v3 测试本：卡片 ZNOTES 用 NSKeyedArchiver NSMutableArray 放 2 个 PaintNote（结构图+产品图），导入后学习集可见、结构图正常显示；产品图不显示（脑图区中央一直转圈）。v3 原字节（产品图 124006B）被 app 外置到 MarginNotes.sqlite.files/<md5>（ZDATA 置 NULL）；v3b 把产品图重编码为 560x420 JPEG 24.7KB 内联 ZDATA，仍只显示第一张。app 打开编辑后只给第一个 PaintNote 加 mnCommentId/mnCommentDisplay，评论计数=1。
+- 用户反馈/结果：Coach 指令：测试本 UI 不过就不上正式 80，已停止并回报
+- 规则：ZNOTES 的 PaintNote 多图结构尚未验证：一条评论数组里放 2 个 PaintNote 只渲染第一个；要补第二张图需另取「第二条评论」的黄金样本（app 自己写入的 mnCommentId 分组），不要仅凭数组推断
