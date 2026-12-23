@@ -114,6 +114,23 @@ def build_book(conn, topic_ids):
     for nid, n in notes.items():
         for ch in [x for x in (n.get('ZMINDLINKS') or '').split('|') if x.strip()]:
             parent[ch.strip()] = nid
+    # MN 原生「目录→转化成脑图」结构：目录节点 ZTYPE=6（ZZINDEX=20480），父子也在
+    # ZMINDLINKS；它们的父节点是目录根 note（ZTYPE=256、ZZINDEX=4096、标题=文档名）。
+    # 根 note 不能混进网站 nodes；目录节点同级顺序取父节点 ZMINDLINKS 里的位置。
+    # 必须带 ZSTARTPAGE：ZTYPE=6 一码两用，旧版物质卡也是 ZTYPE=6（ZZINDEX=150000+i、
+    # annotation22、无页码），只凭 ZTYPE 会把物质卡误当目录。原生目录 ZZINDEX 实测
+    # 20480（新建目录根时）或 16384（挂在已有子脑图根下时），故不锁定 20480。
+    toc_nids = {nid for nid, n in notes.items()
+                if int(n.get('ZTYPE') or 0) == 6 and n.get('ZSTARTPAGE') is not None}
+    toc_roots = {parent[nid] for nid in toc_nids
+                 if parent.get(nid) in notes and int(notes[parent[nid]].get('ZTYPE') or 0) != 6}
+    toc_order = {}
+    for nid in toc_nids:
+        pid = parent.get(nid)
+        if pid and pid in notes:
+            sibs = [x.strip() for x in as_text(notes[pid].get('ZMINDLINKS')).split('|') if x.strip()]
+            if nid in sibs:
+                toc_order[nid] = sibs.index(nid)
 
     def used(n):
         if n.get('ZTYPE') in (3, 4):  # 3=页码定位辅助 4=分组辅助
@@ -146,6 +163,8 @@ def build_book(conn, topic_ids):
     for nid, n in notes.items():
         if nid in ex_notes:
             continue
+        if nid in toc_roots:
+            continue  # 目录根 note（标题=文档名）只做结构容器，不入 nodes/cards
         if not used(n):
             continue
         title = as_text(n.get('ZNOTETITLE')).strip()
@@ -165,6 +184,8 @@ def build_book(conn, topic_ids):
         pid = parent.get(nid)
         if pid not in notes:
             pid = None
+        if pid in toc_roots:
+            pid = None  # 顶层目录节点：父是目录根 note，输出时视为根，树结构与 PDF 书签一致
         # 卡片类型：优先旧标题前缀；否则按所在子脑图根（名词解释/简答题）判定，
         # 不再依赖 ZTYPE=5（新导入本里 MN 可能先把卡片留成 ZTYPE=256）
         t, card_title = split_card_prefix(title)
@@ -194,7 +215,8 @@ def build_book(conn, topic_ids):
                           'evidence': excerpt, 'updatedAt': updated, 'deleted': False})
             continue
         nodes.append({'id': nid, 'parent': pid, 'title': title, 'page': page,
-                      'type': int(n.get('ZTYPE') or 0), 'order': int(n.get('ZZINDEX') or 0),
+                      'type': int(n.get('ZTYPE') or 0),
+                      'order': toc_order.get(nid, int(n.get('ZZINDEX') or 0)),
                       'updatedAt': updated, 'highlight': excerpt})
         if content:
             # 用户在 MN 里另写的普通笔记仍保留为 note 型卡片（不进名词/简答题库）

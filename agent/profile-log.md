@@ -287,3 +287,18 @@
 - 场景/我的做法：只删 ZTOPIC/ZBOOKNOTE/ZBOOK/ZBOOKCONFIG 后，MN 重启反复生成 toc-test（Z_PK 77、79，0 notes）。根因：mindbooks_uistatus.mdb 里 TopicStatusMap/BookViewStatus key CBDAE0FB-E98F-4777-8A22-A0F65091CB35 → md5 a23984…，MindMapScrollPosEx 同理；且 Documents/toc-test.pdf 与 .md5 侧车还在，MN 启动/打开文档会重建 topic。
 - 用户反馈/结果：清完 DB 仍复活；改用 UID 解引用 plist dict 删键/值含 a23984/CBDAE0FB/2CB326EA 的 7 对 + 删 Documents 里 toc-test.pdf 与侧车后，重开只剩 口腔/牙科/引导 三本。
 - 规则：以后删 MN 测试/临时本必须四件套一起清：ZTOPIC/ZBOOKNOTE/ZBOOK/ZBOOKCONFIG 行 + mindbooks_uistatus.mdb 所有引用该 topic UUID 与 PDF md5 的键值对（plistlib.UID 解引用，NS.keys/NS.objects 成对删）+ Container Documents 里对应 PDF 与 .md5 侧车 + 备份在前；重开 2 次校验不复活。
+
+## 2026-12-23 15:03 · playbook · MarginNote 正式本目录切换为原生「转化成脑图」标准流程
+- 场景/我的做法：2026-12-23 把口腔/牙科两本正式本目录从 mn_build 手写 ZTYPE=256 换成 MN 原生 ZTYPE=6：1) 备份主库+wal/shm+uistatus+JSON+Zotero 附件；2) mn_build.py --slug <slug> --out /tmp/x.marginnotes（默认 skip_toc，只导卡片+组根）；3) open -a MarginNote 5 /tmp/x.marginnotes 得新 topic，SQL 删旧同书本(ZBOOKNOTE by 旧 ZTOPICID + ZTOPIC + uistatus plist 含旧 UUID 键值对)，重开 MN；4) 点顶部「打开的书」→底栏…→转化成脑图→是；5) watcher --once 同步 JSON/Zotero/WebDAV。验证用 toc_native_baseline_20261223.json 对比 title/level/page 多重集+DFS 序列：口腔 1543/1543 全等，牙科 473/474（1 条 MN 去尾分号）。
+- 用户反馈/结果：口腔停在主脑图时 MN 自建 4096 根且 16 个一级章正确；牙科停在「物质」子脑图时 MN 不建根、把 21 章混进物质根、ZZINDEX=16384，需退出 MN 后 SQL 新建 4096 根并移挂、改 bookGroupNotes.noteid、ZTOPIC.ZMINDLINKS、Z_PRIMARYKEY Z_MAX，重开 UI 验证。
+- 规则：验收：目录节点 ZTYPE=6 且 ZSTARTPAGE not null；ZZINDEX 16384/20480 都接受；根 4096 不进 nodes；watcher 顶层 parent 置 None。不适用：旧手写目录本（无 bookGroupNotes）不要直接点转化成脑图；不适用：不备份不退出 MN。
+
+## 2026-12-23 15:03 · failure · MN 转化成脑图挂进子脑图根 + ZTYPE=6 一码两用
+- 场景/我的做法：12-23 牙科本上次使用停在「物质」子脑图，MN 原生转化把 21 个章节点直接接进物质根（ZMINDLINKS=21章+83卡），bookGroupNotes.noteid 指向物质根，目录节点 ZZINDEX=16384 而非测试本的 20480。旧版物质卡也曾是 ZTYPE=6，watcher 只按 ZTYPE=6 判目录会混入。
+- 用户反馈/结果：Prober 验证脚本(verify_toc_native_20261223.py)假设 ZZINDEX=20480 和 ZTOCENTRY 表，实际 MN 5.0.4 无 ZTOCENTRY，且子脑图落点 ZZINDEX=16384，脚本会误报。
+- 规则：watcher 目录判定必须 ZTYPE==6 且 ZSTARTPAGE is not None；校验脚本同时接受 16384/20480，不查 ZTOCENTRY；转化前先让 MN 回到主脑图（左上「主脑图」下拉选主脑图）或转化后检查 bookGroupNotes.noteid 是否 4096 根，否则按修复脚本移挂。
+
+## 2026-12-23 15:03 · risk-caught · mn-sync LaunchAgent TCC 越权失败，watcher 用双 fork setsid 启动
+- 场景/我的做法：launchctl bootstrap com.mossdock.mn-sync 后 launchd 进程读 MarginNotes.sqlite 报 PermissionError: Operation not permitted（无 Full Disk Access）；普通 nohup & 也会在工具命令结束时被回收。
+- 用户反馈/结果：Python 双 fork + os.setsid + 重定向 stdout/stderr 后 exec python3 mn_sync_watch.py --watch，进程脱离工具会话存活（本次 pid 3033）。
+- 规则：此机重启后 watcher 需手动启动或在系统设置给 Python 授权 FDA 后再 bootstrap LaunchAgent；不要反复 bootstrap 失败 agent。

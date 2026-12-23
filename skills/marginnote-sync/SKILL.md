@@ -52,7 +52,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
   --slug dental-materials --out /tmp/study-sync-build/dental-materials.marginnotes
 ```
 
-- 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段，目录节点用 `ZTYPE=256`，卡片标题**不带类型前缀**（名词卡=名词本身、简答卡=题干本身；新导入本里卡片可能是 `ZTYPE=256`，不上 `ZTYPE=5`，watcher 按所在子脑图根「名词解释/简答题」判定类型）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。
+- 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段；卡片标题**不带类型前缀**（名词卡=名词本身、简答卡=题干本身；新导入本里卡片可能是 `ZTYPE=256`，不上 `ZTYPE=5`，watcher 按所在子脑图根「名词解释/简答题」判定类型）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。**2026-12-23 起 `build()` 默认 `skip_toc=True` 不写目录（`--with-toc` 才是旧手写模式）**：目录改由 MN 原生「转化成脑图」从 PDF 书签生成（见本文「目录 → 转化成脑图」节）。
 - **内容结构（2026-12-18 已验证，最终方案）**：目录章节的根节点保持原样（主脑图）。名词解释/简答题各自作为一个 **MN 子脑图**：根节点「名词解释」「简答题」的 `ZZINDEX = 0x08000000 | 序号`（即 134217729/134217730，bit 0x08000000 = 子脑图根），所有对应卡片用 `ZMINDLINKS` 挂在该根节点下（父子链接），不再作为根级散卡。导入后 MN 把根节点变成 `ZTYPE=1`，在顶部「主脑图」下拉里出现「简答题 / 名词解释」可切换；主脑图下拉截图与源码依据见调研报告第 18 节。以后改结构只需保持 `CHILD_MAP_BIT` 根 + 子卡父子关系。
 - **注意**：`build_from_mn()`（Zotero 回写快照）也必须给这两个根写 `CHILD_MAP_BIT`；`mn_sync_watch.py` 跳过纯分组根不进网站目录/题库，所以两边结构一致。
 - **框成整体**：通过子脑图根挂全部同类型卡片实现“一个整体”，卡片不再散落成根级节点；真正的 MN “框选/成组” 字段（`ZGROUPNOTEID` 0x400 位）尚未验证，未采用。
@@ -141,12 +141,16 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - 验证（2026-12-23 13:02）：MN 主库 简答：标题 0 条；口腔 2007 / 牙科 1103 笔记数不变；`annotation20`（名词卡+解释卡）与 `annotation2f` 数量不变；`--once` 后 NAS `mn/*.json` 前缀 0、cards 232/313（short 46/78）；Zotero 附件与 WebDAV zip 已更新（口腔 `2F2DKQUQ` md5 `3771791071fc88ee39cd0467c609e499`，牙科 `9FXTY7VQ` md5 `20d010504cae0bc41018f303ba99abb6`）；Zotero 未运行所以 `syncTriggered=False`，附件落盘成功。
 - 网站侧：`/Volumes/NAS/WebDAV/lr/study/` 与 `~/Documents/学习记录/二组/` 源站无任何「简答：」字样（题目标题本来就无前缀）。**注意**：git 里本次只提交脚本+skill；不要误提交 `stacks/edge/*.bak-*` 等无关未跟踪文件。
 
-## 目录 → 转化成脑图（MN5 原生，2026-12-23 实测）
+## 目录 → 转化成脑图（MN5 原生，2026-12-23 实测；两本正式本已切换）
 
 - 入口：打开 PDF → 顶部「打开的书」图标（不是页+放大镜）→ 目录视图 → 面板底栏左侧 `…` →「折页 / 转化成脑图 / 重置目录 / AI 拆书」→「转化成脑图」→ 弹窗「你确定将目录树导入脑图么？」→ 是。
-- 结果（测试本，6 页 8 书签）：新增 1 个根 `ZTYPE=256,ZZINDEX=4096,ZNOTETITLE=文档名` + 8 个目录节点 `ZTYPE=6,ZZINDEX=20480,ZMINDLINKS=子节点UUID|...`，页=书签页；`ZTOPIC.ZMINDLINKS` 追加根；`ZTOPIC.ZFORUMOWNER.bookGroupNotes[docmd5×2]` 写入 `noteid`（根）、`tocEntrySources`（每节点 UUID→anchor/level/path/title）、`tocNoteIds`（8 个）。再点一次无新增（幂等）。
-- 正式两本（口腔 68/牙科 70）`ZFORUMOWNER` 无 `bookGroupNotes`，现有 1541/474 目录节点是 `mn_build` 的 `ZTYPE=256`，**不要直接点转化成脑图**（推断会再生成一套重复目录树，未实测）。要切换需重建：去掉旧目录节点、只导入卡片与两个子脑图根，再在 MN 点一次原生转化；新书可直接让 MN 生成目录骨架。详见 `~/Documents/学习记录/二组/_work/MarginNote互通调研.md` §25。
-- 点击工具：`/tmp/scriber_20261223/click2 x y`（Swift CGEvent 先 mouseMoved 再 down/up，逻辑坐标）；`osascript` 的 System Events 键盘/粘贴在此环境不可靠。
+- 测试本（6 页 8 书签）结果：新增 1 个根 `ZTYPE=256,ZZINDEX=4096,ZNOTETITLE=文档名,ZHIGHLIGHT_STYLE='mbooks-annotation2',ZRECOGNIZE_TEXT='{"mapConfig":{"layoutMode":100}}'` + 8 个目录节点 `ZTYPE=6,ZZINDEX=20480,ZHIGHLIGHT_STYLE=NULL,Z_OPT=3,ZSTARTPAGE=ZENDPAGE=书签页,ZMINDLINKS=子节点UUID|...`（叶子为 NULL）；`ZTOPIC.ZMINDLINKS` 追加根；`ZTOPIC.ZFORUMOWNER.bookGroupNotes[docmd5×2]` 写入 `noteid`（根）、`tocEntrySources`（每节点 UUID→anchor/level/path/title）、`tocNoteIds`。再点一次无新增（幂等）。MN 5.0.4 没有 `ZTOCENTRY` 表，别按它校验。
+- **正式本切换流程（12-23 跑通）**：退出 MN → 备份主库 + uistatus + JSON + Zotero 附件（`~/Documents/学习站同步备份/20261223-1435-native-toc/`）→ `python3 scripts/mn_build.py --slug <slug> --out /tmp/.../<slug>-native.marginnotes`（默认不写目录，只有卡片 + 名词解释/简答题/物质子脑图根）→ `open -a "MarginNote 5" <快照>` 得新本（新 ZTOPICID）→ 验证新本后退出 MN，SQL 删旧同书本（ZBOOKNOTE by 旧 ZTOPICID + ZTOPIC + `mindbooks_uistatus.mdb` plist 里含旧 topic UUID 的键值对；`/tmp/scriber_20261223/native/clean_old_topic.py <旧UUID> <label>`）→ 重开 MN → 在 MN 里点一次原生「转化成脑图」。
+- **两种落点**：口腔重建后停在主脑图，MN 新建 4096 根，1543 节点全部正确（16 个一级章、层级 16/126/324/609/468，DFS 顺序与 PDF 书签完全一致）。**若当前停在某个子脑图**（牙科停在「物质」），MN 不建新根，而是把 21 个章节点 `ZMINDLINKS` 直接混进「物质」根、`bookGroupNotes.noteid` 指向「物质」根、目录节点 `ZZINDEX=16384`（不是 20480）。修复（退出 MN、备份后 SQL，见 `native/oral` 同法）：新建根 `ZTYPE=256,ZZINDEX=4096,ZNOTETITLE=PDF stem,Z_OPT=3,ZHIGHLIGHT_STYLE='mbooks-annotation2',ZRECOGNIZE_TEXT='{"mapConfig":{"layoutMode":100}}'`；把章节点从物质根 `ZMINDLINKS` 移出、按原顺序挂新根；物质根只留 83 张物质卡；`bookGroupNotes[md5].noteid` 改新根；`ZTOPIC.ZMINDLINKS` 追加新根；`Z_PRIMARYKEY.Z_MAX` 跟到新最大 PK；`integrity_check`；重开 MN 的脑图应显示 新根→21 章。修复后目录节点保持 `ZZINDEX=16384` 即可（MN 认父子结构）。
+- **watcher 判目录必须加条件**：`ZTYPE==6` 一码两用（旧版物质卡也曾是 `ZTYPE=6`、无 `ZSTARTPAGE`、annotation22），所以 `toc_nids = {ZTYPE==6 且 ZSTARTPAGE is not None}`；`ZZINDEX` 16384/20480 都接受，别锁 20480。顶层节点的 parent 是目录根 note（4096），非目录节点但会被当卡，须在输出时置 `parent=None`（`if pid in toc_roots: pid=None`）；toc 顺序取父节点 `ZMINDLINKS` 顺序。`toc_roots` 同时用于排除该根不进 nodes/cards。
+- **验证**：口腔 1543/1543 全一致（title/level/page 多重集与 DFS 序列）；牙科 474 对 473（多重集差 1 条末尾分号：MN 存 `调配,尸呐`，PDF 书签 `调配,尸呐;`）——MN 对书签标题会去尾分号，别当丢条。`build_from_mn` 对原生 JSON 的 roundtrip 已测：口腔 2010 notes（1543 目录+467 组/卡/解释，大小 4665344）、牙科 1187 notes（474+713，大小 3940352），与写回快照一致；快照根 = 4096 根 + 组根（口腔 2 组：名词解释 `0x08000001`、简答题 `0x08000002`；牙科 3 组含物质），`toc` 节点 index 20480。
+- **返校**：`mn_sync_watch.py --once` 后 JSON（口腔 1543/232/232 md5 `560a1946…`，牙科 474/396/313 md5 `8656bd84…`）、Zotero 附件（2F2DKQUQ / 9FXTY7VQ 同 md5）、WebDAV zip 同步；网站 API `/study/api/mn/<slug>` 即新树（口腔首 第一章 绪论、末 彩图；牙科首 第一章修复材料的范围和历史、末 印模托盘及记录基托）。详见调研报告 §29。
+- 点击工具：`/tmp/scriber_20261223/click2 x y`（Swift CGEvent 先 mouseMoved 再 down/up，逻辑坐标；窗口 (448,76) 偏移）；`osascript` 的 System Events 键盘/粘贴在此环境不可靠。
 ## 物质卡（材料化学）：网站 tab + MN「物质」子脑图（2026-12-23 实测）
 
 - **数据源**：`~/Documents/学习记录/二组/牙科材料学学习站/materials-cards.json`（20 张，键：name_zh/abbrev/category/summary/in_book_usage/book_chapters/book_pages_printed/pdf_pages/identifiers/properties/images/mechanism/related_terms/sources；卡里**没有** name_en，需从 `materials-candidates.json` 按 id 合入）。

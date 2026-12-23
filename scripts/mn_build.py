@@ -48,6 +48,13 @@ STYLE_DEFAULT = 'mbooks-annotation2f'
 STYLE_TERM = 'mbooks-annotation20'
 # 物质卡：Light Blue（颜色索引 3 → 十六进制 2），与名词/解释黄卡(20)、简答紫卡(2f) 区分
 STYLE_MATERIAL = 'mbooks-annotation22'
+# MN 原生「目录 → 转化成脑图」生成的节点：根 note（标题=文档名、ZZINDEX=4096）+
+# 目录节点（ZTYPE=6、ZZINDEX=20480，父子关系写在 ZMINDLINKS；样式由 MN 自己给）
+TOC_ROOT_ZZINDEX = 4096
+TOC_NODE_ZZINDEX = 20480
+TOC_NODE_TYPE = 6
+TOC_ROOT_STYLE = 'mbooks-annotation2'
+TOC_ROOT_RECOGNIZE = '{"mapConfig":{"layoutMode":100}}'
 # MN5 子脑图根：ZBOOKNOTE.ZZINDEX 带 0x08000000 (134217728) 位（Prober 从
 # WebViewerKernel 前端源码 kt(o,Eo) 反出，本地小库导入实测：菜单「主脑图」下拉
 # 出现「名词解释」，子卡自动带 ZCHILDMAPNOTEID）。目录章节根不加此位。
@@ -356,15 +363,17 @@ class Builder:
         self.tpl = dict(zip(self.cols, row)) if row else {}
         self.pk = 0
         self.notes = []  # (id, parent_id)
+        self.keep_index = set()  # 不参与 finish_links 的 ZZINDEX 重排（原生目录根/节点）
 
     def add(self, title, body='', page=None, parent=None, index=0, style=None,
-            highlight=None, startpos=None, endpos=None, note_id=None):
+            highlight=None, startpos=None, endpos=None, note_id=None,
+            ztype=256, keep_index=False, recognize_text=None):
         self.pk += 1
         note_id = str(note_id or '').strip().upper() or str(uuid.uuid4()).upper()
         d = {c: None for c in self.cols}
         d.update({
             'Z_PK': self.pk, 'Z_ENT': NOTE_ENT, 'Z_OPT': 1,
-            'ZTYPE': 256, 'ZNOTEID': note_id, 'ZTOPICID': self.tid,
+            'ZTYPE': ztype, 'ZNOTEID': note_id, 'ZTOPICID': self.tid,
             'ZNOTETITLE': (title or '')[:300], 'ZHIGHLIGHT_TEXT': (highlight if highlight is not None else (body or '')),
             # MN 导入器要求 ZBOOKMD5 等结构字段非空，否则只导入 topic、丢掉全部 notes
             'ZNOTES_TEXT': body or '', 'ZCHILDMAPNOTEID': '', 'ZGROUPNOTEID': None,
@@ -379,8 +388,12 @@ class Builder:
         if startpos and endpos:
             d['ZSTARTPOS'], d['ZENDPOS'] = startpos, endpos
         d['ZMINDPOS'] = ';;;900.000000,0.000000'
+        if recognize_text:
+            d['ZRECOGNIZE_TEXT'] = recognize_text
         insert_row(self.conn, 'ZBOOKNOTE', d)
         self.notes.append((note_id, parent))
+        if keep_index:
+            self.keep_index.add(note_id)
         return note_id
 
     def finish_links(self):
@@ -393,6 +406,8 @@ class Builder:
         # MN 导入器对 ZZINDEX >= 1024 的节点会丢弃 ZMINDLINKS（实测 1024 起丢层级），
         # 给所有「有子节点」的节点分配 1..K 的小序号，保证父子关系完整。
         for i, pid in enumerate(children.keys(), 1):
+            if pid in self.keep_index:
+                continue  # 原生目录根 4096 / 节点 20480 由 MN 约定，不能重排
             self.conn.execute('update ZBOOKNOTE set ZZINDEX=? where ZNOTEID=?', (i, pid))
 
 
@@ -530,7 +545,7 @@ def _add_explain_note(b, card_nid, item_title, a, loc, page_hint, index, note_id
                  highlight=(a[:300] or None), note_id=note_id)
 
 
-def build(slug, out, max_nodes=0, max_cards=0):
+def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True):
     cfg = BOOKS[slug]
     if not TEMPLATE.exists():
         sys.exit(f'template not found: {TEMPLATE}')
@@ -541,7 +556,6 @@ def build(slug, out, max_nodes=0, max_cards=0):
     locator = PdfLocator(pdf_info['path']) if pdf_info else None
     conn = sqlite3.connect(out)
     b = Builder(conn, new_topic(conn, cfg['title']), pdf_info['md5long'] if pdf_info else None)
-    toc = json.loads(Path(cfg['toc']).read_text(encoding='utf-8'))
     counter = 0
 
     def walk(nodes, parent=None):
@@ -558,7 +572,10 @@ def build(slug, out, max_nodes=0, max_cards=0):
                         startpos=r.get('start'), endpos=r.get('end'))
             walk(n.get('children') or [], nid)
 
-    walk(toc.get('chapters') or [])
+    if not skip_toc:
+        # 旧模式：手写目录节点（与 MN 原生「转化成脑图」目录树不兼容，会重复）
+        toc = json.loads(Path(cfg['toc']).read_text(encoding='utf-8'))
+        walk(toc.get('chapters') or [])
     n_nodes = counter
     quiz = json.loads(Path(cfg['quiz']).read_text(encoding='utf-8')) if Path(cfg['quiz']).exists() else []
     n_cards = 0
@@ -669,6 +686,13 @@ def build_from_mn(slug, mn_json_path, out, title=None):
     counter = 0
     idmap = {}
     group_root_ids = {}
+    native_toc = any(int(n.get('type') or 0) == TOC_NODE_TYPE for n in nodes)
+    toc_root_nid = None
+    if native_toc:
+        # 原生目录快照：合成 MN 的目录根 note（标题=PDF 文档名），目录节点以 ZTYPE=6 挂其下
+        toc_root_nid = b.add(Path(cfg['pdf']).stem if cfg.get('pdf') else cfg['title'], '', None, None,
+                             TOC_ROOT_ZZINDEX, style=TOC_ROOT_STYLE, ztype=256,
+                             keep_index=True, recognize_text=TOC_ROOT_RECOGNIZE)
 
     def walk(lst, parent=None):
         nonlocal counter
@@ -676,13 +700,18 @@ def build_from_mn(slug, mn_json_path, out, title=None):
             counter += 1
             page = n.get('page')
             title = n.get('title', '')
+            ztype = int(n.get('type') or 0) or 256
+            is_toc = ztype == TOC_NODE_TYPE
+            par = parent if parent is not None else (toc_root_nid if is_toc else None)
             cands = [n.get('highlight'), title]
             r = _locate_for_page(locator, page, [c for c in cands if c], highlight=n.get('highlight') or title)
-            nid = b.add(title, '', page, parent, counter,
+            nid = b.add(title, '', page, par,
+                        TOC_NODE_ZZINDEX if is_toc else counter,
+                        ztype=ztype, keep_index=is_toc,
                         highlight=(r['highlight'] if r.get('start') else n.get('highlight') or None),
                         startpos=r.get('start'), endpos=r.get('end'))
             idmap[str(n.get('id'))] = nid
-            if not (n.get('parent') or '') and n.get('title') in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE, MATERIAL_ROOT_TITLE):
+            if not (n.get('parent') or '') and par is None and n.get('title') in (TERM_ROOT_TITLE, SHORT_ROOT_TITLE, MATERIAL_ROOT_TITLE):
                 group_root_ids.setdefault(n.get('title'), nid)
             walk(children.get(str(n.get('id')), []), nid)
 
@@ -762,12 +791,14 @@ def main():
     ap.add_argument('--max-nodes', type=int, default=0)
     ap.add_argument('--max-cards', type=int, default=0)
     ap.add_argument('--from-mn', default=None, help='从 mn-sync JSON 重建快照（不重建题目）')
+    ap.add_argument('--with-toc', action='store_true',
+                    help='旧模式：手写目录节点；默认不写目录节点，由 MN 原生「转化成脑图」从 PDF 书签生成')
     a = ap.parse_args()
     if a.from_mn:
         st = build_from_mn(a.slug, a.from_mn, a.out)
         print(f'built from mn {a.out}: nodes={st["nodes"]} cards={st["cards"]} size={st["size"]}')
     else:
-        build(a.slug, a.out, a.max_nodes, a.max_cards)
+        build(a.slug, a.out, a.max_nodes, a.max_cards, skip_toc=not a.with_toc)
 
 
 if __name__ == '__main__':
