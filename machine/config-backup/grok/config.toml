@@ -1,0 +1,11 @@
+[models]
+default = "grok-4.6"
+session_summary = "grok-4.6"
+
+[model."grok-4.6"]
+model = "grok-4.6"
+base_url = "https://api.sbbbbbbbbb.xyz/v1"
+name = "grok4.6"
+api_key = "<REDACTED:GROK_API_KEY>"
+api_backend = "responses"
+context_window = 500000

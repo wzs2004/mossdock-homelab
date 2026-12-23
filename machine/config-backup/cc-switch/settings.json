@@ -1,0 +1,100 @@
+{
+  "showInTray": true,
+  "minimizeToTrayOnClose": true,
+  "useAppWindowControls": false,
+  "enableClaudePluginIntegration": false,
+  "copilotVscode": {
+    "enabled": false,
+    "targets": []
+  },
+  "skipClaudeOnboarding": false,
+  "launchOnStartup": true,
+  "silentStartup": true,
+  "lightweightMode": false,
+  "enableLocalProxy": false,
+  "enableStackMode": false,
+  "usageConfirmed": true,
+  "sessionAutoSyncEnabled": true,
+  "sessionContentSearchEnabled": false,
+  "enableFailoverToggle": false,
+  "showProfileSwitcher": false,
+  "showProviderSearch": true,
+  "checkToolUpdatesOnStartup": true,
+  "autoUpdateEnabled": false,
+  "nativeTrayMenu": false,
+  "preserveCodexOfficialAuthOnSwitch": false,
+  "codexQuotaProtection": {
+    "enabled": true,
+    "fiveHourThreshold": 95,
+    "weeklyThreshold": 98
+  },
+  "codexProxyWithoutOfficialLogin": false,
+  "unifyCodexSessionHistory": false,
+  "codexStackClassicTools": true,
+  "firstRunNoticeConfirmed": true,
+  "onboardingTourSeen": true,
+  "newLayoutNoticeConfirmed": true,
+  "whatsNewSeenVersion": "4.0.52",
+  "language": "zh",
+  "visibleApps": {
+    "claude": false,
+    "claude-desktop": false,
+    "codex": true,
+    "gemini": false,
+    "grokbuild": false,
+    "opencode": false,
+    "openclaw": false,
+    "hermes": false,
+    "pi": false,
+    "omp": false,
+    "mcode": false,
+    "kimi": false,
+    "dsh": true,
+    "agy": false,
+    "copilot": false,
+    "workbuddy": false,
+    "codebuddy": false,
+    "zcode": false,
+    "qoder": false
+  },
+  "currentProviderCodex": "codex-official",
+  "currentProviderOpencode": "opencode-free",
+  "skillSyncMethod": "auto",
+  "skillStorageLocation": "cc_switch",
+  "webdavSync": {
+    "enabled": true,
+    "autoSync": true,
+    "baseUrl": "https://dav6.mossdock.autos",
+    "username": "root",
+    "password": "<REDACTED:CC_SWITCH_PASSWORD>",
+    "remoteRoot": "cc-switch-sync",
+    "profile": "default",
+    "encryptionKey": "",
+    "status": {
+      "lastSyncAt": 1797088416,
+      "lastRemoteEtag": "\"18f08a6499a64000215\"",
+      "lastLocalManifestHash": "<REDACTED>",
+      "lastRemoteManifestHash": "<REDACTED>"
+    }
+  },
+  "localMigrations": {
+    "codexThirdPartyHistoryProviderBucketV1": {
+      "completedAt": "2026-10-19T11:50:19.953524+00:00",
+      "targetProviderId": "custom",
+      "migratedJsonlFiles": 0,
+      "migratedStateRows": 0,
+      "scannedHistoryFiles": true
+    },
+    "codexProviderTemplateV1": {
+      "completedAt": "2026-10-19T11:50:19.953843+00:00"
+    },
+    "codexLegacyOfficialHistoryBucketV1": {
+      "completedAt": "2026-10-19T11:50:19.954230+00:00",
+      "targetProviderId": "openai",
+      "migratedJsonlFiles": 0,
+      "migratedStateRows": 0,
+      "codexConfigDir": "/Users/a997/.codex"
+    },
+    "codexQuotaProtectionDefaultOnV1": true
+  }
+}

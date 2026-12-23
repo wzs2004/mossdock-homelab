@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>LANG</key>
+		<string>en_US.UTF-8</string>
+		<key>PYTHONUNBUFFERED</key>
+		<string>1</string>
+	</dict>
+	<key>Label</key>
+	<string>local.economist.learning.weekly</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/python3</string>
+		<string>/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/economist_learning.py</string>
+		<string>free</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/data/logs/weekly.err.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/data/logs/weekly.log</string>
+	<key>StartInterval</key>
+	<integer>259200</integer>
+	<key>WorkingDirectory</key>
+	<string>/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist</string>
+</dict>
+</plist>

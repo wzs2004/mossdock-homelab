@@ -1,0 +1,121 @@
+notify = ["/Users/a997/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient", "turn-ended"]
+approval_policy = "never"
+approvals_reviewer = "user"
+sandbox_mode = "danger-full-access"
+experimental_realtime_webrtc_call_base_url = "https://chatgpt.com/backend-api/codex"
+openai_base_url = "http://127.0.0.1:15721/v1"
+model = "deepseek-v4.1-flash"
+model_reasoning_effort = "high"
+model_catalog_json = "/Users/a997/.codex/cc-switch-model-catalog.json"
+[desktop]
+followUpQueueMode = "steer"
+conversationDetailMode = "STEPS_PROSE"
+sansFontSize = 14
+codeFontSize = 13
+ambient-suggestions-enabled = false
+keepRemoteControlAwakeWhilePluggedIn = true
+preventSleepWhileRunning = true
+autoArchiveAfterDays = 7
+show-context-window-usage = true
+
+[model_providers.custom]
+name = "custom"
+base_url = "http://127.0.0.1:15721/v1"
+wire_api = "responses"
+experimental_bearer_token = "<REDACTED:CODEX_EXPERIMENTAL_BEARER_TOKEN>"
+
+[marketplaces.openai-bundled]
+source_type = "local"
+source = "/Users/a997/.codex/.tmp/bundled-marketplaces/openai-bundled"
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = "/Users/a997/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
+
+[plugins."codex-app-tools@openai-bundled"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[plugins."unified-computer-use@openai-bundled"]
+enabled = true
+
+[plugins."chrome@openai-bundled"]
+enabled = true
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."computer-use@openai-bundled"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true
+
+[mcp_servers.node_repl]
+command = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl"
+startup_timeout_sec = 120
+
+[mcp_servers.node_repl.env]
+BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab"
+BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
+BROWSER_USE_CODEX_APP_VERSION = "26.917.71314"
+BROWSER_USE_TINYSKY_ENABLED = "1"
+CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex"
+CODEX_HOME = "/Users/a997/.codex"
+NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
+NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = "/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_PATH = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node"
+NODE_REPL_TRUSTED_CODE_PATHS = "/Users/a997/.codex:/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/a997/.codex/plugins/cache/openai-bundled/browser/26.917.71314/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+SKY_CUA_SERVICE_PATH = "/Users/a997/.codex/computer-use/Codex Computer Use.app"
+
+[mcp_servers.115-desktop]
+url = "http://127.0.0.1:11502/mcp"
+
+[mcp_servers.computer-use]
+command = "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"
+args = ["mcp"]
+cwd = "."
+enabled = false
+
+[mcp_servers.zotero-mcp]
+url = "http://127.0.0.1:23120/mcp"
+
+[mcp_servers.zotero-mcp.http_headers]
+Content-Type = "application/json"
+
+[features]
+multi_agent = true # Managed by codex-chatgpt-web: enables routed Web subagents.
+multi_agent_v2 = false # Managed by codex-chatgpt-web: keeps routed Web subagent payloads readable.
+
+[agents]
+max_depth = 2 # Managed by codex-chatgpt-web: allows nested routed Web subagents in Compatibility V1.
+
+# Managed by codex-chatgpt-web: release the exact Responses request when its Codex turn is interrupted.
+[[hooks.Interrupt]]
+
+[[hooks.Interrupt.hooks]]
+type = "command"
+command = "'/Users/a997/.codex-chatgpt-web/versions/6.1.18-darwin-arm64/runtime/bun' '/Users/a997/.codex-chatgpt-web/versions/6.1.18-darwin-arm64/app/cli.js' '--home' '/Users/a997/.codex-chatgpt-web' 'hook' 'interrupt'"
+timeout = 3
+
+[hooks.state."/Users/a997/.codex/config.toml:interrupt:0:0"]
+trusted_hash = "sha256:<REDACTED>"
+# End codex-chatgpt-web interrupt lifecycle hook.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.mossdock.ipv6-maintenance</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/zsh</string>
+		<string>/Users/a997/Library/Application Support/Mossdock IPv6/maintenance.sh</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/a997/Library/Application Support/Mossdock IPv6/maintenance.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/a997/Library/Application Support/Mossdock IPv6/maintenance.log</string>
+	<key>StartInterval</key>
+	<integer>900</integer>
+	<key>WorkingDirectory</key>
+	<string>/Users/a997/Library/Application Support/Mossdock IPv6</string>
+</dict>
+</plist>

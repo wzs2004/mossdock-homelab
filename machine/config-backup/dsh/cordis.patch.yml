@@ -1,0 +1,121 @@
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: cc-switch-open-code-go
+    model: deepseek-v4.1-flash
+    reasoningEffort: high
+- id: ui-settings-account
+  name: '@deepseek-ai/dsh-client-ui-settings-account'
+  config:
+    version: 1
+    step: done
+    purpose: null
+    process: standard
+    completion: skipped
+    usage: compact
+    developerTools: false
+- id: ui-chat
+  name: '@deepseek-ai/dsh-client-ui-chat'
+  config:
+    transcriptView: standard
+    performanceUsage: compact
+- id: ui-settings
+  name: '@deepseek-ai/dsh-client-ui-settings'
+  config:
+    enabled: true
+- id: permission
+  name: '@deepseek-ai/dsh-permission-presets'
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+    defaultPreset: danger-full-access
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      cc-switch-open-code-go:
+        models:
+        - id: deepseek-v4.1-flash
+          name: DeepSeek V4.1 Flash
+          contextWindow: 1000000
+          maxTokens: 384000
+          input:
+          - text
+          - image
+          reasoningEfforts:
+            high: high
+            max: max
+          compat:
+            supportsStore: false
+            supportsDeveloperRole: false
+            maxTokensField: max_tokens
+            requiresReasoningContentOnAssistantMessages: true
+            thinkingFormat: deepseek
+        - id: hy4-flash
+          name: Hy4 flash
+          contextWindow: 1048576
+          maxTokens: 65536
+          reasoningEfforts:
+            low: low
+            medium: medium
+            high: high
+        - id: mimo-v2.6-flash
+          name: MiMo V2.6 Flash
+          contextWindow: 1048576
+          maxTokens: 131072
+          input:
+          - text
+          - image
+          reasoningEfforts:
+            low: low
+            high: high
+        - id: deepseek-v4.1-flash-fast
+          name: DeepSeek V4.1 Flash Fast
+          contextWindow: 1000000
+          maxTokens: 384000
+          input:
+          - text
+          - image
+          reasoningEfforts:
+            high: high
+            max: max
+        api: openai-completions
+        displayName: OpenCode Go
+        baseURL: https://opencode.ai/zen/go/v1
+        apiKeyEnv: CC_SWITCH_DSH_CC_SWITCH_OPEN_CODE_GO
+        headers:
+          x-opencode-session: <REDACTED:DSH_X_OPENCODE_SESSION>
+        compat:
+          supportsDeveloperRole: false
+          supportsStore: false
+          maxTokensField: max_tokens
+          requiresReasoningContentOnAssistantMessages: true
+- id: web
+  name: '@deepseek-ai/dsh-web'
+  config:
+    fetchProvider: fs-quality-fetch
+    searchProvider: ddg
+- id: zotero
+  name: dsh-zotero
+  config:
+    writeEnabled: true
+- id: agent-preset-registry
+  name: '@deepseek-ai/dsh-agent-preset-registry'
+  config:
+    default: standard
+    selectedDefault: ptc
+- id: plugin-market
+  name: '@deepseek-ai/dsh-plugin-market'
+  config:
+    indexes:
+    - https://dshopen.org/index.json
+- id: better-sidebar
+  disabled: false

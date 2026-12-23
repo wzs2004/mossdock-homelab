@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>DYLD_LIBRARY_PATH</key>
+		<string>/Users/a997/Library/Application Support/audiobookshelf-native-asr/lib</string>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>local.audiobookshelf.native-asr</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/python3</string>
+		<string>-u</string>
+		<string>/Users/a997/Library/Application Support/audiobookshelf-native-asr/native_asr.py</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/a997/Library/Application Support/audiobookshelf-native-asr/service.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/a997/Library/Application Support/audiobookshelf-native-asr/service.log</string>
+	<key>WorkingDirectory</key>
+	<string>/Users/a997/Library/Application Support/audiobookshelf-native-asr</string>
+</dict>
+</plist>

@@ -6,6 +6,13 @@
 - 换域名：改一处 `site.json`，一条命令重新生成所有配置
 - 换电脑：照 `docs/DEPLOY_NEW_MACHINE.md` 从零拉起
 - 给 AI：先读 [AGENTS.md](AGENTS.md)
+- **换新 Mac / 全机交接：先读 [AI_START_HERE.md](AI_START_HERE.md)** —— 一句话交给 AI：
+  「读 ~/mossdock-homelab/AI_START_HERE.md，然后照它部署这台电脑。」
+
+> 2026-12-23 已把旧 Mac 的 AI 聊天史（DSH 493 个会话、Codex 65 个 rollout）挖成总结，
+> 本机清单/配置备份/恢复矩阵/工作流目录一并入库：
+> [机器盘点](docs/MACHINE_INVENTORY.md) · [恢复矩阵](docs/RESTORE_MATRIX.md) ·
+> [AI 历史](docs/AI_HISTORY_DSH.md) · [工作流目录](docs/WORKFLOW_CATALOG.md) · [配置备份](docs/CONFIG_BACKUP.md)。
 
 ## 快速开始（现有机器）
 
@@ -25,6 +32,10 @@ cd ~/mossdock-homelab && bash install/bootstrap.sh
 会检查 Docker/Python、生成本机密钥（`site.local.json`）、渲染配置，并把 `agent/` 里的
 DSH 全局协议与技能装到 `~/.dsh`、`~/.agents`。之后按 [docs/SECRETS.md](docs/SECRETS.md) 填密钥、
 [docs/BACKUP.md](docs/BACKUP.md) 恢复数据，最后 `bash scripts/deploy.sh`。
+
+**全机交接（不只是 homelab 服务）**：上面这条跑完后，读 [AI_START_HERE.md](AI_START_HERE.md)：
+按 [docs/CONFIG_BACKUP.md](docs/CONFIG_BACKUP.md) 还原本机 AI 配置，按
+[docs/RESTORE_MATRIX.md](docs/RESTORE_MATRIX.md) 判断哪些数据在 NAS 要拷回来、哪些只能手动。
 
 ## 换域名
 

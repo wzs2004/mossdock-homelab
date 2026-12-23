@@ -1,0 +1,4 @@
+# npm -g --depth=0（只列名字和版本）
+
+@deepseek-ai/dsh	0.2.2-rc.5
+@openai/codex	0.171.0

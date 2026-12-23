@@ -1,0 +1,36 @@
+# /Applications 与 ~/Applications 的顶层条目（不含版本）
+
+## /Applications
+.DS_Store
+.localized
+115-Desktop.app/
+115生活.app/
+CC Switch.app/
+ChatGPT.app/
+Clash Verge.app/
+CleanMyMac_5.app/
+CloudDrive.app/
+Codex Web GPT.app/
+DeepSeek Harness.app/
+Docker.app/
+Google Chrome.app/
+iSecSP.app/
+MarginNote 5.app/
+MediaCenter.app/
+OpenCode.app/
+Safari.app/
+SecureBrowser.app/
+Steam++.app/
+Utilities/
+UURemote.app/
+WebCodex Desktop.app/
+Zotero.app/
+自由猫.app/
+
+## ~/Applications
+.localized
+abs-lr-cft-download/
+Chrome Apps.localized/
+Google Chrome for Testing.app/
+打开 Audiobookshelf-Language Reactor.command
+清理 Tailscale 残留.command

@@ -1,0 +1,19 @@
+# Python 顶层包（pip list --not-required --format=freeze）
+
+cmake==4.4.4
+future==0.18.2
+genanki==0.13.1
+macholib==1.15.2
+openpyxl==3.1.5
+pip==21.2.4
+pycryptodome==4.4.0
+PyMuPDF==1.26.5
+PyNaCl==1.6.2
+pypdf==6.21.4
+python-docx==1.2.0
+python-pptx==1.0.2
+requests==2.32.5
+setuptools==58.0.4
+six==1.15.0
+websocket-client==1.9.0
+wheel==0.37.0

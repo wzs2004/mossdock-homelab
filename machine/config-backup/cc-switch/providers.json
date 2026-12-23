@@ -1,0 +1,641 @@
+{
+  "source": "~/.cc-switch/cc-switch.db → table providers (rows redacted; derived base_urls/models)",
+  "note": "settings_config 与 meta 中的敏感值已替换为 <REDACTED:...> 占位符。原数据库文件未复制。",
+  "rows": 13,
+  "providers": [
+    {
+      "id": "myclaude-1792590084378",
+      "app_type": "claude",
+      "name": "My Claude",
+      "settings_config": {
+        "env": {
+          "ANTHROPIC_AUTH_TOKEN": "<REDACTED:CC_SWITCH_MYCLAUDE_1792590084378_ANTHROPIC_AUTH_TOKEN>",
+          "ANTHROPIC_BASE_URL": "https://api.sbbbbbbbbb.xyz",
+          "ANTHROPIC_MODEL": "claude-opus-4-8",
+          "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5-20251001",
+          "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
+          "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-8"
+        }
+      },
+      "website_url": "https://api.sbbbbbbbbb.xyz",
+      "category": null,
+      "created_at": null,
+      "sort_index": null,
+      "notes": null,
+      "icon": null,
+      "icon_color": null,
+      "meta": {
+        "commonConfigEnabled": true,
+        "usage_script": {
+          "enabled": true,
+          "language": "javascript",
+          "code": "({\n  request: {\n    url: \"{{baseUrl}}/v1/usage\",\n    method: \"GET\",\n    headers: {\n      \"Authorization\": <REDACTED:CC_SWITCH_MYCLAUDE_1792590084378_AUTHORIZATION>\n      \"Content-Type\": \"application/json\",\n      \"User-Agent\": \"cc-switch/1.0\"\n    }\n  },\n  extractor: function(response) {\n    var payload = response && response.data ? response.data : response;\n    if (!payload || !payload.subscription) {\n      return { isValid: false, invalidMessage: \"用量接口返回格式错误\" };\n    }\n    var quotaPerUnit = Number(payload.quota_per_unit || 500000);\n    var subscription = payload.subscription;\n    var cards = Array.isArray(subscription.subscriptions)\n      ? subscription.subscriptions\n      : [];\n    if (cards.length > 0) {\n      return cards.map(function(card) {\n        return {\n          planName: card.plan_title || \"订阅套餐\",\n          isValid: true,\n          total: card.unlimited ? -1 : Number(card.total || 0) / quotaPerUnit,\n          used: Number(card.used || 0) / quotaPerUnit,\n          remaining: card.unlimited ? undefined : Number(card.remaining || 0) / quotaPerUnit,\n          unit: \"USD\",\n          extra: card.unlimited ? \"无限额度\" : \"\"\n        };\n      });\n    }\n    var wallet = payload.wallet || {};\n    return {\n      planName: \"钱包余额\",\n      isValid: true,\n      total: Number(wallet.total || 0) / quotaPerUnit,\n      used: Number(wallet.used || 0) / quotaPerUnit,\n      remaining: Number(wallet.remaining || 0) / quotaPerUnit,\n      unit: \"USD\"\n    };\n  }\n})",
+          "timeout": 10,
+          "autoQueryInterval": 5
+        }
+      },
+      "is_current": 1,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://api.sbbbbbbbbb.xyz"
+      ],
+      "models": [
+        "claude-haiku-4-5-20251001",
+        "claude-opus-4-8",
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "id": "claude-official",
+      "app_type": "claude",
+      "name": "Claude Official",
+      "settings_config": {
+        "env": {}
+      },
+      "website_url": "https://www.anthropic.com/claude-code",
+      "category": "official",
+      "created_at": 1790078949305,
+      "sort_index": 0,
+      "notes": null,
+      "icon": "anthropic",
+      "icon_color": "#D4915D",
+      "meta": {},
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [],
+      "models": []
+    },
+    {
+      "id": "claude-desktop-official",
+      "app_type": "claude-desktop",
+      "name": "Claude Desktop Official",
+      "settings_config": {
+        "env": {}
+      },
+      "website_url": "https://claude.ai/download",
+      "category": "official",
+      "created_at": 1790078949305,
+      "sort_index": 0,
+      "notes": null,
+      "icon": "anthropic",
+      "icon_color": "#D4915D",
+      "meta": {},
+      "is_current": 1,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [],
+      "models": []
+    },
+    {
+      "id": "628de5c7-ea43-4831-8bc4-063af0701cc1",
+      "app_type": "codex",
+      "name": "OpenCode Go",
+      "settings_config": {
+        "auth": {
+          "OPENAI_API_KEY": "<REDACTED:CC_SWITCH_628_DE5_C7_EA43_4831_8_BC4_063_AF0701_CC1_OPENAI_API_KEY>"
+        },
+        "config": "model = \"deepseek-v4.1-flash\"\nmodel_reasoning_effort = \"high\"\nmodel_provider = \"custom\"\n\n[model_providers]\n\n[model_providers.custom]\nname = \"opencode_go\"\nbase_url = \"https://opencode.ai/zen/go/v1\"\nwire_api = \"responses\"\nrequires_openai_auth = true\n",
+        "modelCatalog": {
+          "models": [
+            {
+              "model": "deepseek-v4.1-flash",
+              "displayName": "DeepSeek V4.1 Flash",
+              "contextWindow": 1048576,
+              "reasoningLevels": [
+                "low",
+                "high",
+                "max"
+              ]
+            }
+          ]
+        }
+      },
+      "website_url": "https://opencode.ai/go",
+      "category": "third_party",
+      "created_at": 1795097779152,
+      "sort_index": null,
+      "notes": null,
+      "icon": "opencode",
+      "icon_color": "#211E1E",
+      "meta": {
+        "commonConfigEnabled": true,
+        "usage_script": {
+          "enabled": true,
+          "language": "javascript",
+          "code": "",
+          "timeout": 10,
+          "templateType": "token_plan",
+          "autoQueryInterval": 5,
+          "codingPlanProvider": "opencode_go"
+        },
+        "endpointAutoSelect": true,
+        "apiFormat": "openai_chat",
+        "codexChatReasoning": {
+          "supportsThinking": true,
+          "supportsEffort": true,
+          "thinkingParam": "none",
+          "effortParam": "reasoning_effort",
+          "effortValueMode": "zen",
+          "outputFormat": "reasoning_content"
+        }
+      },
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://opencode.ai/zen/go/v1"
+      ],
+      "models": [
+        "deepseek-v4.1-flash"
+      ]
+    },
+    {
+      "id": "gpt-61-sol-1792410853708",
+      "app_type": "codex",
+      "name": "gpt-6.1-sol",
+      "settings_config": {
+        "auth": {
+          "OPENAI_API_KEY": "<REDACTED:CC_SWITCH_GPT_61_SOL_1792410853708_OPENAI_API_KEY>"
+        },
+        "config": "model_provider = \"custom\"\nmodel = \"gpt-6.1-sol\"\nmodel_reasoning_effort = \"high\"\ndisable_response_storage = true\n\n[model_providers.custom]\nname = \"gpt-6.1-sol\"\nbase_url = \"https://api.sbbbbbbbbb.xyz/v1\"\nwire_api = \"responses\"\nrequires_openai_auth = true\n"
+      },
+      "website_url": "https://api.sbbbbbbbbb.xyz",
+      "category": null,
+      "created_at": null,
+      "sort_index": null,
+      "notes": null,
+      "icon": null,
+      "icon_color": null,
+      "meta": {
+        "commonConfigEnabled": true,
+        "usage_script": {
+          "enabled": true,
+          "language": "javascript",
+          "code": "({\n  request: {\n    url: \"{{baseUrl}}/v1/usage\",\n    method: \"GET\",\n    headers: {\n      \"Authorization\": <REDACTED:CC_SWITCH_GPT_61_SOL_1792410853708_AUTHORIZATION>\n      \"Content-Type\": \"application/json\",\n      \"User-Agent\": \"cc-switch/1.0\"\n    }\n  },\n  extractor: function(response) {\n    var payload = response && response.data ? response.data : response;\n    if (!payload || !payload.subscription) {\n      return { isValid: false, invalidMessage: \"用量接口返回格式错误\" };\n    }\n    var quotaPerUnit = Number(payload.quota_per_unit || 500000);\n    var subscription = payload.subscription;\n    var cards = Array.isArray(subscription.subscriptions)\n      ? subscription.subscriptions\n      : [];\n    if (cards.length > 0) {\n      return cards.map(function(card) {\n        return {\n          planName: card.plan_title || \"订阅套餐\",\n          isValid: true,\n          total: card.unlimited ? -1 : Number(card.total || 0) / quotaPerUnit,\n          used: Number(card.used || 0) / quotaPerUnit,\n          remaining: card.unlimited ? undefined : Number(card.remaining || 0) / quotaPerUnit,\n          unit: \"USD\",\n          extra: card.unlimited ? \"无限额度\" : \"\"\n        };\n      });\n    }\n    var wallet = payload.wallet || {};\n    return {\n      planName: \"钱包余额\",\n      isValid: true,\n      total: Number(wallet.total || 0) / quotaPerUnit,\n      used: Number(wallet.used || 0) / quotaPerUnit,\n      remaining: Number(wallet.remaining || 0) / quotaPerUnit,\n      unit: \"USD\"\n    };\n  }\n})",
+          "timeout": 10,
+          "baseUrl": "https://api.sbbbbbbbbb.xyz",
+          "autoQueryInterval": 5
+        }
+      },
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://api.sbbbbbbbbb.xyz/v1"
+      ],
+      "models": [
+        "gpt-6.1-sol"
+      ]
+    },
+    {
+      "id": "codex-official",
+      "app_type": "codex",
+      "name": "OpenAI Official",
+      "settings_config": {
+        "auth": {},
+        "config": ""
+      },
+      "website_url": "https://chatgpt.com/codex",
+      "category": "official",
+      "created_at": 1790078949305,
+      "sort_index": 0,
+      "notes": null,
+      "icon": "openai",
+      "icon_color": "#00A67E",
+      "meta": {},
+      "is_current": 1,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [],
+      "models": []
+    },
+    {
+      "id": "cc-switch-open-code-go",
+      "app_type": "dsh",
+      "name": "OpenCode Go",
+      "settings_config": {
+        "models": {
+          "deepseek-v4.1-flash": {
+            "name": "DeepSeek V4.1 Flash",
+            "input": [
+              "text",
+              "image"
+            ],
+            "maxTokens": 384000,
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "maxTokensField": "max_tokens",
+              "requiresReasoningContentOnAssistantMessages": true,
+              "thinkingFormat": "deepseek"
+            },
+            "contextWindow": 1000000,
+            "reasoningEfforts": {
+              "off": null,
+              "high": "high",
+              "max": "max"
+            },
+            "id": "deepseek-v4.1-flash",
+            "limit": {
+              "context": 1000000,
+              "output": 384000
+            },
+            "reasoning": true,
+            "modalities": {
+              "input": [
+                "text",
+                "image"
+              ],
+              "output": [
+                "text"
+              ]
+            }
+          },
+          "beam-free": {
+            "name": "beam-free",
+            "maxTokens": 131072,
+            "input": [
+              "text"
+            ],
+            "reasoningEfforts": {
+              "off": null,
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            },
+            "id": "beam-free",
+            "contextWindow": 1048576,
+            "limit": {
+              "context": 1048576,
+              "output": 131072
+            },
+            "reasoning": true,
+            "modalities": {
+              "input": [
+                "text"
+              ],
+              "output": [
+                "text"
+              ]
+            }
+          },
+          "iceman-contributor-free": {
+            "name": "iceman-contributor-free",
+            "maxTokens": 131072,
+            "input": [
+              "text"
+            ],
+            "reasoningEfforts": {
+              "off": null,
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            },
+            "id": "iceman-contributor-free",
+            "contextWindow": 262144,
+            "limit": {
+              "context": 262144,
+              "output": 131072
+            },
+            "reasoning": true,
+            "modalities": {
+              "input": [
+                "text"
+              ],
+              "output": [
+                "text"
+              ]
+            }
+          },
+          "longcat-2.5-free": {
+            "name": "longcat-2.5-free",
+            "maxTokens": 262144,
+            "input": [
+              "text",
+              "image"
+            ],
+            "reasoningEfforts": {
+              "off": null,
+              "low": "low",
+              "medium": "medium",
+              "high": "high"
+            },
+            "id": "longcat-2.5-free",
+            "contextWindow": 1000000,
+            "limit": {
+              "context": 1000000,
+              "output": 262144
+            },
+            "reasoning": true,
+            "modalities": {
+              "input": [
+                "text",
+                "image"
+              ],
+              "output": [
+                "text"
+              ]
+            }
+          }
+        },
+        "api": "openai-completions",
+        "displayName": "OpenCode Go",
+        "baseURL": "https://opencode.ai/zen/go/v1",
+        "apiKeyEnv": "CC_SWITCH_DSH_CC_SWITCH_OPEN_CODE_GO",
+        "headers": {
+          "x-opencode-session": "<REDACTED:CC_SWITCH_OPEN_CODE_GO_X_OPENCODE_SESSION>"
+        },
+        "name": "OpenCode Go",
+        "options": {
+          "baseURL": "https://opencode.ai/zen/go/v1",
+          "apiKey": "<REDACTED:CC_SWITCH_OPEN_CODE_GO_API_KEY>",
+          "headers": {
+            "x-opencode-session": "<REDACTED:CC_SWITCH_OPEN_CODE_GO_X_OPENCODE_SESSION>"
+          }
+        }
+      },
+      "website_url": "https://opencode.ai/go",
+      "category": "third_party",
+      "created_at": 1794735612926,
+      "sort_index": null,
+      "notes": null,
+      "icon": "opencode",
+      "icon_color": "#211E1E",
+      "meta": {
+        "usage_script": {
+          "enabled": true,
+          "language": "javascript",
+          "code": "",
+          "timeout": 10,
+          "templateType": "token_plan",
+          "autoQueryInterval": 5,
+          "codingPlanProvider": "opencode_go"
+        },
+        "liveConfigManaged": true
+      },
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://opencode.ai/zen/go/v1"
+      ],
+      "models": [
+        "beam-free",
+        "deepseek-v4.1-flash",
+        "iceman-contributor-free",
+        "longcat-2.5-free"
+      ]
+    },
+    {
+      "id": "gemini-official",
+      "app_type": "gemini",
+      "name": "Google Official",
+      "settings_config": {
+        "env": {},
+        "config": {}
+      },
+      "website_url": "https://ai.google.dev/",
+      "category": "official",
+      "created_at": 1790078949305,
+      "sort_index": 0,
+      "notes": null,
+      "icon": "gemini",
+      "icon_color": "#4285F4",
+      "meta": {},
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [],
+      "models": []
+    },
+    {
+      "id": "grok46-1790314969588",
+      "app_type": "grokbuild",
+      "name": "grok4.6",
+      "settings_config": {
+        "config": "[models]\ndefault = \"grok-4.6\"\n\n[model.\"grok-4.6\"]\nmodel = \"grok-4.6\"\nbase_url = \"https://api.sbbbbbbbbb.xyz/v1\"\nname = \"grok4.6\"\napi_key = \"<REDACTED:CC_SWITCH_GROK46_1790314969588_API_KEY>\"\napi_backend = \"responses\"\ncontext_window = 500000\n"
+      },
+      "website_url": "https://api.sbbbbbbbbb.xyz",
+      "category": null,
+      "created_at": null,
+      "sort_index": null,
+      "notes": null,
+      "icon": null,
+      "icon_color": null,
+      "meta": {
+        "usage_script": {
+          "enabled": true,
+          "language": "javascript",
+          "code": "({\n  request: {\n    url: \"{{baseUrl}}/v1/usage\",\n    method: \"GET\",\n    headers: {\n      \"Authorization\": <REDACTED:CC_SWITCH_GROK46_1790314969588_AUTHORIZATION>\n      \"Content-Type\": \"application/json\",\n      \"User-Agent\": \"cc-switch/1.0\"\n    }\n  },\n  extractor: function(response) {\n    var payload = response && response.data ? response.data : response;\n    if (!payload || !payload.subscription) {\n      return { isValid: false, invalidMessage: \"用量接口返回格式错误\" };\n    }\n    var quotaPerUnit = Number(payload.quota_per_unit || 500000);\n    var subscription = payload.subscription;\n    var cards = Array.isArray(subscription.subscriptions)\n      ? subscription.subscriptions\n      : [];\n    if (cards.length > 0) {\n      return cards.map(function(card) {\n        return {\n          planName: card.plan_title || \"订阅套餐\",\n          isValid: true,\n          total: card.unlimited ? -1 : Number(card.total || 0) / quotaPerUnit,\n          used: Number(card.used || 0) / quotaPerUnit,\n          remaining: card.unlimited ? undefined : Number(card.remaining || 0) / quotaPerUnit,\n          unit: \"USD\",\n          extra: card.unlimited ? \"无限额度\" : \"\"\n        };\n      });\n    }\n    var wallet = payload.wallet || {};\n    return {\n      planName: \"钱包余额\",\n      isValid: true,\n      total: Number(wallet.total || 0) / quotaPerUnit,\n      used: Number(wallet.used || 0) / quotaPerUnit,\n      remaining: Number(wallet.remaining || 0) / quotaPerUnit,\n      unit: \"USD\"\n    };\n  }\n})",
+          "timeout": 10,
+          "baseUrl": "https://api.sbbbbbbbbb.xyz",
+          "autoQueryInterval": 5
+        }
+      },
+      "is_current": 1,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://api.sbbbbbbbbb.xyz/v1"
+      ],
+      "models": [
+        "grok-4.6"
+      ]
+    },
+    {
+      "id": "grokbuild-official",
+      "app_type": "grokbuild",
+      "name": "Grok Official",
+      "settings_config": {
+        "config": ""
+      },
+      "website_url": "https://x.ai/grok",
+      "category": "official",
+      "created_at": 1790078949305,
+      "sort_index": 0,
+      "notes": null,
+      "icon": "grok",
+      "icon_color": "currentColor",
+      "meta": {},
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [],
+      "models": []
+    },
+    {
+      "id": "grok",
+      "app_type": "opencode",
+      "name": "grok-4.7",
+      "settings_config": {
+        "npm": "@ai-sdk/openai-compatible",
+        "options": {
+          "baseURL": "https://api.sbbbbbbbbb.xyz",
+          "apiKey": "<REDACTED:CC_SWITCH_GROK_API_KEY>",
+          "setCacheKey": true
+        },
+        "models": {
+          "grok-4.7": {
+            "name": "grok-4.7",
+            "limit": {
+              "context": 500000,
+              "output": 500000
+            },
+            "modalities": {
+              "input": [
+                "text",
+                "image",
+                "pdf"
+              ],
+              "output": [
+                "text"
+              ]
+            },
+            "reasoning": true
+          }
+        }
+      },
+      "website_url": "https://api.sbbbbbbbbb.xyz",
+      "category": null,
+      "created_at": 1792411819035,
+      "sort_index": null,
+      "notes": null,
+      "icon": "grok",
+      "icon_color": "currentColor",
+      "meta": {
+        "endpointAutoSelect": true,
+        "liveConfigManaged": true
+      },
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://api.sbbbbbbbbb.xyz"
+      ],
+      "models": [
+        "grok-4.7"
+      ]
+    },
+    {
+      "id": "grokimage",
+      "app_type": "opencode",
+      "name": "grok-imagine-image-2.0",
+      "settings_config": {
+        "npm": "@ai-sdk/openai-compatible",
+        "options": {
+          "baseURL": "https://api.sbbbbbbbbb.xyz",
+          "apiKey": "<REDACTED:CC_SWITCH_GROKIMAGE_API_KEY>",
+          "setCacheKey": true
+        },
+        "models": {
+          "grok-imagine-image-2.0": {
+            "name": "grok-imagine-image-2.0"
+          }
+        }
+      },
+      "website_url": "https://api.sbbbbbbbbb.xyz",
+      "category": null,
+      "created_at": 1792411829342,
+      "sort_index": null,
+      "notes": null,
+      "icon": "grok",
+      "icon_color": "currentColor",
+      "meta": {
+        "endpointAutoSelect": true,
+        "liveConfigManaged": true
+      },
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://api.sbbbbbbbbb.xyz"
+      ],
+      "models": [
+        "grok-imagine-image-2.0"
+      ]
+    },
+    {
+      "id": "opencode-free",
+      "app_type": "opencode",
+      "name": "OpenCode",
+      "settings_config": {
+        "npm": "@ai-sdk/openai-compatible",
+        "name": "OpenCode",
+        "options": {
+          "baseURL": "https://opencode.ai/inference/openai/v1",
+          "apiKey": ""
+        },
+        "models": {
+          "deepseek-v4.1-flash-free": {
+            "name": "DeepSeek V4.1 Flash Free",
+            "reasoning": true,
+            "limit": {
+              "context": 200000,
+              "output": 32000
+            }
+          }
+        }
+      },
+      "website_url": null,
+      "category": null,
+      "created_at": null,
+      "sort_index": null,
+      "notes": null,
+      "icon": null,
+      "icon_color": null,
+      "meta": {
+        "liveConfigManaged": true
+      },
+      "is_current": 0,
+      "in_failover_queue": 0,
+      "cost_multiplier": "1.0",
+      "limit_daily_usd": null,
+      "limit_monthly_usd": null,
+      "provider_type": null,
+      "base_urls": [
+        "https://opencode.ai/inference/openai/v1"
+      ],
+      "models": [
+        "deepseek-v4.1-flash-free"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2175 @@
+{
+  "schema": "machine-inventory/v1",
+  "generated_at": "2026-12-23T22:26:00+08:00",
+  "generated_by": "Scout（研究一组主持），汇编自 Forge W11 / Sifter W12 实测证据，并用 Verifier W14 独立锚点复核",
+  "collection_window": {
+    "W11_forge": "2026-12-23T21:58:17+08:00 → 22:10:02+08:00",
+    "W12_sifter": "2026-12-23T21:49→21:53+08:00",
+    "W14_verifier": "2026-12-23T21:41:21→21:42:55+08:00",
+    "recheck": "2026-12-23T22:23:14+08:00"
+  },
+  "mode": "只读；未修改系统设置、未停改容器、未对 /Volumes/NAS 之外做破坏性操作；只写本工具输出与两份交付物。",
+  "scope": [
+    "①机器与磁盘",
+    "②用户数据",
+    "③应用与工具链",
+    "④Docker",
+    "⑤自动化",
+    "⑥代码仓库",
+    "⑦AI 工具配置",
+    "⑧照片/媒体",
+    "⑨迁移分类"
+  ],
+  "evidence_files": {
+    "forge": "/Users/a997/.dsh/bot/workspace/out2/machine-inventory/forge-evidence.json",
+    "sifter": "/Users/a997/.dsh/bot/workspace/out2/machine-inventory/sifter-evidence.json",
+    "verifier_anchors": "/Users/a997/.dsh/bot/workspace/out2/machine-inventory/verifier-anchors.json",
+    "verifier_checklist": "/Users/a997/.dsh/bot/workspace/out2/machine-inventory/verifier-checklist.md"
+  },
+  "source_policy": "每个事实 JSON 内标 source（measured/inferred/doc/unknown）；单位：du=KiB 块并按 1 KiB 换算 GiB；df -h 用 Gi/Ti；docker 用其打印的 SI 单位（GB/MB/kB）。",
+  "source_commands": {
+    "①机器与磁盘": [
+      "sw_vers",
+      "system_profiler SPHardwareDataType",
+      "df -h /",
+      "df -h /Volumes/NAS",
+      "df -k / /Volumes/NAS",
+      "mount | grep -i NAS",
+      "du -sk /Volumes/NAS/* /Volumes/NAS/Apps/*"
+    ],
+    "②用户数据": [
+      "du -sk ~/* ~/.[!.]*",
+      "python3 os.scandir(~)",
+      "du -sk ~/Documents/*",
+      "du -sk ~/Documents/Codex/*",
+      "du -sk ~/Zotero ~/Zotero/storage; ls | wc -l"
+    ],
+    "③应用与工具链": [
+      "ls /Applications | wc -l",
+      "ls ~/Applications",
+      "command -v brew",
+      "node -v; npm -v; python3 --version; git --version",
+      "npm ls -g --depth=0",
+      "pip list --format=freeze"
+    ],
+    "④Docker": [
+      "docker ps -a --format '{{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}'",
+      "docker ps -q | wc -l",
+      "docker ps -aq | wc -l",
+      "docker volume ls -q | wc -l",
+      "docker system df",
+      "docker compose ls -a",
+      "docker inspect <each> --format '{{json .Mounts}}'"
+    ],
+    "⑤自动化": [
+      "python3 plistlib.load(~/Library/LaunchAgents/*.plist)",
+      "ls ~/Library/LaunchAgents",
+      "ls /Library/LaunchDaemons",
+      "crontab -l"
+    ],
+    "⑥代码仓库": [
+      "find ~/Documents ~/Desktop ~/workspace -maxdepth 6 -type d -name .git",
+      "git -C <repo> remote -v; git status --porcelain; git rev-parse --abbrev-ref HEAD; git rev-list --count @{u}..HEAD",
+      "find ~/Documents ~/Desktop -maxdepth 5 -type d -name .git"
+    ],
+    "⑦AI工具配置": [
+      "python3 json.load(~/.dsh/profiles/desktop/package.json)",
+      "grep -c '^- id:' ~/.dsh/profiles/desktop/cordis.patch.yml",
+      "ls -la ~/.codex ~/.cc-switch ~/Library/Application Support/Claude-3p",
+      "du -sh ~/.codex ~/.cc-switch ~/Library/Application Support/Claude-3p ~/.codex-chatgpt-web"
+    ],
+    "⑧照片/媒体": [
+      "du -sh ~/Pictures ~/115网盘",
+      "mount | grep -iE '115|webdav|dav|nfs|smb'",
+      "ls /Volumes/NAS/Apps /Volumes/NAS/Apps/Immich /Volumes/NAS/Apps/Audiobookshelf /Volumes/NAS/WebDAV/media",
+      "sed -n '1,120p' /Volumes/NAS/Apps/README.md"
+    ],
+    "⑨迁移分类": [
+      "人工综合以上实测，按 A/B/C/D 判据逐项归类；判据见 migration.definitions"
+    ]
+  },
+  "facts": {
+    "①_machine_storage": {
+      "source": "measured",
+      "system": {
+        "os": "macOS 15.8",
+        "build": "24H23",
+        "arch": "arm64",
+        "model": "Mac mini",
+        "model_identifier": "Mac14,3",
+        "chip": "Apple M2",
+        "cpu": "8 cores (4P+4E)",
+        "memory": "8 GB",
+        "memory_bytes": 8589934592,
+        "user": "a997",
+        "hostname": "997deMac-mini.local",
+        "model_number": "MMFJ3CH/A"
+      },
+      "root_volume": {
+        "mount": "/",
+        "size": "228Gi",
+        "used": "19Gi",
+        "avail": "24Gi",
+        "use": "45%",
+        "note": "Verifier 21:41 df -h 读数；Forge 22:03 读数为 19Gi/23Gi/46%"
+      },
+      "data_volume": {
+        "mount": "/System/Volumes/Data",
+        "size": "228Gi",
+        "used": "158Gi",
+        "avail": "23Gi",
+        "use": "88%",
+        "container_total_bytes": 245107195904,
+        "container_free_bytes": 24380293120
+      },
+      "nas": {
+        "mount": "/Volumes/NAS",
+        "device": "/dev/disk5s1",
+        "fs": "apfs",
+        "mount_options": "local,nodev,nosuid,journaled,noowners",
+        "df_measurements": [
+          {
+            "time": "2026-12-23T21:41:21+08:00",
+            "source": "Verifier",
+            "size": "2.7Ti",
+            "used": "229Gi",
+            "avail": "2.5Ti",
+            "use": "9%"
+          },
+          {
+            "time": "2026-12-23T21:58:17+08:00",
+            "source": "Forge",
+            "size": "2.7Ti",
+            "used": "242Gi",
+            "avail": "2.5Ti",
+            "use": "9%"
+          },
+          {
+            "time": "2026-12-23T22:03:39+08:00",
+            "source": "Forge",
+            "size": "2.7Ti",
+            "used": "246Gi",
+            "avail": "2.5Ti",
+            "use": "9%"
+          },
+          {
+            "time": "2026-12-23T22:10:02+08:00",
+            "source": "Forge",
+            "size": "2.7Ti",
+            "used": "260Gi",
+            "avail": "2.5Ti",
+            "use": "10%"
+          }
+        ],
+        "du_top_level_kib": {
+          "Backups": 28369004,
+          "Apps": 95903592,
+          "WebDAV": 126794900
+        },
+        "du_sum_kib": 251067496,
+        "du_sum_gib": 239.44,
+        "apps_children_kib": {
+          "Audiobookshelf": 78594160,
+          "Immich": 16584884,
+          "study-progress": 481944,
+          "remux-cache": 234668,
+          "strm-sync": 7912,
+          "WebDAV": 8,
+          "whisper-models": 0
+        },
+        "apps_children_sum_kib": 95903576,
+        "apps_parent_kib": 95903592,
+        "note": "用户 brief 中的 214G used 未复现；du 与 df 采样时刻不同口径不同。"
+      }
+    },
+    "②_user_data": {
+      "source": "measured",
+      "home": {
+        "path": "/Users/a997",
+        "top_level_counts": {
+          "dirs": 33,
+          "files": 10,
+          "symlinks": 1
+        },
+        "visible_dir_sizes_kib": {
+          "Documents": 5242604,
+          "Downloads": 663536,
+          "Zotero": 4656352,
+          "Pictures": 37608,
+          "Applications": 379164,
+          "115网盘": 32,
+          "Desktop": 344,
+          "Audiobookshelf-Import": 12,
+          "Movies": 12,
+          "Music": 0,
+          "Public": 0
+        },
+        "hidden_dir_sizes_kib": {
+          ".Trash": 1960020,
+          ".agents": 88,
+          ".cache": 1817684,
+          ".cc-switch": 118788,
+          ".claude": 4,
+          ".codex": 1087676,
+          ".codex-chatgpt-web": 310924,
+          ".config": 151968,
+          ".docker": 1004,
+          ".grok": 4,
+          ".hindsight": 500,
+          ".litreview": 4,
+          ".local": 2524176,
+          ".mnemon": 896,
+          ".npm": 1002176,
+          ".openviking": 52508,
+          ".ssh": 4,
+          ".swiftpm": 0,
+          ".win-pilot": 4,
+          ".zsh_sessions": 16
+        },
+        "visible_sum_kib": 10979664,
+        "hidden_sum_kib": 9028444,
+        "measured_sum_kib": 20008108,
+        "not_measured": {
+          "~/Library": "names/count only (96 top entries; no du)",
+          "~/.dsh": "not scanned; harness guard exit 1 (C17)"
+        },
+        "broken_symlinks": [
+          {
+            "name": "EchoReactorExtension",
+            "target_exists": false
+          }
+        ],
+        "files": [
+          ".CFUserTextEncoding",
+          ".DS_Store",
+          ".claude.json",
+          ".npmrc",
+          ".study_outline_sync.json",
+          ".zcompdump",
+          ".zprofile",
+          ".zsh_history",
+          ".zshenv",
+          ".zshrc"
+        ]
+      },
+      "documents": {
+        "path": "/Users/a997/Documents",
+        "total_kib": 5242604,
+        "children_sizes_kib": {
+          "Default Project": 0,
+          "115-磁力引擎规则": 40,
+          "研究记录": 40,
+          "RDR2-Guide": 92,
+          "zotero-duxiu-meta": 620,
+          "deepseek-harness": 15836,
+          "Immich": 18256,
+          "文献PDF": 35384,
+          "学习站同步备份": 302856,
+          "学习记录": 1911632,
+          "Codex": 2957848
+        },
+        "children_sum_kib": 5242604
+      },
+      "codex": {
+        "path": "/Users/a997/Documents/Codex",
+        "total_kib": 2957848,
+        "children_count": 27,
+        "children_sizes_kib": {
+          "2026-10-24": 22936,
+          "2026-10-26": 0,
+          "2026-10-27": 0,
+          "2026-11-04": 0,
+          "2026-11-05": 1659548,
+          "2026-11-06": 16044,
+          "2026-11-06-https-monkfishare-gitlab-io-econaudio-mp3": 136,
+          "2026-11-06-mac-docker-audiobookshelf-tailscale": 78568,
+          "2026-11-07-115-audiobookshelf-audiobookshelf-audiobookshelf": 449512,
+          "2026-11-07-90-audiobookshelf-api": 28,
+          "2026-11-07-audiobookshelf-api-<redacted-jwt-like-suffix>": 0,
+          "2026-11-07-audiobookshelf-docker": 13156,
+          "2026-11-07-audiobookshelf-url": 48,
+          "2026-11-07-cloudfare": 0,
+          "2026-11-07-mac-tailscale-tailscale": 56,
+          "2026-11-07-tailscale-audiobookshelf-langiage-reactor": 131260,
+          "2026-11-08": 43120,
+          "2026-11-09": 32164,
+          "2026-11-10": 471668,
+          "2026-11-11": 13368,
+          "2026-11-12": 10996,
+          "2026-11-13": 0,
+          "audiobookshelf-language-reactor-bridge": 804,
+          "audiobookshelf-plugins": 332,
+          "history-export": 368,
+          "mossdock-homelab": 11732,
+          ".homelab-push-pending": 1992
+        },
+        "children_sum_kib": 2957836,
+        "root_ds_store_bytes": 10244,
+        "root_ds_store_kib": 12,
+        "sum_with_ds_store_kib": 2957848,
+        "truncated_names": [
+          "2026-11-07-audiobookshelf-api-<redacted-jwt-like-suffix>: directory name suffix looks like a JWT; value withheld."
+        ]
+      },
+      "zotero": {
+        "path": "/Users/a997/Zotero",
+        "total_kib": 4656352,
+        "storage_kib": 3564280,
+        "storage_top_level_dirs": 3757,
+        "zotero_sqlite": "30M"
+      },
+      "special_paths": {
+        "学习记录": {
+          "path": "/Users/a997/Documents/学习记录",
+          "kib": 1911632
+        },
+        "学习站同步备份": {
+          "path": "/Users/a997/Documents/学习站同步备份",
+          "kib": 302856
+        },
+        "文献PDF": {
+          "path": "/Users/a997/Documents/文献PDF",
+          "kib": 35384
+        },
+        "研究记录": {
+          "path": "/Users/a997/Documents/研究记录",
+          "kib": 40
+        },
+        "zotero-duxiu-meta": {
+          "path": "/Users/a997/Documents/zotero-duxiu-meta",
+          "kib": 620
+        },
+        "deepseek-harness": {
+          "path": "/Users/a997/Documents/deepseek-harness",
+          "kib": 15836
+        },
+        "Immich": {
+          "path": "/Users/a997/Documents/Immich",
+          "kib": 18256
+        }
+      }
+    },
+    "③_applications_tools": {
+      "source": "measured",
+      "applications": {
+        "system_applications_count": 23,
+        "system_applications": [
+          "115-Desktop.app",
+          "115生活.app",
+          "CC Switch.app",
+          "ChatGPT.app",
+          "Clash Verge.app",
+          "CleanMyMac_5.app",
+          "CloudDrive.app",
+          "Codex Web GPT.app",
+          "DeepSeek Harness.app",
+          "Docker.app",
+          "Google Chrome.app",
+          "MarginNote 5.app",
+          "MediaCenter.app",
+          "OpenCode.app",
+          "Safari.app",
+          "SecureBrowser.app",
+          "Steam++.app",
+          "UURemote.app",
+          "Utilities",
+          "WebCodex Desktop.app",
+          "Zotero.app",
+          "iSecSP.app",
+          "自由猫.app"
+        ],
+        "user_applications_count": 5,
+        "user_applications": [
+          "Chrome Apps.localized",
+          "Google Chrome for Testing.app",
+          "abs-lr-cft-download",
+          "打开 Audiobookshelf-Language Reactor.command",
+          "清理 Tailscale 残留.command"
+        ]
+      },
+      "tools": {
+        "node": {
+          "path": "/Users/a997/.local/bin/node",
+          "version": "v24.22.3"
+        },
+        "npm_version": "11.19.1",
+        "python3": {
+          "path": "/usr/bin/python3",
+          "version": "3.9.6"
+        },
+        "git": {
+          "path": "/usr/bin/git",
+          "version": "2.39.5",
+          "detail": "Apple Git-154"
+        },
+        "brew": {
+          "installed": false,
+          "note": "`command -v brew` exit 1; /opt/homebrew and /usr/local/Homebrew missing; brew leaves/casks unavailable"
+        },
+        "npm_global_count": 2,
+        "npm_global": [
+          "@deepseek-ai/dsh@0.2.2-rc.5",
+          "@openai/codex@0.171.0"
+        ],
+        "pip_package_count": 33,
+        "pip_list_output_lines": 35,
+        "pip_note": "pip list --format=freeze output has 35 lines: 2 warning lines + 33 package lines.",
+        "pip_main_packages": [
+          "PyMuPDF 1.26.5",
+          "python-docx 1.2.0",
+          "python-pptx 1.0.2",
+          "openpyxl 3.1.5",
+          "XlsxWriter 3.3.0",
+          "genanki 0.13.1",
+          "requests 2.32.5",
+          "PyYAML 6.0.3",
+          "lxml 6.1.3",
+          "pillow 11.3.0",
+          "pypdf 6.21.4",
+          "cmake 4.4.4"
+        ]
+      }
+    },
+    "④_docker": {
+      "source": "measured",
+      "docker": {
+        "binary": "/Users/a997/.docker/bin/docker",
+        "server_version": "29.9.2",
+        "container_count": 20,
+        "container_health": {
+          "healthy": 7,
+          "healthy_names": [
+            "immich_machine_learning",
+            "immich_postgres",
+            "immich_server",
+            "pansou",
+            "pansou-t-a",
+            "pansou-t-b",
+            "pansou-test"
+          ],
+          "non_up": []
+        },
+        "containers": [
+          {
+            "name": "abs-lr-bridge",
+            "image": "local/abs-lr-bridge:1",
+            "status": "Up 5 weeks",
+            "ports": "127.0.0.1:13381->13381/tcp"
+          },
+          {
+            "name": "audiobookshelf",
+            "image": "ghcr.io/advplyr/audiobookshelf:latest",
+            "status": "Up 5 weeks",
+            "ports": "127.0.0.1:13378->80/tcp"
+          },
+          {
+            "name": "econaudio",
+            "image": "local/econaudio:1",
+            "status": "Up 5 weeks",
+            "ports": "127.0.0.1:13387->13387/tcp"
+          },
+          {
+            "name": "immich_gate",
+            "image": "local/immich-gate:1",
+            "status": "Up 5 weeks",
+            "ports": "0.0.0.0:2283->2283/tcp, [::]:2283->2283/tcp"
+          },
+          {
+            "name": "immich_machine_learning",
+            "image": "ghcr.io/immich-app/immich-machine-learning:v3.3.5",
+            "status": "Up 5 weeks (healthy)",
+            "ports": ""
+          },
+          {
+            "name": "immich_postgres",
+            "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
+            "status": "Up 5 weeks (healthy)",
+            "ports": "5432/tcp"
+          },
+          {
+            "name": "immich_redis",
+            "image": "valkey/valkey:9",
+            "status": "Up 5 weeks",
+            "ports": "6379/tcp"
+          },
+          {
+            "name": "immich_server",
+            "image": "ghcr.io/immich-app/immich-server:v3.3.5",
+            "status": "Up 5 weeks (healthy)",
+            "ports": "127.0.0.1:12283->2283/tcp"
+          },
+          {
+            "name": "meta-bridge",
+            "image": "local/abs-meta-bridge:1",
+            "status": "Up 5 weeks",
+            "ports": "127.0.0.1:13382->13382/tcp"
+          },
+          {
+            "name": "mossdock-accelerator",
+            "image": "caddy:2-alpine",
+            "status": "Up 5 days",
+            "ports": "80/tcp, 443/tcp, 2019/tcp, 443/udp"
+          },
+          {
+            "name": "mossdock-ipv6-https",
+            "image": "caddy:2-alpine",
+            "status": "Up 12 days",
+            "ports": "127.0.0.1:18443->443/tcp"
+          },
+          {
+            "name": "mossdock-remux",
+            "image": "local/abs-lr-bridge:1",
+            "status": "Up 2 weeks",
+            "ports": ""
+          },
+          {
+            "name": "mossdock-study-api",
+            "image": "python:3.12-alpine",
+            "status": "Up 5 days",
+            "ports": ""
+          },
+          {
+            "name": "mossdock-tunnel",
+            "image": "cloudflare/cloudflared:latest",
+            "status": "Up 13 days",
+            "ports": ""
+          },
+          {
+            "name": "mossdock-webdav",
+            "image": "rclone/rclone:latest",
+            "status": "Up 12 days",
+            "ports": ""
+          },
+          {
+            "name": "pansou",
+            "image": "ghcr.io/fish2018/pansou-web:latest",
+            "status": "Up 3 weeks (healthy)",
+            "ports": "127.0.0.1:13390->80/tcp"
+          },
+          {
+            "name": "pansou-t-a",
+            "image": "ghcr.io/fish2018/pansou-web:latest",
+            "status": "Up 2 weeks (healthy)",
+            "ports": "127.0.0.1:13392->80/tcp"
+          },
+          {
+            "name": "pansou-t-b",
+            "image": "ghcr.io/fish2018/pansou-web:latest",
+            "status": "Up 2 weeks (healthy)",
+            "ports": "127.0.0.1:13393->80/tcp"
+          },
+          {
+            "name": "pansou-test",
+            "image": "ghcr.io/fish2018/pansou-web:latest",
+            "status": "Up 2 weeks (healthy)",
+            "ports": "127.0.0.1:13391->80/tcp"
+          },
+          {
+            "name": "transcription-manager",
+            "image": "local/audiobookshelf-transcription-manager:1",
+            "status": "Up 5 weeks",
+            "ports": "127.0.0.1:13384->13384/tcp"
+          }
+        ],
+        "compose_running_projects": 11,
+        "compose_projects": [
+          {
+            "name": "abs",
+            "services": 1,
+            "file": "stacks/audiobookshelf/compose.yaml"
+          },
+          {
+            "name": "abs-econ",
+            "services": 1,
+            "file": "stacks/econaudio/compose.yaml"
+          },
+          {
+            "name": "abs-lr",
+            "services": 1,
+            "file": "stacks/lr-bridge/compose.yaml"
+          },
+          {
+            "name": "abs-meta",
+            "services": 1,
+            "file": "stacks/meta-bridge/compose.yaml"
+          },
+          {
+            "name": "abs-transcription",
+            "services": 1,
+            "file": "stacks/transcription-manager/compose.yaml"
+          },
+          {
+            "name": "immich",
+            "services": 5,
+            "file": "stacks/immich/compose.yaml"
+          },
+          {
+            "name": "mossdock-edge",
+            "services": 3,
+            "file": "stacks/edge/compose.yaml"
+          },
+          {
+            "name": "mossdock-pansou",
+            "services": 1,
+            "file": "stacks/pansou/compose.yaml"
+          },
+          {
+            "name": "mossdock-remux",
+            "services": 1,
+            "file": "stacks/remux/compose.yaml"
+          },
+          {
+            "name": "mossdock-study-api",
+            "services": 1,
+            "file": "stacks/study-api/compose.yaml"
+          },
+          {
+            "name": "mossdock-webdav",
+            "services": 1,
+            "file": "stacks/webdav/compose.yaml"
+          }
+        ],
+        "compose_managed_containers": 17,
+        "standalone_containers": [
+          "pansou-t-a",
+          "pansou-t-b",
+          "pansou-test"
+        ],
+        "compose_stacks_dir": "/Users/a997/Documents/Codex/mossdock-homelab/stacks",
+        "stacks_dir_count": 12,
+        "compose_file_count": 11,
+        "stacks_note": "12 dirs, 11 compose.yaml; economist has no compose file; docker compose ls lists 11 projects.",
+        "volumes_count": 9,
+        "volumes_named_count": 6,
+        "volumes_anonymous_count": 3,
+        "volumes": [
+          {
+            "name": "abs-config",
+            "size": "21.7MB",
+            "labels": ""
+          },
+          {
+            "name": "abs-metadata",
+            "size": "52.09MB",
+            "labels": ""
+          },
+          {
+            "name": "immich_model-cache",
+            "size": "2.197GB",
+            "labels": "project=immich, volume=model-cache"
+          },
+          {
+            "name": "immich_pgdata",
+            "size": "330.9MB",
+            "labels": ""
+          },
+          {
+            "name": "mossdock-pansou_pansou-data",
+            "size": "38.99MB",
+            "labels": "project=mossdock-pansou, volume=pansou-data"
+          },
+          {
+            "name": "transcription-data",
+            "size": "619.7MB",
+            "labels": ""
+          },
+          {
+            "name": "18b076ca8fd71e429121cfad6217ba8ad2401634f3f8c207632f5f5cae38d1f9",
+            "size": "23.17MB",
+            "labels": "",
+            "owner": "pansou-t-b"
+          },
+          {
+            "name": "906bcef0908705617c4f0deefc7fdd80091cb996f6bdf4efe92163733f28521f",
+            "size": "23.19MB",
+            "labels": "",
+            "owner": "pansou-t-a"
+          },
+          {
+            "name": "5d1a0e6836f714a1f7922235ee183e5242d9240ff82165ed10fcdef261289c85",
+            "size": "22.99MB",
+            "labels": "",
+            "owner": "pansou-test"
+          }
+        ],
+        "volume_expected_named": 7,
+        "volume_note": "Brief expected 7 named volumes; actual is 6 named + 3 anonymous = 9 total. 7th named volume not found.",
+        "system_df": {
+          "images": {
+            "total": 18,
+            "active": 15,
+            "size": "5.828GB",
+            "reclaimable": "106.9kB (0%)"
+          },
+          "containers": {
+            "total": 20,
+            "active": 20,
+            "size": "76.38MB",
+            "reclaimable": "0B"
+          },
+          "local_volumes": {
+            "total": 9,
+            "active": 9,
+            "size": "3.33GB",
+            "reclaimable": "0B"
+          },
+          "build_cache": {
+            "total": 77,
+            "active": 0,
+            "size": "1.297GB",
+            "reclaimable": "3.492MB"
+          }
+        },
+        "nas_mounts": [
+          {
+            "container": "mossdock-study-api",
+            "source": "/Volumes/NAS/Apps/study-progress",
+            "destination": "/data",
+            "mode": "rw"
+          },
+          {
+            "container": "mossdock-ipv6-https",
+            "source": "/Volumes/NAS/WebDAV/lr",
+            "destination": "/srv/lr",
+            "mode": "ro"
+          },
+          {
+            "container": "mossdock-remux",
+            "source": "/Volumes/NAS/Apps/remux-cache",
+            "destination": "/cache",
+            "mode": "rw"
+          },
+          {
+            "container": "mossdock-accelerator",
+            "source": "/Volumes/NAS/WebDAV/lr",
+            "destination": "/srv/lr",
+            "mode": "ro"
+          },
+          {
+            "container": "transcription-manager",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/audiobooks",
+            "destination": "/audiobooks",
+            "mode": "rw"
+          },
+          {
+            "container": "transcription-manager",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/audiobooks115",
+            "destination": "/audiobooks115",
+            "mode": "rw"
+          },
+          {
+            "container": "abs-lr-bridge",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/audiobooks",
+            "destination": "/audiobooks",
+            "mode": "ro"
+          },
+          {
+            "container": "abs-lr-bridge",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/audiobooks115",
+            "destination": "/audiobooks115",
+            "mode": "ro"
+          },
+          {
+            "container": "econaudio",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/audiobooks",
+            "destination": "/audiobooks",
+            "mode": "rw"
+          },
+          {
+            "container": "meta-bridge",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/meta-backups",
+            "destination": "/data/metadata-backups",
+            "mode": "rw"
+          },
+          {
+            "container": "immich_server",
+            "source": "/Volumes/NAS/Apps/Immich/data",
+            "destination": "/data",
+            "mode": "rw"
+          },
+          {
+            "container": "mossdock-webdav",
+            "source": "/Volumes/NAS/WebDAV",
+            "destination": "/data",
+            "mode": "rw"
+          },
+          {
+            "container": "audiobookshelf",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/audiobooks",
+            "destination": "/audiobooks",
+            "mode": "rw"
+          },
+          {
+            "container": "audiobookshelf",
+            "source": "/Volumes/NAS/Apps/Audiobookshelf/audiobooks115",
+            "destination": "/audiobooks115",
+            "mode": "rw"
+          }
+        ],
+        "unique_nas_sources": [
+          "/Volumes/NAS/Apps/Audiobookshelf/audiobooks",
+          "/Volumes/NAS/Apps/Audiobookshelf/audiobooks115",
+          "/Volumes/NAS/Apps/Audiobookshelf/meta-backups",
+          "/Volumes/NAS/Apps/Immich/data",
+          "/Volumes/NAS/Apps/remux-cache",
+          "/Volumes/NAS/Apps/study-progress",
+          "/Volumes/NAS/WebDAV",
+          "/Volumes/NAS/WebDAV/lr"
+        ],
+        "other_binds_note": "Non-NAS binds also exist (docker.sock, /etc/localtime, stack scripts/configs, ~/Library/Application Support paths); full list not copied here to keep evidence compact.",
+        "compose_top_level_volumes": {
+          "audiobookshelf": [
+            "abs-config",
+            "abs-metadata"
+          ],
+          "immich": [
+            "model-cache",
+            "pgdata"
+          ],
+          "pansou": [
+            "pansou-data"
+          ],
+          "transcription-manager": [
+            "transcription-data"
+          ]
+        },
+        "compose_env_defaults": {
+          "ABS_DATA": "/Volumes/NAS/Apps/Audiobookshelf",
+          "STUDY_DATA_HOST": "/Volumes/NAS/Apps/study-progress",
+          "REMUX_CACHE_DIR": "/Volumes/NAS/Apps/remux-cache",
+          "MODEL_DIR": "/Volumes/NAS/Apps/whisper-models",
+          "WEBDAV_DATA": "/Volumes/NAS/WebDAV",
+          "LEARNING_LIBRARY_DIR": "/Volumes/NAS/WebDAV/lr",
+          "MANAGER_DATA": "/Volumes/NAS/Apps/Audiobookshelf"
+        },
+        "model_dir_actual": "/Users/a997/Library/Application Support/mossdock/models",
+        "model_dir_compose_default": "/Volumes/NAS/Apps/whisper-models"
+      },
+      "anchors_2141": {
+        "running": 20,
+        "total": 20,
+        "volumes": 9,
+        "system_df": {
+          "images": {
+            "total": 18,
+            "active": 15,
+            "size": "5.828GB",
+            "reclaimable": "106.9kB (0%)"
+          },
+          "containers": {
+            "total": 20,
+            "active": 20,
+            "size": "76.38MB",
+            "reclaimable": "0B (0%)"
+          },
+          "local_volumes": {
+            "total": 9,
+            "active": 9,
+            "size": "3.33GB",
+            "reclaimable": "0B (0%)"
+          },
+          "build_cache": {
+            "total": 77,
+            "active": 0,
+            "size": "1.297GB",
+            "reclaimable": "3.492MB"
+          }
+        }
+      }
+    },
+    "⑤_automation": {
+      "source": "measured",
+      "launch_agents": {
+        "strict_plist_count": 21,
+        "non_plist_artifacts": [
+          "com.shimily.115-desktop.plist.bak-122825",
+          "local.economist.learning.weekly.plist.disabled"
+        ],
+        "entries_total": 23,
+        "plist_names": [
+          "com.chief.dsh-plugin-doctor.plist",
+          "com.google.GoogleUpdater.wake.plist",
+          "com.google.keystone.agent.plist",
+          "com.google.keystone.xpcservice.plist",
+          "com.mossdock.mn-sync.plist",
+          "com.mossdock.strmsync.plist",
+          "com.mossdock.study-outline-sync.plist",
+          "com.shimily.115-desktop.plist",
+          "io.github.clash-verge-rev.clash-verge-rev.plist",
+          "local.audiobookshelf.auto-import.plist",
+          "local.audiobookshelf.native-asr.plist",
+          "local.audiobookshelf.nightly-batch.plist",
+          "local.economist.audio.weekly.plist",
+          "local.economist.magazine.fetch.plist",
+          "local.mossdock.guardian.plist",
+          "local.mossdock.ipv6-maintenance.plist",
+          "local.mossdock.ipv6-relay.plist",
+          "local.mossdock.playproxy.plist",
+          "local.natgeo.audio.weekly.plist",
+          "org.webcodex.webcodex-runner-501.plist",
+          "org.webcodex.webcodex.plist"
+        ],
+        "details": [
+          {
+            "name": "com.chief.dsh-plugin-doctor.plist",
+            "label": "com.chief.dsh-plugin-doctor",
+            "program": "python3 doctor.py",
+            "start_interval": 300,
+            "size_bytes": 948,
+            "mtime": "2026-12-12T23:13:33"
+          },
+          {
+            "name": "com.google.GoogleUpdater.wake.plist",
+            "label": "com.google.GoogleUpdater.wake",
+            "program": "GoogleUpdater --wake-all --enable-logging *=2",
+            "start_interval": 3600,
+            "size_bytes": 871,
+            "mtime": "2026-12-17T10:52:10"
+          },
+          {
+            "name": "com.google.keystone.agent.plist",
+            "label": null,
+            "program": null,
+            "note": "空 plist dict，无 Label/ProgramArguments",
+            "size_bytes": 181,
+            "mtime": "2026-09-30T00:18:17"
+          },
+          {
+            "name": "com.google.keystone.xpcservice.plist",
+            "label": null,
+            "program": null,
+            "note": "空 plist dict，无 Label/ProgramArguments",
+            "size_bytes": 181,
+            "mtime": "2026-09-30T00:18:17"
+          },
+          {
+            "name": "com.mossdock.mn-sync.plist",
+            "label": "com.mossdock.mn-sync",
+            "program": "Python mn_sync_watch.py --watch",
+            "start_interval": null,
+            "size_bytes": 920,
+            "mtime": "2026-12-18T14:19:42"
+          },
+          {
+            "name": "com.mossdock.strmsync.plist",
+            "label": "com.mossdock.strmsync",
+            "program": "docker run ... python strm_sync.py",
+            "start_calendar_interval": [
+              {
+                "Hour": 4,
+                "Minute": 17
+              },
+              {
+                "Hour": 16,
+                "Minute": 17
+              }
+            ],
+            "size_bytes": 1443,
+            "mtime": "2026-11-29T15:40:42"
+          },
+          {
+            "name": "com.mossdock.study-outline-sync.plist",
+            "label": "com.mossdock.study-outline-sync",
+            "program": "Python study_outline_sync.py --watch",
+            "start_interval": null,
+            "size_bytes": 946,
+            "mtime": "2026-12-18T14:19:42"
+          },
+          {
+            "name": "com.shimily.115-desktop.plist",
+            "label": "com.shimily.115-desktop",
+            "program": "/Applications/115-Desktop.app/Contents/MacOS/115-Desktop",
+            "size_bytes": 489,
+            "mtime": "2026-12-11T12:28:25"
+          },
+          {
+            "name": "io.github.clash-verge-rev.clash-verge-rev.plist",
+            "label": "io.github.clash-verge-rev.clash-verge-rev",
+            "program": "/Applications/Clash Verge.app/Contents/MacOS/clash-verge",
+            "size_bytes": 484,
+            "mtime": "2026-11-28T21:01:38"
+          },
+          {
+            "name": "local.audiobookshelf.auto-import.plist",
+            "label": "local.audiobookshelf.auto-import",
+            "program": "python3 abs_import.py",
+            "start_interval": 300,
+            "size_bytes": 975,
+            "mtime": "2026-11-12T21:12:17"
+          },
+          {
+            "name": "local.audiobookshelf.native-asr.plist",
+            "label": "local.audiobookshelf.native-asr",
+            "program": "python3 -u native_asr.py",
+            "size_bytes": 1056,
+            "mtime": "2026-11-14T16:44:33"
+          },
+          {
+            "name": "local.audiobookshelf.nightly-batch.plist",
+            "label": "local.audiobookshelf.nightly-batch",
+            "program": "python3 nightly-batch.py",
+            "start_calendar_interval": {
+              "Hour": 3,
+              "Minute": 30
+            },
+            "size_bytes": 1079,
+            "mtime": "2026-11-29T12:26:52"
+          },
+          {
+            "name": "local.economist.audio.weekly.plist",
+            "label": "local.economist.audio.weekly",
+            "program": "python3 weekly_sync.py --docker",
+            "start_calendar_interval": {
+              "Hour": 9,
+              "Minute": 30,
+              "Weekday": 6
+            },
+            "size_bytes": 1140,
+            "mtime": "2026-11-06T23:24:40"
+          },
+          {
+            "name": "local.economist.magazine.fetch.plist",
+            "label": "local.economist.magazine.fetch",
+            "program": "python3 economist_fetch.py",
+            "start_calendar_interval": [
+              {
+                "Hour": 9,
+                "Minute": 15
+              },
+              {
+                "Hour": 21,
+                "Minute": 15
+              }
+            ],
+            "size_bytes": 1137,
+            "mtime": "2026-12-12T16:15:35"
+          },
+          {
+            "name": "local.mossdock.guardian.plist",
+            "label": "local.mossdock.guardian",
+            "program": "python3 guardian.py run",
+            "start_interval": 120,
+            "size_bytes": 946,
+            "mtime": "2026-12-11T12:05:45"
+          },
+          {
+            "name": "local.mossdock.ipv6-maintenance.plist",
+            "label": "local.mossdock.ipv6-maintenance",
+            "program": "zsh maintenance.sh",
+            "start_interval": 900,
+            "size_bytes": 836,
+            "mtime": "2026-11-12T18:57:42"
+          },
+          {
+            "name": "local.mossdock.ipv6-relay.plist",
+            "label": "local.mossdock.ipv6-relay",
+            "program": "python3 relay.py",
+            "size_bytes": 852,
+            "mtime": "2026-11-12T18:57:42"
+          },
+          {
+            "name": "local.mossdock.playproxy.plist",
+            "label": "local.mossdock.playproxy",
+            "program": "python3 playproxy.py",
+            "size_bytes": 1021,
+            "mtime": "2026-12-11T23:12:22"
+          },
+          {
+            "name": "local.natgeo.audio.weekly.plist",
+            "label": "local.natgeo.audio.weekly",
+            "program": "python3 -u natgeo_weekly.py",
+            "start_calendar_interval": {
+              "Weekday": 3,
+              "Hour": 7,
+              "Minute": 30
+            },
+            "size_bytes": 1147,
+            "mtime": "2026-11-21T22:08:23"
+          },
+          {
+            "name": "org.webcodex.webcodex-runner-501.plist",
+            "label": "org.webcodex.webcodex-runner-501",
+            "program": "webcodex-runner --config runner.toml",
+            "size_bytes": 1056,
+            "mtime": "2026-11-05T00:39:43"
+          },
+          {
+            "name": "org.webcodex.webcodex.plist",
+            "label": "org.webcodex.webcodex",
+            "program": "webcodex server run --env-file webcodex.env",
+            "size_bytes": 1107,
+            "mtime": "2026-11-05T01:16:27"
+          }
+        ]
+      },
+      "launch_daemons_system": [
+        {
+          "name": "com.docker.socket.plist",
+          "label": "com.docker.socket",
+          "program": "/Library/PrivilegedHelperTools/com.docker.socket"
+        },
+        {
+          "name": "com.infosec.isecspdaemon.plist",
+          "label": "com.infosec.isecspdaemon",
+          "program": "/usr/local/iSecSP/isecspdaemon"
+        },
+        {
+          "name": "com.macpaw.CleanMyMac5.Agent.plist",
+          "label": "com.macpaw.CleanMyMac5.Agent",
+          "program": "/Library/PrivilegedHelperTools/com.macpaw.CleanMyMac5.Agent"
+        },
+        {
+          "name": "com.netease.uuremote.daemon.plist",
+          "label": "com.netease.uuremote.daemon",
+          "program": "/Applications/UURemote.app/Contents/MacOS/UURemoteDaemon"
+        },
+        {
+          "name": "io.macfuse.app.launchservice.daemon.plist",
+          "label": "io.macfuse.app.launchservice.daemon",
+          "program": "/Library/PrivilegedHelperTools/io.macfuse.app.launchservice.daemon"
+        }
+      ],
+      "launch_daemons_user_count": 0,
+      "crontab": "no crontab for a997",
+      "purposes_inferred": true
+    },
+    "⑥_repos": {
+      "source": "measured",
+      "roots": [
+        "/Users/a997/Documents",
+        "/Users/a997/Desktop",
+        "/Users/a997/workspace"
+      ],
+      "find_maxdepth": 6,
+      "repo_count": 11,
+      "repos": [
+        {
+          "path": "/Users/a997/Documents/Codex/.homelab-push-pending",
+          "remote": "origin: https://github.com/wzs2004/mossdock-homelab.git",
+          "head": "main",
+          "head_sha": "b5dbf28",
+          "dirty": false,
+          "changed_count": 0,
+          "unpushed": "0",
+          "last_commit_subject": "Remove stray package_extensions.py from repo root (lives in scripts/)",
+          "du_human": "1.9M"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/2026-11-06-mac-docker-audiobookshelf-tailscale/whisper.cpp",
+          "remote": "origin: https://github.com/ggml-org/whisper.cpp.git",
+          "head": "HEAD (detached)",
+          "head_sha": "2eeeba5",
+          "dirty": true,
+          "changed_count": 28,
+          "unpushed": "no-upstream"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/source-project",
+          "remote": "origin: https://github.com/jingking/The-Economist-Audio-List.git",
+          "head": "feature/public-magazine-readings",
+          "head_sha": "15dddc5",
+          "dirty": true,
+          "changed_count": 2,
+          "unpushed": "no-upstream"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/tools/bypass-paywalls-chrome-clean",
+          "remote": "origin: https://gitflic.ru/project/magnolia1234/bypass-paywalls-chrome-clean.git",
+          "head": "master",
+          "head_sha": "45b9820",
+          "dirty": false,
+          "changed_count": 0,
+          "unpushed": "0"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/2026-11-07-audiobookshelf-docker",
+          "remote": "origin: https://github.com/wzs2004/audiobookshelf-transcription-manager.git",
+          "head": "main",
+          "head_sha": "e09de67",
+          "dirty": true,
+          "changed_count": 3,
+          "unpushed": "0"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/2026-11-08/https-books-mossdock-autos-https-books/work/audiobookshelf-private-kit",
+          "remote": "origin: https://github.com/wzs2004/audiobookshelf-private-kit.git",
+          "head": "main",
+          "head_sha": "df7e0fe",
+          "dirty": false,
+          "changed_count": 0,
+          "unpushed": "0"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/2026-11-09/learn-github-codex/outputs/mossdock-deploy",
+          "remote": "origin: https://github.com/wzs2004/mossdock-deploy.git",
+          "head": "main",
+          "head_sha": "033830e",
+          "dirty": false,
+          "changed_count": 0,
+          "unpushed": "0"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/2026-11-10/new-chat/work/audiobookshelf-private-kit",
+          "remote": "origin: https://github.com/wzs2004/audiobookshelf-private-kit.git",
+          "head": "main",
+          "head_sha": "df7e0fe",
+          "dirty": true,
+          "changed_count": 6,
+          "unpushed": "0"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/audiobookshelf-language-reactor-bridge",
+          "remote": "origin: https://github.com/wzs2004/audiobookshelf-language-reactor-bridge.git",
+          "head": "main",
+          "head_sha": "d838be6",
+          "dirty": false,
+          "changed_count": 0,
+          "unpushed": "0"
+        },
+        {
+          "path": "/Users/a997/Documents/Codex/mossdock-homelab",
+          "remote": "origin: https://github.com/wzs2004/mossdock-homelab.git",
+          "head": "main",
+          "head_sha": "34ff145",
+          "dirty": true,
+          "changed_count": 13,
+          "unpushed": "0"
+        },
+        {
+          "path": "/Users/a997/Documents/zotero-duxiu-meta",
+          "remote": "origin: https://gh-proxy.com/https://github.com/wzs2004/zotero-duxiu-meta.git",
+          "head": "main",
+          "head_sha": "8de7871",
+          "dirty": true,
+          "changed_count": 10,
+          "unpushed": "0"
+        }
+      ],
+      "dirty_repo_count": 6,
+      "unpushed_commit_repo_count": 0,
+      "no_remote_repo_count": 0,
+      "anchor_maxdepth5": {
+        "documents": 7,
+        "desktop": 0,
+        "total": 7,
+        "exactly_depth_4_5": 2,
+        "repos": [
+          {
+            "path": "/Users/a997/Documents/zotero-duxiu-meta/.git",
+            "depth": 2
+          },
+          {
+            "path": "/Users/a997/Documents/Codex/.homelab-push-pending/.git",
+            "depth": 3
+          },
+          {
+            "path": "/Users/a997/Documents/Codex/2026-11-07-audiobookshelf-docker/.git",
+            "depth": 3
+          },
+          {
+            "path": "/Users/a997/Documents/Codex/audiobookshelf-language-reactor-bridge/.git",
+            "depth": 3
+          },
+          {
+            "path": "/Users/a997/Documents/Codex/mossdock-homelab/.git",
+            "depth": 3
+          },
+          {
+            "path": "/Users/a997/Documents/Codex/2026-11-06-mac-docker-audiobookshelf-tailscale/whisper.cpp/.git",
+            "depth": 4
+          },
+          {
+            "path": "/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/source-project/.git",
+            "depth": 5
+          }
+        ]
+      },
+      "homelab_git": {
+        "repo": "/Users/a997/Documents/Codex/mossdock-homelab",
+        "commands": [
+          "git rev-parse --short HEAD",
+          "git rev-parse HEAD",
+          "git branch --show-current",
+          "git status --porcelain",
+          "git ls-files --others --exclude-standard",
+          "git log -1 --format='%h %ci %s'",
+          "git rev-parse origin/main"
+        ],
+        "head_short": "34ff145",
+        "head_full": "34ff145e318e3ade617faba199b08868deaa2b0b",
+        "branch": "main",
+        "origin_main": "34ff145e318e3ade617faba199b08868deaa2b0b",
+        "ahead_behind": "main...origin/main (no ahead/behind marker)",
+        "last_commit_date": "2026-12-23 19:21:04 +0800",
+        "last_commit_subject": "feat(mn_build): v5 图片配方默认带图（build/build_from_mn）+ 牙科快照回写验证与文档",
+        "porcelain_line_count": 4,
+        "status_porcelain": [
+          "?? stacks/edge/Caddyfile.bak-130344",
+          "?? stacks/edge/cloudflared/config.yml.bak-20261210-213207",
+          "?? stacks/edge/compose.yaml.bak-115016",
+          "?? stacks/edge/ipv6/Caddyfile.bak-183610"
+        ],
+        "modified_tracked_count": 0,
+        "staged_count": 0,
+        "untracked_count": 4,
+        "untracked_files": [
+          "stacks/edge/Caddyfile.bak-130344",
+          "stacks/edge/cloudflared/config.yml.bak-20261210-213207",
+          "stacks/edge/compose.yaml.bak-115016",
+          "stacks/edge/ipv6/Caddyfile.bak-183610"
+        ],
+        "baseline_git_txt": "/Users/a997/.dsh/bot/workspace/out2/machine-inventory/baseline-git.txt",
+        "baseline_matches_live_sha_md5": "4e98dc0b6e1d8dbeba9ae7ebbe415cb2",
+        "baseline_matches_live": true
+      },
+      "recheck_2223": {
+        "homelab_status_porcelain_lines": 19,
+        "note": "他人并发任务新增/修改（AGENTS.md、README.md 及多个 docs、machine/、scripts/），非本盘点写入；HEAD 仍 34ff145。"
+      }
+    },
+    "⑦_ai_config": {
+      "source": "measured",
+      "dsh_profile": {
+        "package_json": "/Users/a997/.dsh/profiles/desktop/package.json",
+        "dependencies_count": 22,
+        "dependencies": {
+          "@deepseek-ai/dsh-experimental-plugin-market-bundle": "0.3.0-rc.4",
+          "@mrweicodes/dsh-loop-guard": "1.0.13",
+          "@nanmicoder/dsh-agent-teams": "0.1.34",
+          "@next-ai-drawio/dsh": "0.1.1",
+          "@tt-a1i/archify-dsh": "1.2.0",
+          "@wxg-prc-cpg/browser-skill-dsh-plugin": "0.7.1",
+          "billion-context": "0.1.219",
+          "ds-bot": "0.4.15",
+          "ds-harness-remote": "0.6.11",
+          "dsh-better-sidebar": "0.35.1",
+          "dsh-claude-data": "https://registry.npmjs.org/dsh-claude-data/-/dsh-claude-data-2.16.0.tgz",
+          "dsh-claude-design": "2.16.0",
+          "dsh-claude-design-system": "2.16.0",
+          "dsh-claude-motion": "2.16.0",
+          "dsh-claude-slides": "2.16.0",
+          "dsh-claude-whiteboard": "https://registry.npmjs.org/dsh-claude-whiteboard/-/dsh-claude-whiteboard-2.16.0.tgz",
+          "dsh-free-search": "1.3.7",
+          "dsh-mnemon": "0.5.72",
+          "dsh-mole": "0.1.10",
+          "dsh-open-market": "0.5.2",
+          "dsh-progress-nudge": "0.3.1",
+          "dsh-whale-widget": "0.4.3"
+        },
+        "cordis_patch_entries": 11,
+        "cordis_patch_ids": [
+          "agent-default-model",
+          "ui-settings-account",
+          "ui-chat",
+          "ui-settings",
+          "permission",
+          "llm-pi-ai",
+          "web",
+          "zotero",
+          "agent-preset-registry",
+          "plugin-market",
+          "better-sidebar"
+        ],
+        "node_modules_top_entries": 227
+      },
+      "paths": {
+        "~/.codex": {
+          "exists": true,
+          "du_human": "1.0G",
+          "top_level_entries": 48,
+          "note": "含 auth.json/.env/config.toml/sqlite 等；只测路径与大小，未读内容"
+        },
+        "~/.cc-switch": {
+          "exists": true,
+          "du_human": "116M",
+          "top_level_entries": 13,
+          "note": "含 cc-switch.db、settings.json、backups、skills；未读内容"
+        },
+        "~/Library/Application Support/Claude-3p": {
+          "exists": true,
+          "du_human": "293M",
+          "top_level_entries": 42,
+          "note": "含 Cookies、config.json、claude_desktop_config.json 等；未读内容"
+        },
+        "~/.claude": {
+          "exists": true,
+          "du_human": "4.0K",
+          "top_level_entries": 1
+        },
+        "~/Library/Application Support/Codex": {
+          "exists": true,
+          "du_human": "145M"
+        },
+        "~/Library/Application Support/Codex Web GPT": {
+          "exists": true,
+          "du_human": "361M"
+        },
+        "~/Library/Application Support/ai.opencode.desktop": {
+          "exists": true,
+          "du_human": "11M"
+        },
+        "~/Library/Application Support/com.ccswitch.desktop": {
+          "exists": true,
+          "du_human": "8.0K"
+        },
+        "/Applications/CC Switch.app": {
+          "exists": true,
+          "du_human": "99M"
+        },
+        "/Applications/ChatGPT.app": {
+          "exists": true,
+          "du_human": "1.4G",
+          "app_support_dir": "未查到（~/Library/Application Support 与 Containers 下无 ChatGPT 数据目录）"
+        },
+        "/Applications/OpenCode.app": {
+          "exists": true,
+          "du_human": "415M"
+        },
+        "~/.config/billion-context": {
+          "exists": true,
+          "du_human": "4.0K"
+        },
+        "~/.config/mossdock": {
+          "exists": true,
+          "du_human": "4.0K"
+        },
+        "~/.opencode": {
+          "exists": false
+        },
+        "~/.config/opencode": {
+          "exists": false
+        }
+      },
+      "app_bundles": {
+        "CC Switch.app": "99M",
+        "ChatGPT.app": "1.4G",
+        "OpenCode.app": "415M"
+      },
+      "not_found": [
+        "ChatGPT app 本地数据目录（Application Support/Containers 未见）"
+      ],
+      "note": "用户 brief 称约 26 个插件；实测 dependencies=22，另有 cordis.patch.yml 11 条，未见 26 的明确清单；~/.dsh 其余目录未扫（harness guard）。"
+    },
+    "⑧_media": {
+      "source": "measured",
+      "media": {
+        "~/Pictures": {
+          "du_human": "37M",
+          "contents": [
+            "Photos Library.photoslibrary"
+          ]
+        },
+        "~/Pictures/Photos Library.photoslibrary": {
+          "du_human": "37M"
+        },
+        "~/115网盘": {
+          "du_human": "32K",
+          "structure": [
+            "CloudDrive/CloudDrive/115open/Zotero文库"
+          ]
+        },
+        "~/Library/Application Support/115-Desktop": {
+          "du_human": "27M"
+        },
+        "~/Library/Application Support/Life115": {
+          "du_human": "4.3M"
+        },
+        "/Applications/115-Desktop.app": {
+          "du_human": "322M"
+        },
+        "/Applications/115生活.app": {
+          "du_human": "48M"
+        },
+        "mount_115_or_webdav": "无挂载（mount | grep -iE '115|webdav|dav|nfs|smb' 无输出）",
+        "/Volumes/NAS": {
+          "df_human": "/dev/disk5s1 2.7Ti 242Gi 2.5Ti 9%",
+          "note": "按任务红线未对 NAS 跑 du；仅列路径与抽样"
+        },
+        "/Volumes/NAS/Apps/README.md": {
+          "key_fact": "Immich 与 Audiobookshelf 全部持久化数据在 /Volumes/NAS/Apps，2026-11-12 迁移完成，Mac 本地不再保存副本"
+        },
+        "/Volumes/NAS/Apps/Immich": {
+          "subdirs": [
+            "data",
+            "postgres.old-hdd-20261114",
+            "backups"
+          ],
+          "data_subdirs": [
+            "backups",
+            "encoded-video",
+            "library",
+            "profile",
+            "thumbs",
+            "upload"
+          ],
+          "backups_files": [
+            {
+              "name": "immich-post-nas-20261112-205858.sql.gz",
+              "bytes": 33332611
+            },
+            {
+              "name": "immich-pre-migration.sql.gz",
+              "bytes": 18619810
+            }
+          ]
+        },
+        "/Volumes/NAS/Apps/Audiobookshelf": {
+          "subdirs": [
+            "audiobooks",
+            "audiobooks115",
+            "audiobooks-archive",
+            "config.old-hdd-20261114",
+            "metadata.old-hdd-20261114",
+            "transcription-manager.old-hdd-20261114",
+            "meta-backups"
+          ],
+          "audiobooks115_author_dir_count": 42,
+          "audiobooks_sample": [
+            "National Geographic - Audio Issues",
+            "The Economist - Weekly Editions"
+          ],
+          "audiobooks115_sample_authors": [
+            "Adam Kay",
+            "Agatha Christie",
+            "Anna Curran",
+            "BBC - Agatha Christie",
+            "BBC - Dirk Maggs",
+            "BBC Radio Play",
+            "Beverley Henderson, CMT-R HRT, Jennifer L. Dorsey, PhD",
+            "Bill Bryson",
+            "Derek Jacobi",
+            "Dune Reads Goosebumps",
+            "Elizabeth A. Murray, The Great Courses",
+            "Elle Kennedy"
+          ]
+        },
+        "/Volumes/NAS/WebDAV/media": {
+          "categories": [
+            "动画(58 dirs)",
+            "演唱会(4 dirs)",
+            "电影(457 dirs)",
+            "电视剧(58 dirs)",
+            "纪录片(60 dirs)",
+            "综艺(4 dirs)"
+          ]
+        },
+        "/Volumes/NAS/Apps/strm-sync": {
+          "files": [
+            "collisions.txt",
+            "folder-fix.json",
+            "inventory.json (2803778 B)",
+            "plans/",
+            "probe-cache.json",
+            "probe-folders.json",
+            "state.json",
+            "tmdb-cache.json",
+            "unresolved-files.json",
+            "unresolved.json"
+          ]
+        }
+      }
+    },
+    "⑨_migration": {
+      "definitions": {
+        "A": "已在 GitHub 且可直接 clone 取回（干净、已推送）。",
+        "B": "可从 GitHub/上游 + 仓库脚本/清单重建（需执行步骤；不算 GitHub 一次自动完成）。",
+        "C": "必须从 NAS/外置盘/本机迁移的唯一（或未证可再生的）数据。",
+        "D": "无法自动迁：登录态、授权、Apple 账号、密钥、系统权限、外部服务账户。"
+      },
+      "rule": "每个对象只归一类；混合对象拆成数据项（C）与凭据项（D）；拿不准标待确认但先归最保守的 C。",
+      "items": [
+        {
+          "id": "A1",
+          "object": "mossdock-homelab 主仓库（已跟踪代码）",
+          "path": "/Users/a997/Documents/Codex/mossdock-homelab",
+          "size": "约 11.5 MiB（du -sk 11,732 KiB）",
+          "class": "A",
+          "basis": "HEAD 34ff145 = origin/main（21:41 锚点）；4 个未跟踪 .bak 不在 GitHub（另列 B6）；22:23 复查时他人并发改动使 porcelain 变为 19 行（tracked 修改 2 个 + 多个新文档，属 Chief 并行任务），未提交。",
+          "evidence": "measured"
+        },
+        {
+          "id": "A2",
+          "object": "mossdock-homelab 旧检出 .homelab-push-pending",
+          "path": "/Users/a997/Documents/Codex/.homelab-push-pending",
+          "size": "1.9 MiB",
+          "class": "A",
+          "basis": "同为 https://github.com/wzs2004/mossdock-homelab.git 的完整检出，HEAD b5dbf28 干净、0 未 push；旧副本，可弃。",
+          "evidence": "measured"
+        },
+        {
+          "id": "A3",
+          "object": "bypass-paywalls-chrome-clean",
+          "path": "/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/tools/bypass-paywalls-chrome-clean",
+          "size": "—",
+          "class": "A",
+          "basis": "有 remote（gitflic.ru），HEAD 45b9820 干净，0 未 push。",
+          "evidence": "measured"
+        },
+        {
+          "id": "A4",
+          "object": "audiobookshelf-private-kit（11-08 干净副本）",
+          "path": "/Users/a997/Documents/Codex/2026-11-08/https-books-mossdock-autos-https-books/work/audiobookshelf-private-kit",
+          "size": "—",
+          "class": "A",
+          "basis": "有 GitHub remote，df7e0fe 干净；同名另一副本 dirty 另列 B4。",
+          "evidence": "measured"
+        },
+        {
+          "id": "A5",
+          "object": "mossdock-deploy",
+          "path": "/Users/a997/Documents/Codex/2026-11-09/learn-github-codex/outputs/mossdock-deploy",
+          "size": "—",
+          "class": "A",
+          "basis": "GitHub remote，033830e 干净，0 未 push。",
+          "evidence": "measured"
+        },
+        {
+          "id": "A6",
+          "object": "audiobookshelf-language-reactor-bridge",
+          "path": "/Users/a997/Documents/Codex/audiobookshelf-language-reactor-bridge",
+          "size": "—",
+          "class": "A",
+          "basis": "GitHub remote，d838be6 干净，0 未 push。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B1",
+          "object": "whisper.cpp 本地改动",
+          "path": "/Users/a997/Documents/Codex/2026-11-06-mac-docker-audiobookshelf-tailscale/whisper.cpp",
+          "size": "—",
+          "class": "B",
+          "basis": "上游 ggml-org/whisper.cpp 可 clone，但本地 28 项改动、detached HEAD 2eeeba5、无 upstream；须导出补丁/分支才能带走本地改动。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B2",
+          "object": "The-Economist-Audio-List 本地分支改动",
+          "path": "/Users/a997/Documents/Codex/2026-11-06/https-jingking-github-io-the-economist/source-project",
+          "size": "—",
+          "class": "B",
+          "basis": "GitHub remote 可 clone，但 feature/public-magazine-readings 有 2 项改动、无 upstream；须 push 或打补丁。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B3",
+          "object": "audiobookshelf-transcription-manager 本地改动",
+          "path": "/Users/a997/Documents/Codex/2026-11-07-audiobookshelf-docker",
+          "size": "—",
+          "class": "B",
+          "basis": "GitHub remote，e09de67，3 项未提交改动、0 未 push；本地改动需提交/打包。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B4",
+          "object": "audiobookshelf-private-kit 第二副本（2026-11-10）",
+          "path": "/Users/a997/Documents/Codex/2026-11-10/new-chat/work/audiobookshelf-private-kit",
+          "size": "—",
+          "class": "B",
+          "basis": "GitHub remote，6 项本地改动、0 未 push；本地改动需带走。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B5",
+          "object": "zotero-duxiu-meta 本地改动",
+          "path": "/Users/a997/Documents/zotero-duxiu-meta",
+          "size": "620 KiB",
+          "class": "B",
+          "basis": "GitHub remote（经 gh-proxy），8de7871，10 项未提交改动、0 未 push。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B6",
+          "object": "homelab 4 个未跟踪 .bak 备份",
+          "path": "/Users/a997/Documents/Codex/mossdock-homelab/stacks/edge/ 下 4 个 .bak",
+          "size": "—",
+          "class": "B",
+          "basis": "不在 GitHub（git status ??），为边缘栈旧配置备份，可不要。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B7",
+          "object": "DSH desktop profile 的 22 个插件与 11 条补丁",
+          "path": "/Users/a997/.dsh/profiles/desktop/package.json + cordis.patch.yml",
+          "size": "—",
+          "class": "B",
+          "basis": "package.json 锁定 22 个依赖版本、cordis.patch.yml 11 条；可由 npm 按清单重装（但 profile 其余状态见 C19）。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B8",
+          "object": "/Applications 23 项应用",
+          "path": "/Applications",
+          "size": "—",
+          "class": "B",
+          "basis": "可重新下载/从 App Store 安装；其中付费/已购/需登录的另见 D 类。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B9",
+          "object": "~/Applications 5 项（Chrome 测试版、AoI 命令脚本等）",
+          "path": "/Users/a997/Applications",
+          "size": "379 MiB（du -sk 379,164 KiB）",
+          "class": "B",
+          "basis": "可由 Chrome for Testing 下载与 homelab 脚本恢复；.command 脚本内容未核。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "B10",
+          "object": "Node/npm/python3/git 与 2 个全局 npm 包",
+          "path": "~/.local/bin/node, npm -g",
+          "size": "—",
+          "class": "B",
+          "basis": "无 Homebrew；按版本重装：node v24.22.3、npm 11.19.1、python3 3.9.6、git 2.39.5；npm -g 为 dsh@0.2.2-rc.5 与 codex@0.171.0。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B11",
+          "object": "pip 33 个包",
+          "path": "/usr/bin/python3 -m pip",
+          "size": "—",
+          "class": "B",
+          "basis": "pip list 35 行（2 行 warning + 33 包）；按清单 pip install 重建，版本已记录在 tools.pip_main_packages 与原始证据。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B12",
+          "object": "21 个 LaunchAgents plist（另有 2 个 .bak/.disabled 产物）",
+          "path": "/Users/a997/Library/LaunchAgents",
+          "size": "92 KiB（目录）",
+          "class": "B",
+          "basis": "21 个严格 *.plist（21:41 锚点）+2 个非 plist 条目=23 条目；调度与 ProgramArguments 已记录；换机不能直接 load（路径写死 /Users/a997），需按新路径重装。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B13",
+          "object": "Docker 20 个容器 / 11 个 compose 项目",
+          "path": "stacks/*（12 目录 11 个 compose.yaml）",
+          "size": "—",
+          "class": "B",
+          "basis": "镜像来自 ghcr/本地构建；17 容器由 compose 管理、3 个 pansou-t-* 独立；重建需 .env（D1）与本地镜像构建脚本。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B14",
+          "object": "3 个匿名 Docker 卷 + 构建缓存 77 项",
+          "path": "docker volumes（3 个 64 位 hash 卷）；build cache",
+          "size": "69.35 MB（3 卷 23.17+23.19+22.99 MB）；1.297 GB 缓存",
+          "class": "B",
+          "basis": "匿名卷分别被 pansou-t-a/b/test 使用，属可重建缓存【推断】；build cache reclaimable 3.492MB。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "B15",
+          "object": "immich_model-cache 卷",
+          "path": "docker volume immich_model-cache",
+          "size": "2.197 GB",
+          "class": "B",
+          "basis": "模型缓存，可重新下载。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "B16",
+          "object": "whisper-models 目录（空）",
+          "path": "/Volumes/NAS/Apps/whisper-models",
+          "size": "0 KiB",
+          "class": "B",
+          "basis": "NAS 上为空；模型实际在 ~/Library/Application Support/mossdock/models（属 ~/Library，未 du）。",
+          "evidence": "measured"
+        },
+        {
+          "id": "B17",
+          "object": "缓存与可丢弃物：~/.cache、~/.npm、~/.local、~/.Trash",
+          "path": "~/.cache ~/.npm ~/.local ~/.Trash",
+          "size": "1,817,684 + 1,002,176 + 2,524,176 + 1,960,020 KiB ≈ 6.97 GiB",
+          "class": "B",
+          "basis": "缓存/工具安装目录/废纸篓，可重建或丢弃（~/.local 里的 node 与 dsh 需按 B10 重装）。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "C1",
+          "object": "Zotero 本地库与附件",
+          "path": "/Users/a997/Zotero",
+          "size": "4,656,352 KiB ≈ 4.44 GiB（storage 3,564,280 KiB、3,757 个目录；zotero.sqlite ≈30M）",
+          "class": "C",
+          "basis": "本机 Zotero 数据目录；同步可用但未见本机备份证据，必须迁。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C2",
+          "object": "学习记录",
+          "path": "/Users/a997/Documents/学习记录",
+          "size": "1,911,632 KiB ≈ 1.82 GiB",
+          "class": "C",
+          "basis": "本机唯一内容；不在 GitHub（无 remote 证据）；必须迁。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C3",
+          "object": "学习站同步备份",
+          "path": "/Users/a997/Documents/学习站同步备份",
+          "size": "302,856 KiB ≈ 0.29 GiB",
+          "class": "C",
+          "basis": "本地备份数据，不在 GitHub；必须迁。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C4",
+          "object": "文献PDF",
+          "path": "/Users/a997/Documents/文献PDF",
+          "size": "35,384 KiB ≈ 34.6 MiB",
+          "class": "C",
+          "basis": "本地 PDF 集合，不在 GitHub；必须迁。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C5",
+          "object": "研究记录",
+          "path": "/Users/a997/Documents/研究记录",
+          "size": "40 KiB",
+          "class": "C",
+          "basis": "本地目录、非 git 仓库；必须迁（很小）。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C6",
+          "object": "deepseek-harness 目录（内容未核）",
+          "path": "/Users/a997/Documents/deepseek-harness",
+          "size": "15,836 KiB ≈ 15.5 MiB",
+          "class": "C",
+          "basis": "非 git 仓库、无 remote 证据，内容未逐项核；建议整体迁走。",
+          "evidence": "unknown"
+        },
+        {
+          "id": "C7",
+          "object": "Immich 本地目录（旧数据，内容未核）",
+          "path": "/Users/a997/Documents/Immich",
+          "size": "18,256 KiB ≈ 17.8 MiB",
+          "class": "C",
+          "basis": "非 git 仓库；2026-11-12 已迁 NAS，但本目录仍在，性质未核；建议迁或确认后删。",
+          "evidence": "unknown"
+        },
+        {
+          "id": "C8",
+          "object": "Photos Library",
+          "path": "/Users/a997/Pictures/Photos Library.photoslibrary",
+          "size": "37,608 KiB ≈ 36.7 MiB（~/Pictures 全部）",
+          "class": "C",
+          "basis": "本机照片库；是否启用 iCloud 未核；必须迁或确认云上有副本。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C9",
+          "object": "Docker 卷 abs-config",
+          "path": "docker volume abs-config",
+          "size": "21.7 MB",
+          "class": "C",
+          "basis": "Audiobookshelf 配置（未读内容）→ 数据卷，不在 GitHub；由 backup.sh 备份/迁。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C10",
+          "object": "Docker 卷 abs-metadata",
+          "path": "docker volume abs-metadata",
+          "size": "52.09 MB",
+          "class": "C",
+          "basis": "Audiobookshelf 元数据；backup.sh 会备份 abs-metadata/。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C11",
+          "object": "Docker 卷 immich_pgdata",
+          "path": "docker volume immich_pgdata",
+          "size": "330.9 MB",
+          "class": "C",
+          "basis": "Immich Postgres 数据；backup.sh 生成 immich.sql；恢复要求 DB_PASSWORD 一致。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C12",
+          "object": "Docker 卷 mossdock-pansou_pansou-data",
+          "path": "docker volume mossdock-pansou_pansou-data",
+          "size": "38.99 MB",
+          "class": "C",
+          "basis": "pansou 数据卷，不在 GitHub。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C13",
+          "object": "Docker 卷 transcription-data",
+          "path": "docker volume transcription-data",
+          "size": "619.7 MB",
+          "class": "C",
+          "basis": "转写服务数据卷，不在 GitHub；未在 BACKUP.md 的清单中单列（风险）。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "C14",
+          "object": "~/.codex（会话/配置/历史）",
+          "path": "/Users/a997/.codex",
+          "size": "1.0 GiB（1,087,676 KiB，48 顶层项）",
+          "class": "C",
+          "basis": "含会话 rollout、sqlite、skills/plugins；其中 auth.json/.env 属登录态（D4）。需备份迁移。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C15",
+          "object": "~/.cc-switch",
+          "path": "/Users/a997/.cc-switch",
+          "size": "116 MiB（118,788 KiB，13 项）",
+          "class": "C",
+          "basis": "含 cc-switch.db、settings.json、backups、skills；供应商密钥属 D4。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C16",
+          "object": "Claude-3p 应用数据",
+          "path": "~/Library/Application Support/Claude-3p",
+          "size": "293 MiB（42 项，含 Cookies）",
+          "class": "C",
+          "basis": "含 config、model-catalog、vm_bundles 与 Cookies（登录态 → D4）。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C17",
+          "object": "Codex Web GPT 运行态",
+          "path": "~/.codex-chatgpt-web",
+          "size": "310,924 KiB ≈ 304 MiB",
+          "class": "C",
+          "basis": "运行态含登录态；唯一数据未核，按 C 处理并 D4 重登。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "C18",
+          "object": "记忆/上下文状态（openviking、mnemon、hindsight）",
+          "path": "~/.openviking、~/.mnemon、~/.hindsight",
+          "size": "52,508 + 896 + 500 KiB ≈ 51.3 MiB",
+          "class": "C",
+          "basis": "DS Bot/记忆相关状态，不在 GitHub；须迁。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C19",
+          "object": "~/.dsh（DSH/DS Bot 状态、会话、记忆）",
+          "path": "/Users/a997/.dsh",
+          "size": "未测（harness 拒绝扫描，exit 1）",
+          "class": "C",
+          "basis": "任务书要求盘此目录但本盘点被宿主策略阻止；属本机唯一状态（会话/花名册），不在 GitHub；另见 Chief 并行任务（RESTORE_MATRIX 等）。",
+          "evidence": "unknown"
+        },
+        {
+          "id": "C20",
+          "object": "NAS Audiobookshelf 数据",
+          "path": "/Volumes/NAS/Apps/Audiobookshelf",
+          "size": "78,594,160 KiB ≈ 74.95 GiB",
+          "class": "C",
+          "basis": "NAS 上唯一有声书库+配置/元数据（含 *.old-hdd-20261114 旧盘残留）；换机需挂载同一 NAS 并校验。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C21",
+          "object": "NAS Immich 数据",
+          "path": "/Volumes/NAS/Apps/Immich",
+          "size": "16,584,884 KiB ≈ 15.82 GiB",
+          "class": "C",
+          "basis": "NAS 上唯一照片/视频库与 pg 备份；换机挂载校验。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C22",
+          "object": "NAS WebDAV 数据",
+          "path": "/Volumes/NAS/WebDAV",
+          "size": "126,794,900 KiB ≈ 120.92 GiB",
+          "class": "C",
+          "basis": "NAS 上唯一媒体/学习库（media、lr 等）；换机挂载校验。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C23",
+          "object": "NAS Backups",
+          "path": "/Volumes/NAS/Backups",
+          "size": "28,369,004 KiB ≈ 27.05 GiB",
+          "class": "C",
+          "basis": "既有备份目录；换机后恢复源。",
+          "evidence": "measured"
+        },
+        {
+          "id": "C24",
+          "object": "~/Library 应用数据（未 du）",
+          "path": "/Users/a997/Library",
+          "size": "未测（os.listdir 96 顶层条目）",
+          "class": "C",
+          "basis": "含 App 数据、浏览器配置、Docker VM 盘等；部分可重建，部分唯一；因未做 du 不能定量，且任务书禁止 du Library。",
+          "evidence": "unknown"
+        },
+        {
+          "id": "D1",
+          "object": "homelab 密钥与证书（.env、site.local.json、cloudflared 凭证 JSON、TLS 证书/私钥、ABS/META/LR/DB 密码）",
+          "path": "stacks/*/.env、site.local.json、stacks/edge/cloudflared/tunnel-credentials.json、certs/",
+          "size": "—",
+          "class": "D",
+          "basis": "密钥/凭证不得入 Git；bootstrap.sh 明确不处理密钥，deploy 需先填 .env；只能从旧机/NAS 备份恢复或重新申请。",
+          "evidence": "measured"
+        },
+        {
+          "id": "D2",
+          "object": "Zotero 账号登录与 WebDAV 同步凭据",
+          "path": "Zotero 偏好设置",
+          "size": "—",
+          "class": "D",
+          "basis": "登录态/授权不可自动迁移，需在新机重新登录（或从旧机钥匙串/备份恢复）。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "D3",
+          "object": "115 网盘 / CloudDrive 账号与授权",
+          "path": "~/115网盘（32 KiB 空壳）、115-Desktop.app",
+          "size": "32 KiB（目录）",
+          "class": "D",
+          "basis": "115 账号/授权无法从 GitHub 重建；本地目录基本为空，媒体走 NAS 上的 STRM/WebDAV 清单；需重新登录。",
+          "evidence": "measured"
+        },
+        {
+          "id": "D4",
+          "object": "AI 工具登录态与供应商密钥（DSH provider/搜索 key、Codex auth.json/.env、CC Switch 凭据、Claude-3p Cookies、ChatGPT/OpenCode 登录）",
+          "path": "~/.codex/auth.json、~/.codex/.env、~/.cc-switch/cc-switch.db、Claude-3p/Cookies、~/.dsh 密钥",
+          "size": "—",
+          "class": "D",
+          "basis": "登录态/密钥；不得写入交付物；新机需逐项登录或从安全备份恢复。",
+          "evidence": "measured"
+        },
+        {
+          "id": "D5",
+          "object": "Apple ID、App Store 已购、iCloud、照片账号",
+          "path": "macOS 系统账户",
+          "size": "—",
+          "class": "D",
+          "basis": "账号/许可不可自动迁；App Store 应用需用同一 Apple ID 重下。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "D6",
+          "object": "macOS 钥匙串、FileVault、完全磁盘访问/辅助功能等隐私权限、登录项",
+          "path": "macOS 系统设置",
+          "size": "—",
+          "class": "D",
+          "basis": "系统级授权无法通过 GitHub/脚本迁移，需在 系统设置 手工重授。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "D7",
+          "object": "SSH / GitHub 凭据",
+          "path": "~/.ssh（4 KiB）、git credential/gh 登录态",
+          "size": "4 KiB",
+          "class": "D",
+          "basis": "凭据不能放交付物；需重新生成/登录（~/.ssh 仅 4 KiB，可能无密钥）。",
+          "evidence": "measured"
+        },
+        {
+          "id": "D8",
+          "object": "Tailscale、Cloudflare、DNS/域名、Docker Hub 登录",
+          "path": "外部服务账户",
+          "size": "—",
+          "class": "D",
+          "basis": "外部账号/授权；新机需重新登录并配置 tunnel/证书。",
+          "evidence": "inferred"
+        },
+        {
+          "id": "D9",
+          "object": "Docker Desktop 许可/登录与本地 Docker 设置",
+          "path": "Docker Desktop 应用数据",
+          "size": "—",
+          "class": "D",
+          "basis": "登录/许可属 D；应用与设置可重装。",
+          "evidence": "inferred"
+        }
+      ],
+      "local_c_measured_kib": 8549256,
+      "counts": {
+        "A": 6,
+        "B": 17,
+        "C": 24,
+        "D": 9
+      },
+      "github_once": {
+        "answer": "不能",
+        "why": "GitHub 只有 A 类 6 个仓库；B 类需脚本/清单执行；C 类本机可测约 9.5 GiB（另有 ~/Library、~/.dsh 未测）加 NAS 239.44 GiB 数据；D 类密钥/登录/授权无法自动。bootstrap.sh:4 明确不处理密钥与 NAS 数据恢复；DEPLOY_NEW_MACHINE.md 要求先恢复备份、填 .env、再 render/deploy。",
+        "doc_refs": [
+          "install/bootstrap.sh:4",
+          "docs/DEPLOY_NEW_MACHINE.md:9-21",
+          "docs/BACKUP.md"
+        ]
+      }
+    }
+  },
+  "discrepancies": [
+    {
+      "item": "NAS used 214G",
+      "brief": "214G used",
+      "measured": "df: 229Gi(21:41)→242(21:58)→246(22:03)→260Gi(22:10)；du 顶层合计 239.44GiB",
+      "status": "未复现 214G；时变 + 口径不同，不能对账"
+    },
+    {
+      "item": "Docker named volumes",
+      "brief": "7 named volumes + 匿名卷",
+      "measured": "6 named + 3 anonymous = 9 total",
+      "status": "第 7 个 named 未发现；3 个 hash 卷属 pansou-t-a/b/test"
+    },
+    {
+      "item": "LaunchAgents 数量",
+      "brief": "23 个 plist",
+      "measured": "严格 *.plist=21；另有 .bak 与 .disabled 2 个条目，共 23 条目",
+      "status": "23 是目录条目数，不是 plist 数"
+    },
+    {
+      "item": "DSH 插件数",
+      "brief": "26 个插件",
+      "measured": "package.json dependencies=22；cordis.patch.yml 11 条",
+      "status": "26 未证实；只有 22+11"
+    },
+    {
+      "item": "git 仓库数",
+      "brief": "Documents/Desktop/workspace 最多 4-5 层",
+      "measured": "maxdepth5: Documents 7 + Desktop 0 = 7；maxdepth6: 11（新增在 Codex 深层）",
+      "status": "口径差异：11 需 maxdepth 6；4–5 层恰好 depth 4–5 为 2 个"
+    },
+    {
+      "item": "homelab dirty 行数",
+      "brief": "dirty",
+      "measured": "21:41 锚点 4 行（全 ??，modified 0）；21:53 Sifter 记 13；22:23 复查 19 行（他人并发任务修改 AGENTS.md/README.md + 新文件）",
+      "status": "4 为任务窗口基线；后续为并发任务变化，HEAD 未变"
+    },
+    {
+      "item": "transcription-manager /models 挂载",
+      "measured": "实际绑定 ~/Library/Application Support/mossdock/models，compose 默认 /Volumes/NAS/Apps/whisper-models（du=0）",
+      "status": "推断 compose 默认被覆盖/未生效，原因未实查"
+    },
+    {
+      "item": "Codex 目录名疑似 JWT",
+      "measured": "目录名后缀已截断不落盘（0 KiB）",
+      "status": "脱敏处理"
+    },
+    {
+      "item": "~/EchoReactorExtension",
+      "measured": "符号链接断链",
+      "status": "原因未查"
+    },
+    {
+      "item": "~/.dsh 与 ~/Library",
+      "measured": "~/.dsh 未测（harness 拒绝）；~/Library 只列 96 个顶层条目未 du",
+      "status": "不能把 home measured_sum 当全量"
+    }
+  ],
+  "not_found_or_not_verified": [
+    "214G used 的出处",
+    "第 7 个 named volume",
+    "26 个插件的明确清单",
+    "ChatGPT app 本地数据目录",
+    "NAS 上 Immich/Audiobookshelf/WebDAV 文件总数",
+    "~/.dsh 大小与会话数（本盘点未扫；另有并行任务文档）",
+    "~/Library 大小（未 du）",
+    "transcription-manager 模型挂载覆盖原因",
+    "~/.codex-chatgpt-web 精确用途（仅按大小/名字推断为运行态）",
+    "deepseek-harness、Documents/Immich 目录实际内容（未逐项核）"
+  ],
+  "tokens_redacted": true
+}

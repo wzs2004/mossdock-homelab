@@ -1,0 +1,1 @@
+# brew not installed on this machine (2026-12-23)

@@ -1,0 +1,85 @@
+# ~/.codex/skills tree (structure only, generated 2026-12-23)
+
+bazi-skill -> /Users/a997/.cc-switch/skills/bazi-skill
+clinical-flowchart -> /Users/a997/.cc-switch/skills/clinical-flowchart
+clinical-literature-teaching -> /Users/a997/.cc-switch/skills/clinical-literature-teaching
+presentation-editability -> /Users/a997/.cc-switch/skills/presentation-editability
+.system/
+  .codex-system-skills.marker
+  create-statusline/
+    SKILL.md
+    agents/
+      openai.yaml
+    assets/
+      statusline.py
+    references/
+      statusline.d.ts
+  imagegen/
+    LICENSE.txt
+    SKILL.md
+    agents/
+      openai.yaml
+    assets/
+      imagegen-small.svg
+      imagegen.png
+    references/
+      cli.md
+      codex-network.md
+      image-api.md
+      prompting.md
+      sample-prompts.md
+    scripts/
+      image_gen.py
+      remove_chroma_key.py
+  openai-docs/
+    LICENSE.txt
+    SKILL.md
+    agents/
+      openai.yaml
+    assets/
+      openai-small.svg
+      openai.png
+    references/
+      codex-self-knowledge.md
+      latest-model.md
+      mcp-diagnostics.md
+      model-migration.md
+      model-selection.md
+      official-docs.md
+      prompting-guide.md
+      upgrade-guide.md
+      upgrading-to-gpt-6-astra.md
+    scripts/
+      fetch-codex-manual.mjs
+      resolve-latest-model-info
+      resolve-latest-model-info.cjs
+  review-agent/
+    SKILL.md
+    agents/
+      openai.yaml
+  skill-creator/
+    SKILL.md
+    license.txt
+    agents/
+      openai.yaml
+    assets/
+      skill-creator-small.svg
+      skill-creator.png
+    references/
+      openai_yaml.md
+    scripts/
+      generate_openai_yaml.py
+      init_skill.py
+      quick_validate.py
+  skill-installer/
+    LICENSE.txt
+    SKILL.md
+    agents/
+      openai.yaml
+    assets/
+      skill-installer-small.svg
+      skill-installer.png
+    scripts/
+      github_utils.py
+      install-skill-from-github.py
+      list-skills.py

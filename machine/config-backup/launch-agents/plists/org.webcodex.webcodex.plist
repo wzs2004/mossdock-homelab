@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.webcodex.webcodex</string>
+	<key>WorkingDirectory</key>
+	<string>/Users/a997/.config/webcodex/environment/server</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Applications/WebCodex Desktop.app/Contents/Resources/webcodex-runtime/webcodex</string>
+		<string>server</string>
+		<string>run</string>
+		<string>--env-file</string>
+		<string>/Users/a997/.config/webcodex/environment/server/webcodex.env</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/dev/null</string>
+	<key>StandardErrorPath</key>
+	<string>/dev/null</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>/Users/a997</string>
+		<key>WEBCODEX_SERVICE_LOG_DIR</key>
+		<string>/Users/a997/.config/webcodex/environment/server</string>
+	</dict>
+</dict>
+</plist>

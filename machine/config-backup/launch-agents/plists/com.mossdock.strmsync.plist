@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.mossdock.strmsync</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/a997/.docker/bin/docker</string>
+		<string>run</string>
+		<string>--rm</string>
+		<string>--add-host</string>
+		<string>host.docker.internal:host-gateway</string>
+		<string>-e</string>
+		<string>STRM_MCP_HOST=host.docker.internal</string>
+		<string>-v</string>
+		<string>/Volumes/NAS:/Volumes/NAS</string>
+		<string>-v</string>
+		<string>/Users/a997/Library/Application Support/mossdock-strm:/app</string>
+		<string>-w</string>
+		<string>/app</string>
+		<string>python:3.12-alpine</string>
+		<string>python</string>
+		<string>/app/bin/strm_sync.py</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Hour</key>
+			<integer>4</integer>
+			<key>Minute</key>
+			<integer>17</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>16</integer>
+			<key>Minute</key>
+			<integer>17</integer>
+		</dict>
+	</array>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>StandardOutPath</key>
+	<string>/Users/a997/Library/Logs/mossdock-strm-sync.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/a997/Library/Logs/mossdock-strm-sync.log</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+</dict>
+</plist>

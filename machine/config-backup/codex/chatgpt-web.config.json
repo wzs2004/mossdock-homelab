@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "releaseVersion": "6.1.18",
+  "mode": "full",
+  "subagentProtocol": "compatibility-v1",
+  "host": "127.0.0.1",
+  "port": 17841,
+  "contextWindow": 256000,
+  "appName": "Codex Native2",
+  "automaticAppName": "Codex Native2",
+  "manualAppName": "Codex Zero Risk",
+  "browserHost": "launcher",
+  "browserInteractionMode": "automatic",
+  "chromeExecutablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "storageStatePath": "/Users/a997/.codex-chatgpt-web/browser/storage-state.json",
+  "brokerSocketPath": "/Users/a997/.codex-chatgpt-web/runtime/turn-broker.sock",
+  "headed": true,
+  "solAvailable": true,
+  "extraHighAvailable": false,
+  "proAvailable": false,
+  "experimentalBiggerContext": true,
+  "composerPredictionsEnabled": true,
+  "experimentalSkillAttachments": false,
+  "experimentalFreshConversationPerTurn": false,
+  "useTemporaryChats": true,
+  "zeroRiskProEnabled": false,
+  "autoApproveToolCalls": true,
+  "controlToken": "<REDACTED:CODEX_CHATGPT_WEB_CONTROL_TOKEN>",
+  "runtimeCommand": [
+    "/Users/a997/.codex-chatgpt-web/versions/6.1.18-darwin-arm64/runtime/bun",
+    "/Users/a997/.codex-chatgpt-web/versions/6.1.18-darwin-arm64/app/cli.js"
+  ],
+  "browserHostDescriptorPath": "/Users/a997/.codex-chatgpt-web/runtime/launcher-browser.json",
+  "acknowledgedUnofficialAt": "2026-11-10T12:53:14.160Z",
+  "tunnel": {
+    "binaryPath": "/Users/a997/.codex-chatgpt-web/bin/tunnel-client",
+    "tunnelId": "<REDACTED:CODEX_CHATGPT_WEB_TUNNEL_ID>",
+    "runtimeKeyFile": "/Users/a997/.codex-chatgpt-web/secrets/tunnel-runtime-automatic.key",
+    "profileDir": "/Users/a997/.codex-chatgpt-web/tunnel/profiles",
+    "profileName": "codex-chatgpt-web",
+    "alias": "codex-chatgpt-web"
+  },
+  "automaticTunnel": {
+    "binaryPath": "/Users/a997/.codex-chatgpt-web/bin/tunnel-client",
+    "tunnelId": "<REDACTED:CODEX_CHATGPT_WEB_TUNNEL_ID>",
+    "runtimeKeyFile": "/Users/a997/.codex-chatgpt-web/secrets/tunnel-runtime-automatic.key",
+    "profileDir": "/Users/a997/.codex-chatgpt-web/tunnel/profiles",
+    "profileName": "codex-chatgpt-web",
+    "alias": "codex-chatgpt-web"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "generated_on": "2026-12-23",
+  "generator": "scripts/backup_machine_config.sh",
+  "source_home": "/Users/a997",
+  "macos": "15.8 (24H23)",
+  "arch": "arm64",
+  "counts": {
+    "categories": 8,
+    "restore_files": 37,
+    "named_placeholders": 18,
+    "generic_placeholder_occurrences": 3,
+    "providers": 13,
+    "launch_agents": 23,
+    "dsh_plugins_or_deps": 28,
+    "npm_global_packages": 2,
+    "brew_packages": 0
+  },
+  "restore_categories": {
+    "dsh": 3,
+    "cc-switch": 1,
+    "codex": 3,
+    "claude": 2,
+    "grok": 1,
+    "opencode-desktop": 1,
+    "shell": 3,
+    "launch-agents": 23
+  },
+  "missing_optional_sources": [
+    ".config/opencode",
+    ".gitconfig",
+    ".ssh/config"
+  ],
+  "not_migrated": [
+    "Keychain / 系统钥匙串与证书",
+    "Apple ID / iCloud / App Store 登录与许可证",
+    "OAuth 登录态、Cookie、浏览器 storage-state（含 ~/.codex-chatgpt-web 的登录态）",
+    "DSH 的 ~/.dsh/.credentials.yaml 与运行状态目录",
+    "Codex ~/.codex/auth.json、~/.codex/.env、sessions 历史",
+    "CC Switch 的 cc-switch.db 原库（含明文凭据与请求日志）",
+    "ssh 私钥 / known_hosts",
+    "所有真实 API key / token / password",
+    "LaunchAgents 的运行状态（未执行 launchctl load）"
+  ],
+  "restore_tool": "install/restore_machine_config.sh",
+  "docs": "docs/CONFIG_BACKUP.md",
+  "safety_scan": {
+    "status": "pass",
+    "files_scanned": 56,
+    "pattern": "TOKEN_RE + sensitive-key scan"
+  }
+}

@@ -1,0 +1,12 @@
+generated_on: 2026-12-23
+macos: 15.8 (24H23)
+arch: arm64
+kernel: Darwin 24.6.0
+home: /Users/a997
+shell_env: /bin/zsh
+user_shell: /bin/zsh
+python3: Python 3.9.6
+node: v24.22.3
+npm: 11.19.1
+git: git version 2.39.5 (Apple Git-154)
+brew: not installed
