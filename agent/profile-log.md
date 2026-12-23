@@ -307,3 +307,8 @@
 - 场景/我的做法：按 Prober patch notes 给 mn_build 加 ZMEDIA+ZMEDIA_LIST（fe3fdd5），离线校验 29/29 全过；导入 MN 5.0.4 后学习集不列出。定位：topic.ZMINDLINKS 顶层必须指向 ZTYPE=256 脑图节点，指向 ZTYPE=6 卡片则笔记在库但不计入。手工补 256 根节点后学习集可见（9 个），卡片 893 字完整，但脑图卡片/行内编辑/卡片编辑器均不显示结构图与产品图。再查：ZMEDIA_LIST 是评论媒体的派生缓存（添加文本评论后 app 会把它清空，ZNOTES 写 NSMutableArray[NSMutableDictionary{type:'TextNote',text}]），显示图片应是评论对象 PaintNote{type:'PaintNote', paint:md5, size:NSValue}（文档推断，全库无实物）。手工塞猜测 PaintNote 后脑图右栏空白，已还原备份。正式 80/81 未动。
 - 用户反馈/结果：离线字段校验 ≠ UI 显示验收；ZMEDIA/ZMEDIA_LIST 只证明媒体入库，不证明卡片会渲染图片。
 - 规则：后续作 MN 快照验收必须包含『导入→重开→在脑图卡片背/卡片编辑器看到图片』；在 PaintNote bplist 格式被 MN 亲手插入的评论图片证实前，正式同步用 mn_build --no-media，不要宣称内嵌图已可用。；测试本 ZMINDLINKS 只能连 ZTYPE=256 节点（否则学习集列表不计）。
+
+## 2026-12-23 17:33 · success · MN5 图片评论 PaintNote 黄金样本：只有 编辑器「…→粘贴」有效
+- 场景/我的做法：在测试本 topic 83 的卡片编辑器里：Preview 打开 bis-gma.png→⌘A→⌘C→编辑器底部「…」→粘贴 → 评论区与卡背都出现结构图。解析 DB：ZNOTES 是 NSKeyedArchiver bplist，NSMutableArray 内含 {type:'PaintNote', paint:'5cd556e0…', size:NSValue{NS.sizeval:'{300, 300}', NS.special:2}}；paint == ZMEDIA.ZMD5 == md5(ZDATA 内 NS.data)（MN 把 300×300 P PNG 1797B 重编码成 300×300 RGBA 5873B）；ZMEDIA_LIST='5cd556e0…-'；Z_PRIMARYKEY Media Z_MAX 319→320。无效路径：评论输入框直接⌘V、Finder 拖拽、照片库（TCC 拒绝）。黄金样本存 _work/mn_golden_paintnote_20261223/。另外已把 mn_build.py 的 with_media 默认改回 False（CLI --with-media 才开），运行副本同步、watcher 重启后 changed=False。
+- 用户反馈/结果：（成功）取得了可复刻的 PaintNote 结构
+- 规则：MN 图片评论走 编辑器「…」→粘贴；zoid ZNOTES NSMutableArray 里添 {type:'PaintNote',paint:md5(ZMEDIA bytes),size:NSValue{NS.sizeval:'{w, h}',NS.special:2}}。待 v3 验证前，with_media 默认保持关。

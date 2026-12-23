@@ -646,7 +646,8 @@ def _add_explain_note(b, card_nid, item_title, a, loc, page_hint, index, note_id
                  highlight=(a[:300] or None), note_id=note_id)
 
 
-def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True, with_media=True):
+def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True, with_media=False):
+    # 2026-12-23: 图片评论(ZNOTES PaintNote)未证实前默认不写 ZMEDIA/ZMEDIA_LIST；需显式 with_media=True/--with-media。
     cfg = BOOKS[slug]
     if not TEMPLATE.exists():
         sys.exit(f'template not found: {TEMPLATE}')
@@ -770,7 +771,7 @@ def build_from_mn(slug, mn_json_path, out, title=None, with_media=None):
     shutil.copyfile(TEMPLATE, out)
     cfg = BOOKS[slug]
     if with_media is None:
-        with_media = bool(cfg.get('materials'))  # 有物质卡数据的书默认带图重建
+        with_media = False  # 2026-12-23: PaintNote 图片评论格式未证实，重建默认不带图（watcher 路径即 None）
     pdf_info = pdf_meta(cfg['pdf']) if Path(cfg.get('pdf', '')).exists() else None
     locator = PdfLocator(pdf_info['path']) if pdf_info else None
     conn = sqlite3.connect(out)
@@ -917,15 +918,17 @@ def main():
     ap.add_argument('--from-mn', default=None, help='从 mn-sync JSON 重建快照（不重建题目）')
     ap.add_argument('--with-toc', action='store_true',
                     help='旧模式：手写目录节点；默认不写目录节点，由 MN 原生「转化成脑图」从 PDF 书签生成')
+    ap.add_argument('--with-media', action='store_true',
+                    help='实验：把物质卡结构图/产品图写进 ZMEDIA/ZMEDIA_LIST（MN UI 可见性未证实，默认不写）')
     ap.add_argument('--no-media', action='store_true',
-                    help='不把物质卡结构图/产品图写进 ZMEDIA（默认内嵌）')
+                    help='兼容旧参数：不带图（现已是默认）')
     a = ap.parse_args()
     if a.from_mn:
-        st = build_from_mn(a.slug, a.from_mn, a.out, with_media=not a.no_media)
+        st = build_from_mn(a.slug, a.from_mn, a.out, with_media=(a.with_media and not a.no_media))
         print(f'built from mn {a.out}: nodes={st["nodes"]} cards={st["cards"]} size={st["size"]} '
               f'media_rows={st["media_rows"]} media_reused={st["media_reused"]}')
     else:
-        build(a.slug, a.out, a.max_nodes, a.max_cards, skip_toc=not a.with_toc, with_media=not a.no_media)
+        build(a.slug, a.out, a.max_nodes, a.max_cards, skip_toc=not a.with_toc, with_media=(a.with_media and not a.no_media))
 
 
 if __name__ == '__main__':
