@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import plistlib
 import shutil
 import sqlite3
 import sys
@@ -353,6 +354,66 @@ def new_topic(conn, title):
     return tid
 
 
+# ── 物质卡内嵌图（MN5 ZMEDIA）──────────────────────────────────────────────
+# 2026-12-23 实测：ZBOOKNOTE.ZMEDIA_LIST 是 ZMEDIA.ZMD5 用 '-' 连接、末尾带 '-'；
+# ZMEDIA.ZDATA 是 NSKeyedArchiver bplist，内层原始字节的 md5 == ZMD5；ZTHUMBNAIL 留 NULL。
+# 小图（几 KB 的结构图 PNG）导入后仍内联在 ZDATA；大图（123 KB 产品图）导入后被 MN
+# 外置到 <db>.files/<md5> 且 ZDATA 置空——这是 MN 的正常转存，回读校验两者都算在。
+# 默认封装与活库真实 NSMutableData 行同构；'rawbytes' 可直接存字节（模板 PNG 行同构）。
+MEDIA_ZARCHIVE_FORM = 'nsmutabledata'
+MEDIA_IMAGE_KINDS = ('structure', 'product')
+
+
+def make_media_zdata(raw):
+    """把原始图片字节包成 MN5 接受的 ZMEDIA.ZDATA（NSKeyedArchiver 二进制 plist）。"""
+    if MEDIA_ZARCHIVE_FORM == 'rawbytes':
+        objects = ['$null', raw]
+    else:
+        objects = [
+            '$null',
+            {'$class': plistlib.UID(2), 'NS.data': raw},
+            {'$classname': 'NSMutableData', '$classes': ['NSMutableData', 'NSData', 'NSObject']},
+        ]
+    return plistlib.dumps({
+        '$version': 100000, '$archiver': 'NSKeyedArchiver',
+        '$top': {'root': plistlib.UID(1)}, '$objects': objects,
+    }, fmt=plistlib.FMT_BINARY, sort_keys=True)
+
+
+def material_image_paths(mc, base_dir):
+    """按 materials-cards.json 的 images.structure / images.product 解析本地图片（结构图→产品图）。"""
+    im = (mc or {}).get('images') or {}
+    out = []
+    for kind in MEDIA_IMAGE_KINDS:
+        v = im.get(kind)
+        if not isinstance(v, dict):
+            continue
+        rel = str(v.get('path') or '').strip()
+        if not rel:
+            continue
+        p = Path(rel)
+        if not p.is_absolute():
+            p = Path(base_dir) / p
+        out.append((kind, p))
+    return out
+
+
+def _resolve_material(mc_by_key, title):
+    """按标题（中文名（缩写）/ 中文名 / 缩写，先精确后归一化）反查物质卡记录。"""
+    t = str(title or '').strip()
+    if not t:
+        return None
+    if t in mc_by_key:
+        return mc_by_key[t]
+    nt = _norm_text(t)
+    if not nt:
+        return None
+    for k, mc in mc_by_key.items():
+        if k and _norm_text(k) == nt:
+            return mc
+    return None
+
+
 class Builder:
     def __init__(self, conn, topic_id, book_md5long=None):
         self.conn = conn
@@ -364,10 +425,43 @@ class Builder:
         self.pk = 0
         self.notes = []  # (id, parent_id)
         self.keep_index = set()  # 不参与 finish_links 的 ZZINDEX 重排（原生目录根/节点）
+        # 内嵌图：ZMEDIA 实体号 / 当前最大主键（逐张 +1，最后同步 Z_PRIMARYKEY Media Z_MAX）
+        self.media_ent = conn.execute('select Z_ENT from ZMEDIA limit 1').fetchone()[0]
+        self.media_pk = conn.execute('select max(Z_PK) from ZMEDIA').fetchone()[0] or 0
+        self.media_added = 0   # 新插入 ZMEDIA 行数（按 md5 去重后）
+        self.media_reused = 0  # 命中已有 ZMEDIA 行、未重复插入的次数
+
+    def ensure_media(self, path):
+        """把一张本地图片写进 ZMEDIA（按 md5 去重），返回 ZMD5；文件缺失/为空返回 None。"""
+        try:
+            raw = Path(path).read_bytes()
+        except OSError:
+            return None
+        if not raw:
+            return None
+        md5 = hashlib.md5(raw).hexdigest()
+        if self.conn.execute('select 1 from ZMEDIA where ZMD5=? limit 1', (md5,)).fetchone():
+            self.media_reused += 1
+            return md5
+        self.media_pk += 1
+        self.conn.execute(
+            'insert into ZMEDIA (Z_PK,Z_ENT,Z_OPT,ZMD5,ZDATA,ZTHUMBNAIL) values (?,?,?,?,?,NULL)',
+            (self.media_pk, self.media_ent, 1, md5, make_media_zdata(raw)))
+        self.media_added += 1
+        return md5
+
+    def add_material_media(self, mc, base_dir):
+        """给一张物质卡准备 media hashes：结构图在前、产品图在后；缺图字段自然跳过。"""
+        hashes = []
+        for _kind, p in material_image_paths(mc, base_dir):
+            h = self.ensure_media(p)
+            if h:
+                hashes.append(h)
+        return hashes
 
     def add(self, title, body='', page=None, parent=None, index=0, style=None,
             highlight=None, startpos=None, endpos=None, note_id=None,
-            ztype=256, keep_index=False, recognize_text=None):
+            ztype=256, keep_index=False, recognize_text=None, media_hashes=None):
         self.pk += 1
         note_id = str(note_id or '').strip().upper() or str(uuid.uuid4()).upper()
         d = {c: None for c in self.cols}
@@ -383,6 +477,13 @@ class Builder:
         })
         for k in STRUCT_KEYS:
             d[k] = NOTE_TEMPLATE.get(k)
+        if media_hashes:
+            # 模板里已有占位对（87393bd9…-991c0a62…-）；追加真实图片 md5，保持末尾 '-'
+            tokens = [t for t in str(d.get('ZMEDIA_LIST') or '').split('-') if t]
+            for h in media_hashes:
+                if h and h not in tokens:
+                    tokens.append(h)
+            d['ZMEDIA_LIST'] = ('-'.join(tokens) + '-') if tokens else None
         if style:
             d['ZHIGHLIGHT_STYLE'] = style
         if startpos and endpos:
@@ -545,7 +646,7 @@ def _add_explain_note(b, card_nid, item_title, a, loc, page_hint, index, note_id
                  highlight=(a[:300] or None), note_id=note_id)
 
 
-def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True):
+def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True, with_media=True):
     cfg = BOOKS[slug]
     if not TEMPLATE.exists():
         sys.exit(f'template not found: {TEMPLATE}')
@@ -616,14 +717,20 @@ def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True):
                        (a_clean + f'\n\n[解释](marginnote4app://note/{ex_id})', card_nid))
         n_cards += 1
     materials = load_material_cards(cfg.get('materials'))
+    mat_base = Path(cfg['materials']).parent if cfg.get('materials') else None
     n_materials = 0
+    n_media_cards = 0
     for i, mc in enumerate(materials):
         if max_cards and n_cards + n_materials >= max_cards:
             break
         pages = mc.get('pdf_pages') or []
         page = pages[0] if pages else None
+        # 物质卡内嵌图：structure / product 真实文件 → ZMEDIA + ZMEDIA_LIST（缺图跳过）
+        mh = b.add_material_media(mc, mat_base) if (with_media and mat_base) else []
+        if mh:
+            n_media_cards += 1
         b.add(material_title(mc), material_body(mc), page, group_root('material'), 150000 + i,
-              style=STYLE_MATERIAL)
+              style=STYLE_MATERIAL, media_hashes=mh)
         n_materials += 1
     b.finish_links()
     # 把名词解释/简答题/物质根标记为 MN5 子脑图根（ZZINDEX bit 0x08000000），其下卡片属于子脑图
@@ -637,16 +744,19 @@ def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True):
     # Z_PRIMARYKEY.Z_MAX 必须跟上实际最大主键，否则导入器按旧上限截断
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZBOOKNOTE) where Z_NAME='BookNote'")
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZTOPIC) where Z_NAME='Topic'")
+    # 关键：不同步 Media 的 Z_MAX，导入器会按旧上限 96 截断新增 ZMEDIA 行
+    conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZMEDIA) where Z_NAME='Media'")
     conn.commit()
     conn.execute('vacuum')
     conn.close()
     if locator:
         locator.close()
     extra = '' if pdf_info else ' (no PDF binding)'
-    print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} materials={n_materials} topic={cfg["title"]!r}{extra}')
+    print(f'built {out} ({out.stat().st_size/1024/1024:.2f} MB): nodes={n_nodes} cards={n_cards} materials={n_materials} '
+          f'media_cards={n_media_cards} media_rows={b.media_added} media_reused={b.media_reused} topic={cfg["title"]!r}{extra}')
 
 
-def build_from_mn(slug, mn_json_path, out, title=None):
+def build_from_mn(slug, mn_json_path, out, title=None, with_media=None):
     """从 mn-sync JSON（MN 当前节点树 + 卡片）生成 .marginnotes 快照（回写 Zotero 用）。
 
     节点层级按 parent 重建；带回 PDF 文档绑定与摘录位置（节点用 title，卡片用 evidence/q）。
@@ -659,11 +769,20 @@ def build_from_mn(slug, mn_json_path, out, title=None):
         sys.exit(f'template not found: {TEMPLATE}')
     shutil.copyfile(TEMPLATE, out)
     cfg = BOOKS[slug]
+    if with_media is None:
+        with_media = bool(cfg.get('materials'))  # 有物质卡数据的书默认带图重建
     pdf_info = pdf_meta(cfg['pdf']) if Path(cfg.get('pdf', '')).exists() else None
     locator = PdfLocator(pdf_info['path']) if pdf_info else None
     conn = sqlite3.connect(out)
     b = Builder(conn, new_topic(conn, title or cfg['title']), pdf_info['md5long'] if pdf_info else None)
     nodes = data.get('nodes') or []
+    # 物质卡内嵌图：mn-sync JSON 的卡片只有标题（中文名（缩写）），按标题反查 materials-cards.json
+    mat_base = Path(cfg['materials']).parent if cfg.get('materials') else None
+    mat_by_key = {}
+    for mc in (load_material_cards(cfg.get('materials')) if cfg.get('materials') else []):
+        for k in (material_title(mc), str(mc.get('name_zh') or '').strip(), str(mc.get('abbrev') or '').strip()):
+            if k:
+                mat_by_key.setdefault(k, mc)
     byid = {str(n.get('id')): n for n in nodes}
     # Watcher 输出只含「有内容」的节点；若父节点标题为空等被跳过， JSON 里子节点仍带它的
     # parent id。为保持树结构，给缺失父 id 补一个占位根（如牙科的未命名「目录」父节点）。
@@ -732,8 +851,11 @@ def build_from_mn(slug, mn_json_path, out, title=None):
             pid = group_root_ids[gtitle]
         a_clean = str(c.get('a') or '').strip()
         if t == 'material':
-            # 物质卡：直接挂在「物质」子脑图根下，无解释 note；颜色 Light Blue
-            b.add(prefix + str(c.get('q', '')), a_clean, c.get('page'), pid, 100000 + i, style=STYLE_MATERIAL)
+            # 物质卡：直接挂在「物质」子脑图根下，无解释 note；颜色 Light Blue；按标题反查后内嵌图
+            mc = _resolve_material(mat_by_key, prefix + str(c.get('q', ''))) if mat_by_key else None
+            mh = b.add_material_media(mc, mat_base) if (with_media and mc and mat_base) else []
+            b.add(prefix + str(c.get('q', '')), a_clean, c.get('page'), pid, 100000 + i, style=STYLE_MATERIAL,
+                  media_hashes=mh)
             continue
         page = c.get('page')
         cands = [c.get('evidence'), c.get('highlight'), c.get('q'), c.get('a')]
@@ -776,12 +898,14 @@ def build_from_mn(slug, mn_json_path, out, title=None):
         attach_pdf(conn, b.tid, pdf_info, locator)
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZBOOKNOTE) where Z_NAME='BookNote'")
     conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZTOPIC) where Z_NAME='Topic'")
+    conn.execute("update Z_PRIMARYKEY set Z_MAX=(select max(Z_PK) from ZMEDIA) where Z_NAME='Media'")
     conn.commit()
     conn.execute('vacuum')
     conn.close()
     if locator:
         locator.close()
-    return {'nodes': n_nodes, 'cards': len(cards), 'size': out.stat().st_size}
+    return {'nodes': n_nodes, 'cards': len(cards), 'size': out.stat().st_size,
+            'media_rows': b.media_added, 'media_reused': b.media_reused}
 
 
 def main():
@@ -793,12 +917,15 @@ def main():
     ap.add_argument('--from-mn', default=None, help='从 mn-sync JSON 重建快照（不重建题目）')
     ap.add_argument('--with-toc', action='store_true',
                     help='旧模式：手写目录节点；默认不写目录节点，由 MN 原生「转化成脑图」从 PDF 书签生成')
+    ap.add_argument('--no-media', action='store_true',
+                    help='不把物质卡结构图/产品图写进 ZMEDIA（默认内嵌）')
     a = ap.parse_args()
     if a.from_mn:
-        st = build_from_mn(a.slug, a.from_mn, a.out)
-        print(f'built from mn {a.out}: nodes={st["nodes"]} cards={st["cards"]} size={st["size"]}')
+        st = build_from_mn(a.slug, a.from_mn, a.out, with_media=not a.no_media)
+        print(f'built from mn {a.out}: nodes={st["nodes"]} cards={st["cards"]} size={st["size"]} '
+              f'media_rows={st["media_rows"]} media_reused={st["media_reused"]}')
     else:
-        build(a.slug, a.out, a.max_nodes, a.max_cards, skip_toc=not a.with_toc)
+        build(a.slug, a.out, a.max_nodes, a.max_cards, skip_toc=not a.with_toc, with_media=not a.no_media)
 
 
 if __name__ == '__main__':
