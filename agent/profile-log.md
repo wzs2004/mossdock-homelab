@@ -302,3 +302,8 @@
 - 场景/我的做法：launchctl bootstrap com.mossdock.mn-sync 后 launchd 进程读 MarginNotes.sqlite 报 PermissionError: Operation not permitted（无 Full Disk Access）；普通 nohup & 也会在工具命令结束时被回收。
 - 用户反馈/结果：Python 双 fork + os.setsid + 重定向 stdout/stderr 后 exec python3 mn_sync_watch.py --watch，进程脱离工具会话存活（本次 pid 3033）。
 - 规则：此机重启后 watcher 需手动启动或在系统设置给 Python 授权 FDA 后再 bootstrap LaunchAgent；不要反复 bootstrap 失败 agent。
+
+## 2026-12-23 17:10 · failure · MN 物质卡内嵌图 v2：ZMEDIA_LIST 写了也不显示（v2 UI 验收失败）
+- 场景/我的做法：按 Prober patch notes 给 mn_build 加 ZMEDIA+ZMEDIA_LIST（fe3fdd5），离线校验 29/29 全过；导入 MN 5.0.4 后学习集不列出。定位：topic.ZMINDLINKS 顶层必须指向 ZTYPE=256 脑图节点，指向 ZTYPE=6 卡片则笔记在库但不计入。手工补 256 根节点后学习集可见（9 个），卡片 893 字完整，但脑图卡片/行内编辑/卡片编辑器均不显示结构图与产品图。再查：ZMEDIA_LIST 是评论媒体的派生缓存（添加文本评论后 app 会把它清空，ZNOTES 写 NSMutableArray[NSMutableDictionary{type:'TextNote',text}]），显示图片应是评论对象 PaintNote{type:'PaintNote', paint:md5, size:NSValue}（文档推断，全库无实物）。手工塞猜测 PaintNote 后脑图右栏空白，已还原备份。正式 80/81 未动。
+- 用户反馈/结果：离线字段校验 ≠ UI 显示验收；ZMEDIA/ZMEDIA_LIST 只证明媒体入库，不证明卡片会渲染图片。
+- 规则：后续作 MN 快照验收必须包含『导入→重开→在脑图卡片背/卡片编辑器看到图片』；在 PaintNote bplist 格式被 MN 亲手插入的评论图片证实前，正式同步用 mn_build --no-media，不要宣称内嵌图已可用。；测试本 ZMINDLINKS 只能连 ZTYPE=256 节点（否则学习集列表不计）。
