@@ -51,6 +51,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
   --slug dental-materials --out /tmp/study-sync-build/dental-materials.marginnotes
 ```
+- **默认带图（2026-12-23 19:10 起，v5 配方）**：`build()` 与 `build_from_mn()` 对配置了 `materials` 的书（牙科）默认写物质卡图片（产品 JPEG 自动转 PNG）；`--no-media` 可显式关；口腔无 materials 配置不受影响。详见文末「v5 配方并入 mn_build.py」。
 
 - 模板固定用 `~/Library/Application Support/study-sync/mn_template.marginnotes`。从样例复制 SQLite，改 topic 标题/ID、清空旧链接字段；卡片标题**不带类型前缀**（名词卡=名词本身、简答卡=题干本身；新导入本里卡片可能是 `ZTYPE=256`，不上 `ZTYPE=5`，watcher 按所在子脑图根「名词解释/简答题」判定类型）；`finish_links()` 按 toc 父子写每个节点的 `ZMINDLINKS`，最后把全部 noteId 写回 `ZTOPIC.ZMINDLINKS`。**2026-12-23 起 `build()` 默认 `skip_toc=True` 不写目录（`--with-toc` 才是旧手写模式）**：目录改由 MN 原生「转化成脑图」从 PDF 书签生成（见本文「目录 → 转化成脑图」节）。
 - **内容结构（2026-12-18 已验证，最终方案）**：目录章节的根节点保持原样（主脑图）。名词解释/简答题各自作为一个 **MN 子脑图**：根节点「名词解释」「简答题」的 `ZZINDEX = 0x08000000 | 序号`（即 134217729/134217730，bit 0x08000000 = 子脑图根），所有对应卡片用 `ZMINDLINKS` 挂在该根节点下（父子链接），不再作为根级散卡。导入后 MN 把根节点变成 `ZTYPE=1`，在顶部「主脑图」下拉里出现「简答题 / 名词解释」可切换；主脑图下拉截图与源码依据见调研报告第 18 节。以后改结构只需保持 `CHILD_MAP_BIT` 根 + 子卡父子关系。
@@ -179,7 +180,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - **试过但不确定**：手工给测试卡 25908 塞一条猜测的 PaintNote（paint=f1e0ae29…结构图 md5，size NSValue "{300, 300}"）+ ZMEDIA_LIST 指向 md5 → 重开 MN 后文档视图正常但脑图右栏空白（连卡片分组看板仍能列出），无法判断是 PaintNote 不合法还是视图状态；已把 DB 还原到「文本评论后」备份，未再试。照片库路线触发 TCC「访问照片图库」已拒绝，未走通。
 - **回滚/现场**：测试本 82/83/85（另有 84 空本、86 TMP-CUA-测试）**仍在库里未删**；`ZBOOK 17`（样本文档）ZCURRENTTOPICID 被改到 AA6C…，ZBOOK 25=Bis-GMA-image-embed-test.pdf；uistatus/BackupSnapshots 未清。正式 80/81 未改：80=1187 notes（null 474/20 548/22 83/2f 81/2 1），81=2010（null 1543/20 418/2f 48/2 1）。备份：`/tmp/scriber_20261223/v2verify/backup_before_topic83_fix/`、`backup_before_paintnote/`，旧正式备份 `~/Documents/学习站同步备份/20261223-1509-pre-image-test/`。
 - **下一步（待 Prober 探测）**：在 MN 里用评论图片功能亲手插一张图→拆 `ZNOTES` 的 PaintNote bplist 完整键与 NSValue 序列化→再实现 `Builder.add_comment_image`；`Batch`/`LinkNote` 同理。验证判据：导入、重开、卡片背/编辑器都能见两图并可缩放。
-- **教训**：`mn_build.py` 的 `--with-media` 默认带图，**当前仅通过离线校验，不具备可展示性**；在 PaintNote 格式被证实前，正式同步请用 `--no-media` 或先回退到 12-23 14:00 的无图版本；不要仅凭 ZMEDIA/ZMEDIA_LIST 字段断言「图片已嵌入」。
+- **教训（已过时，见文末「v5 配方并入 mn_build.py」节）**：`mn_build.py` 的 `--with-media` 默认带图，**当时仅通过离线校验，不具备可展示性**；在 PaintNote 格式被证实前，正式同步请用 `--no-media` 或先回退到 12-23 14:00 的无图版本；不要仅凭 ZMEDIA/ZMEDIA_LIST 字段断言「图片已嵌入」。
 
 ## 图片评论 PaintNote 黄金样本 + with_media 默认关（2026-12-23 17:28 实测）
 
@@ -188,7 +189,7 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - **与 ZMEDIA / md5 的关系**：粘贴时 MN 把 300×300 P 源 PNG（1797B, md5 f1e0ae29…）重编码为 300×300 RGBA PNG（5873B, md5 5cd556e0…）；`paint == ZMEDIA.ZMD5 == md5(ZDATA 内层 NS.data)`。ZMEDIA 新行 Z_PK 320 / Z_ENT 9 / Z_OPT 1 / ZDATA 6131B = NSKeyedArchiver NSMutableData bplist（同 `make_media_zdata`）；`Z_PRIMARYKEY Media Z_MAX 319→320`。`ZMEDIA_LIST` 由空变 `5cd556e0…-`（只含图片评论哈希）。`ZNOTES_TEXT` 仍为文本评论「测试评论abc」；`ZHIGHLIGHT_TEXT` 893 字正文不变；ZNOTE_DATE 更新；Z_OPT 5→6。
 - **造 PaintNote 的判断**：每个图片评论一个 dict `{type:'PaintNote', paint:<md5 of bytes stored in ZMEDIA>, size:<NSValue>}`，追加到 ZNOTES 的 NSMutableArray；ZMEDIA 行用现有 `make_media_zdata(raw)`（md5(raw) 当 paint/ZMD5 即可，不必用 MN 重编码后的那 5873B）；size 的 NS.sizeval 写成 `'{w, h}'`、NS.special=2。待 v3（build 时给卡片写 ZNOTES PaintNote）在测试本验证后，才可上正式 70 张卡。
 - **黄金样本**：`~/Documents/学习记录/二组/_work/mn_golden_paintnote_20261223/`（golden_ZNOTES_25908.plist、golden_ZNOTES_25908_structure.json、golden_ZMEDIA_320_ZDATA.plist、golden_paint_image_300x300.png、golden_meta.json、golden_readback.sqlite、README.md、截图 01/02）。
-- **止血（已做）**：`mn_build.py` `build()` 与 `build_from_mn()` 默认 `with_media=False`（`None` 也当 False）；CLI 新增 `--with-media` 显式开，`--no-media` 兼容。实测 from-mn 默认 → 1187 notes / ZMEDIA 96 / 3,940,352B（=现 Zotero 附件）；`--with-media` → 179 ZMEDIA / 83 rows / 70 卡带图。运行副本已同步（md5 d06d051d…），watcher 重启（pid 13813）日志 changed=False、err 空。
+- **止血（已过时：v5 起恢复默认带图，见文末「v5 配方并入 mn_build.py」节）**：`mn_build.py` `build()` 与 `build_from_mn()` 当时默认 `with_media=False`（`None` 也当 False）；CLI 新增 `--with-media` 显式开，`--no-media` 兼容。实测 from-mn 默认 → 1187 notes / ZMEDIA 96 / 3,940,352B（=现 Zotero 附件）；`--with-media` → 179 ZMEDIA / 83 rows / 70 卡带图。运行副本已同步（md5 d06d051d…），watcher 重启（pid 13813）日志 changed=False、err 空。
 
 ## 物质卡内嵌图落地：v5 配方 + 正式牙科 70 卡（2026-12-23 18:39–19:05 实测）
 
@@ -198,3 +199,14 @@ python3 /Users/a997/Documents/Codex/mossdock-homelab/scripts/mn_build.py \
 - **同步侧**：watcher（pid 13814）轮询结果 oral changed=False / dental changed=False（SQL 只改图评论，不改 sync 签名）→ 三端未变：NAS `dental-materials.json` 600603B md5 `803b5882…`；Zotero 附件 9FXTY7VQ 3,940,352B md5 `8656bd84…`；WebDAV/记录同（`/Volumes/NAS/Apps/study-progress/mn/zotero-writeback.json`）。`mn_build` 默认 with_media=False → 同步快照仍是**无图版**，图片目前只在 MN 活库。要把 v5 配方（PNG+mnCommentId+mnCommentDisplay）写进 mn_build 才能让三端带图（待办）。
 - **清理（18:55）**：备份 `~/Documents/学习站同步备份/20261223-185500-post-formal-pre-cleanup`；quit；SQL 删 ZBOOKNOTE（测试 14 条）/ ZTOPIC 82–90 / ZBOOK 25 / ZBOOKCONFIG 55,59 / 未被 ZMEDIA_LIST 引用的 ZMEDIA 4 条；ZBOOK 17 的 ZCURRENTTOPICID 还原 `0629455A…`（topic 20）；Z_PRIMARYKEY 按 max(Z_PK) 重算（BookNote 25906 / Topic 81 / Book 19 / BookConfig 52 / Media 414）。重开：学习集只剩 口腔/牙科/引导 三本（另有 4 张灰「只有历史版本」= 更早删过的旧本快照），牙科 80 = 1187 notes、70 张带图完好。⚠️ 重启后 MN 按释放出的 Z_PK 自建了 topic 82 `Bis-GMA-image-embed-test`（ZMINDLINKS NULL、0 笔记；来自已删 ZBOOK 25 的残留状态）——下次清理要把它和 uistatus 里那条一起清。**19:08 已再删该 ghost ZTOPIC 82（0 笔记）+ Topic Z_MAX 归 81，重开后未复活，ZTOPIC 只剩 16/19–25/80/81。**
 - **读图排障经验**：重启后首屏脑图右栏可能长时间空白只见蓝虚线（等待 1 分钟仍有）——**不是数据坏**，切到别的学习集再切回并选「脑图 ▾ → 主脑图」即恢复；「脑图 ▾」菜单里的 主脑图/简答题/名词解释/物质 就是各子脑图入口。
+
+
+## v5 配方并入 mn_build.py：默认带图（2026-12-23 19:10–19:25 实测）
+
+- **代码（homelab `scripts/mn_build.py`，md5 `a22f4bbbf6960b9f5e62aa576c1694a3`；运行副本 `~/Library/Application Support/study-sync/scripts/mn_build.py` 已同步）**：`build(with_media=True)` 与 `build_from_mn(..., with_media=True)` 默认带图，`--no-media`（`with_media=False`）保留；无 `materials` 配置的书（口腔）自动零媒体，ZNOTES/ZMEDIA 不变。`make_znotes(paints)` 建 NSKeyedArchiver NSMutableArray[NSMutableDictionary]，每条 `{type:'PaintNote', paint:<md5>, size:NSValue{NS.sizeval:'{W, H}', NS.special:2}, mnCommentId:<uuid4().upper()>, mnCommentDisplay:{v:1, collapsed:False}}`；顺序结构图→产品图。`to_png_image()`：PNG 原字节 + IHDR 读 W/H；非 PNG 用 PIL `Image.open().convert('RGB').save(PNG)`（保留原像素尺寸），md5 自算。
+- **ZMEDIA_LIST**：每张带图卡写 `''.join(md5+'-' for md5 in paints)`（如 `f1e0ae29…-f6a726c1…-`，只列真实 paint）；13 张无图物质卡 ZNOTES 保持 NULL、ZMEDIA_LIST 保持模板默认占位 `87393bd9…-991c0a62…-`（与活库逐字一致，不回填真实 token）。模板占位 md5 本来就在模板 ZMEDIA 里占 4 行，不算新写入。
+- **实测产物**：`build_from_mn('dental-materials', /Volumes/NAS/Apps/study-progress/mn/dental-materials.json)` → 24,776,704B，md5 `2577a1ace30d30cbb0bfcf6af2f8fbd4`；nodes=474 cards=396 media_rows=83 media_reused=23 media_cards=70；笔记 1187（474 目录 ZTYPE6 + 713 卡片），ZMEDIA 179（96 模板 + 83 新）Z_MAX=179，annotation22 83 张→70 张有 ZNOTES（36 双图 + 34 单图 = 106 条 PaintNote，106 个唯一 UUID），13 张无图未动。`build()` 路径同验 70/106（712 notes：313 题卡 + 313 解释 + 83 物质 + 3 根）。口腔 from-mn 默认：2010 notes / ZMEDIA 96 / ZNOTES 0。
+- **离线复核**（`~/Documents/学习记录/二组/_work/mn_image_v5_work/verify_v5_snapshot.py <snapshot>`）：解 NSKeyedArchiver 后逐条断言 5 键、NS.special=2、尺寸与 PNG 一致、ZMD5==md5(内层 PNG)、PNG 魔数、ZMEDIA_LIST 精确等于 paint 串、cid 全库唯一、70 卡 paints 与活库 topic 80 零差异、83 卡 ZMEDIA_LIST 零差异 → `ALL_PASS`。
+- **回写**：19:19 `zotero_mn_writeback.update_from_snapshot('dental-materials', final_writeback_dental_v5.marginnotes)` 强制更新（JSON 没变，watcher changed=False 不会自动重写，属正常）；旧附件/zip/prop/record 备份在 `~/Documents/学习记录/二组/_work/mn_image_v5_work/backup_pre_v5_writeback_20261223/`。结果：Zotero storage 9FXTY7VQ 与 WebDAV zip 内文件均 24,776,704B、md5 `2577a1ac…`（旧 3,940,352B / 8656bd84…），`9FXTY7VQ.prop` hash 同步，zip 22,584,081B；`zotero-writeback.json` 记录一致，`syncTriggered=True`。
+- **watcher**：改完先同步运行副本再重启（旧 pid 13814 → 新 pid 23773）。`mn_sync_watch.py --once`：oral nodes=1543 cards=232 changed=False / dental nodes=474 cards=396 explains=313 changed=False；常驻日志同；err 空。
+- **坑**：`build_from_mn` 的 JSON 是**整本**数据，`--slug dental-materials` 必须配 `dental-materials.json`（口腔配 `oral-prosthodontics.json`）；拿错 JSON 会静默生成另一本书的快照（19:19 踩过一次，靠核对 notes/标题发现，未写入 Zotero）。**写完先跑 verify 再 update_from_snapshot。**

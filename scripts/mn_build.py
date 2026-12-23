@@ -354,11 +354,19 @@ def new_topic(conn, title):
     return tid
 
 
-# ── 物质卡内嵌图（MN5 ZMEDIA）──────────────────────────────────────────────
-# 2026-12-23 实测：ZBOOKNOTE.ZMEDIA_LIST 是 ZMEDIA.ZMD5 用 '-' 连接、末尾带 '-'；
-# ZMEDIA.ZDATA 是 NSKeyedArchiver bplist，内层原始字节的 md5 == ZMD5；ZTHUMBNAIL 留 NULL。
-# 小图（几 KB 的结构图 PNG）导入后仍内联在 ZDATA；大图（123 KB 产品图）导入后被 MN
-# 外置到 <db>.files/<md5> 且 ZDATA 置空——这是 MN 的正常转存，回读校验两者都算在。
+# ── 物质卡内嵌图 v5（MN5 ZNOTES PaintNote + ZMEDIA）──────────────────────────
+# 2026-12-23 UI 实测通过（Bis-GMA 两图显示、缩放、重启仍在；见 SKILL.md 终章）：
+#   * 图片评论在 ZBOOKNOTE.ZNOTES：NSKeyedArchiver bplist，$objects[1] = NSMutableArray，
+#     每张图一个 NSMutableDictionary：{type:'PaintNote', paint:<md5(png 内层字节)>,
+#     size:NSValue{NS.sizeval:'{W, H}', NS.special:2}, mnCommentId:<大写UUID>,
+#     mnCommentDisplay:{v:1, collapsed:False}}。同卡两张图时每条都必须各自带唯一的
+#     mnCommentId + mnCommentDisplay，否则只显示第一张（v3/v4 失败，v5 通过）。
+#   * 图片字节必须是 PNG：JPEG 即使内联、即使字段齐全也不显示（v4）；产品图 JPG 用 PIL
+#     转 PNG（保留原像素尺寸），PNG 原字节不动。
+#   * ZMEDIA 行：ZMD5=md5(png 内层字节)、ZDATA=make_media_zdata(png)（NSMutableData bplist）、
+#     Z_ENT 同库内既有行、Z_OPT=1、ZTHUMBNAIL NULL。
+#   * ZBOOKNOTE.ZMEDIA_LIST 只列真实图片 token：'<md5>-<md5>-'（不含模板占位 token）。
+#   * 大图导入后 MN 会把 ZDATA 外置到 <db>.files/<md5> 并置空——这是 MN 的正常转存。
 # 默认封装与活库真实 NSMutableData 行同构；'rawbytes' 可直接存字节（模板 PNG 行同构）。
 MEDIA_ZARCHIVE_FORM = 'nsmutabledata'
 MEDIA_IMAGE_KINDS = ('structure', 'product')
@@ -398,6 +406,93 @@ def material_image_paths(mc, base_dir):
     return out
 
 
+def make_znotes(paints):
+    """paints: [{'paint': md5, 'w': W, 'h': H, 'comment_id': uuid}] → NSKeyedArchiver bplist。
+
+    与 MN 原生「图片评论」ZNOTES 同构（NSMutableArray[NSMutableDictionary{PaintNote 五键}]），
+    并按 v5 实测给每条补上独立的 mnCommentId + mnCommentDisplay{v:1, collapsed:False}。
+    """
+    objs = ['$null', None]
+
+    def add(o):
+        objs.append(o)
+        return len(objs) - 1
+
+    md_class = add({'$classname': 'NSMutableDictionary',
+                    '$classes': ['NSMutableDictionary', 'NSDictionary', 'NSObject']})
+    dict_ids = []
+    for p in paints:
+        di = add(None)
+        dict_ids.append(di)
+        ki = [add(k) for k in ('type', 'paint', 'size', 'mnCommentId', 'mnCommentDisplay')]
+        vt = add('PaintNote')
+        vp = add(str(p['paint']))
+        sv = add(None)
+        si = add('{%d, %d}' % (int(p['w']), int(p['h'])))
+        sci = add({'$classname': 'NSValue', '$classes': ['NSValue', 'NSObject']})
+        objs[sv] = {'NS.sizeval': plistlib.UID(si), 'NS.special': 2, '$class': plistlib.UID(sci)}
+        vc = add(str(p['comment_id']))
+        dv = add(None)
+        dk1 = add('v')
+        dk2 = add('collapsed')
+        dv1 = add(1)
+        dv2 = add(False)
+        objs[dv] = {'NS.keys': [plistlib.UID(dk1), plistlib.UID(dk2)],
+                    'NS.objects': [plistlib.UID(dv1), plistlib.UID(dv2)],
+                    '$class': plistlib.UID(md_class)}
+        objs[di] = {'NS.keys': [plistlib.UID(i) for i in ki],
+                    'NS.objects': [plistlib.UID(i) for i in (vt, vp, sv, vc, dv)],
+                    '$class': plistlib.UID(md_class)}
+    arr = add({'$classname': 'NSMutableArray', '$classes': ['NSMutableArray', 'NSArray', 'NSObject']})
+    objs[1] = {'NS.objects': [plistlib.UID(i) for i in dict_ids], '$class': plistlib.UID(arr)}
+    return plistlib.dumps({'$version': 100000, '$archiver': 'NSKeyedArchiver',
+                           '$top': {'root': plistlib.UID(1)}, '$objects': objs},
+                          fmt=plistlib.FMT_BINARY, sort_keys=True)
+
+
+_PNG_CACHE = {}
+
+
+def to_png_image(path):
+    """读本地图片 → (png_bytes, w, h)；PNG 原字节不动，其它格式（JPEG…）用 PIL 转 PNG
+    （保留原像素尺寸，与正式牙科写入时同一转换，product_composite.jpg → f6a726c1…）。
+    文件缺失/空/转换失败返回 None（调用方跳过该图，不影响其余卡）。"""
+    p = Path(path)
+    try:
+        st = p.stat()
+        raw = p.read_bytes() if st.st_size else b''
+    except OSError:
+        return None
+    if not raw:
+        return None
+    key = (str(p.resolve()), st.st_mtime_ns, st.st_size)
+    hit = _PNG_CACHE.get(key)
+    if hit is not None:
+        return hit
+    if raw[:8] == b'\x89PNG\r\n\x1a\n':
+        out = raw
+        w = int.from_bytes(raw[16:20], 'big')
+        h = int.from_bytes(raw[20:24], 'big')
+    else:
+        try:
+            import io
+            from PIL import Image
+        except ImportError:
+            sys.stderr.write(f'[mn_build] Pillow 不可用，无法把 {p} 转成 PNG（图片评论只认 PNG）\n')
+            return None
+        try:
+            with Image.open(io.BytesIO(raw)) as im:
+                w, h = im.size
+                buf = io.BytesIO()
+                im.convert('RGB').save(buf, 'PNG')
+                out = buf.getvalue()
+        except Exception as e:  # 坏图/未知格式：跳过该图，不中断整本书的构建
+            sys.stderr.write(f'[mn_build] 图片转 PNG 失败 {p}: {e}\n')
+            return None
+    _PNG_CACHE[key] = (out, w, h)
+    return _PNG_CACHE[key]
+
+
 def _resolve_material(mc_by_key, title):
     """按标题（中文名（缩写）/ 中文名 / 缩写，先精确后归一化）反查物质卡记录。"""
     t = str(title or '').strip()
@@ -432,36 +527,38 @@ class Builder:
         self.media_reused = 0  # 命中已有 ZMEDIA 行、未重复插入的次数
 
     def ensure_media(self, path):
-        """把一张本地图片写进 ZMEDIA（按 md5 去重），返回 ZMD5；文件缺失/为空返回 None。"""
-        try:
-            raw = Path(path).read_bytes()
-        except OSError:
+        """把一张本地图片（PNG 原字节或转成 PNG 后）写进 ZMEDIA（按 md5 去重），
+        返回 {'paint': md5, 'w': w, 'h': h}；文件缺失/为空/无法转 PNG 返回 None。"""
+        got = to_png_image(path)
+        if not got:
             return None
-        if not raw:
-            return None
+        raw, w, h = got
         md5 = hashlib.md5(raw).hexdigest()
         if self.conn.execute('select 1 from ZMEDIA where ZMD5=? limit 1', (md5,)).fetchone():
             self.media_reused += 1
-            return md5
+            return {'paint': md5, 'w': w, 'h': h}
         self.media_pk += 1
         self.conn.execute(
             'insert into ZMEDIA (Z_PK,Z_ENT,Z_OPT,ZMD5,ZDATA,ZTHUMBNAIL) values (?,?,?,?,?,NULL)',
             (self.media_pk, self.media_ent, 1, md5, make_media_zdata(raw)))
         self.media_added += 1
-        return md5
+        return {'paint': md5, 'w': w, 'h': h}
 
     def add_material_media(self, mc, base_dir):
-        """给一张物质卡准备 media hashes：结构图在前、产品图在后；缺图字段自然跳过。"""
-        hashes = []
+        """给一张物质卡准备图片评论 paints（结构图在前、产品图在后，每条一个独立评论 UUID）；
+        缺图字段自然跳过（13 张无图物质卡 ZNOTES 保持 NULL、ZMEDIA_LIST 不动）。"""
+        paints = []
         for _kind, p in material_image_paths(mc, base_dir):
-            h = self.ensure_media(p)
-            if h:
-                hashes.append(h)
-        return hashes
+            m = self.ensure_media(p)
+            if m:
+                m = dict(m)
+                m['comment_id'] = str(uuid.uuid4()).upper()
+                paints.append(m)
+        return paints
 
     def add(self, title, body='', page=None, parent=None, index=0, style=None,
             highlight=None, startpos=None, endpos=None, note_id=None,
-            ztype=256, keep_index=False, recognize_text=None, media_hashes=None):
+            ztype=256, keep_index=False, recognize_text=None, media_paints=None):
         self.pk += 1
         note_id = str(note_id or '').strip().upper() or str(uuid.uuid4()).upper()
         d = {c: None for c in self.cols}
@@ -477,13 +574,11 @@ class Builder:
         })
         for k in STRUCT_KEYS:
             d[k] = NOTE_TEMPLATE.get(k)
-        if media_hashes:
-            # 模板里已有占位对（87393bd9…-991c0a62…-）；追加真实图片 md5，保持末尾 '-'
-            tokens = [t for t in str(d.get('ZMEDIA_LIST') or '').split('-') if t]
-            for h in media_hashes:
-                if h and h not in tokens:
-                    tokens.append(h)
-            d['ZMEDIA_LIST'] = ('-'.join(tokens) + '-') if tokens else None
+        if media_paints:
+            # v5：ZMEDIA_LIST 只列真实图片 token（'<md5>-<md5>-'），不含模板占位 token；
+            # ZNOTES 写与 golden 同构的 PaintNote 图片评论（两张图=同卡两条评论）。
+            d['ZMEDIA_LIST'] = ''.join(str(p['paint']) + '-' for p in media_paints)
+            d['ZNOTES'] = make_znotes(media_paints)
         if style:
             d['ZHIGHLIGHT_STYLE'] = style
         if startpos and endpos:
@@ -646,8 +741,9 @@ def _add_explain_note(b, card_nid, item_title, a, loc, page_hint, index, note_id
                  highlight=(a[:300] or None), note_id=note_id)
 
 
-def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True, with_media=False):
-    # 2026-12-23: 图片评论(ZNOTES PaintNote)未证实前默认不写 ZMEDIA/ZMEDIA_LIST；需显式 with_media=True/--with-media。
+def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True, with_media=True):
+    # 2026-12-23 v5 实测通过后默认带图：物质卡写 ZNOTES PaintNote（PNG + 独立 mnCommentId +
+    # mnCommentDisplay）+ ZMEDIA + ZMEDIA_LIST；排障/兜底可用 with_media=False 或 --no-media。
     cfg = BOOKS[slug]
     if not TEMPLATE.exists():
         sys.exit(f'template not found: {TEMPLATE}')
@@ -727,11 +823,11 @@ def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True, with_media=False):
         pages = mc.get('pdf_pages') or []
         page = pages[0] if pages else None
         # 物质卡内嵌图：structure / product 真实文件 → ZMEDIA + ZMEDIA_LIST（缺图跳过）
-        mh = b.add_material_media(mc, mat_base) if (with_media and mat_base) else []
-        if mh:
+        paints = b.add_material_media(mc, mat_base) if (with_media and mat_base) else []
+        if paints:
             n_media_cards += 1
         b.add(material_title(mc), material_body(mc), page, group_root('material'), 150000 + i,
-              style=STYLE_MATERIAL, media_hashes=mh)
+              style=STYLE_MATERIAL, media_paints=paints)
         n_materials += 1
     b.finish_links()
     # 把名词解释/简答题/物质根标记为 MN5 子脑图根（ZZINDEX bit 0x08000000），其下卡片属于子脑图
@@ -757,11 +853,14 @@ def build(slug, out, max_nodes=0, max_cards=0, skip_toc=True, with_media=False):
           f'media_cards={n_media_cards} media_rows={b.media_added} media_reused={b.media_reused} topic={cfg["title"]!r}{extra}')
 
 
-def build_from_mn(slug, mn_json_path, out, title=None, with_media=None):
+def build_from_mn(slug, mn_json_path, out, title=None, with_media=True):
     """从 mn-sync JSON（MN 当前节点树 + 卡片）生成 .marginnotes 快照（回写 Zotero 用）。
 
     节点层级按 parent 重建；带回 PDF 文档绑定与摘录位置（节点用 title，卡片用 evidence/q）。
-    写到 out（调用方负责原子替换）。
+    写到 out（调用方负责原子替换）。默认带图（watcher 的 3 参调用也走此路径）：
+    物质卡按标题反查 materials-cards.json，重建 PaintNote 图片评论（PNG + 独立
+    mnCommentId + mnCommentDisplay）+ ZMEDIA + 只含真实 token 的 ZMEDIA_LIST。
+    with_media=False 或 CLI --no-media 可退回无图快照。
     """
     data = json.load(open(mn_json_path, encoding='utf-8'))
     out = Path(out).expanduser()
@@ -771,7 +870,7 @@ def build_from_mn(slug, mn_json_path, out, title=None, with_media=None):
     shutil.copyfile(TEMPLATE, out)
     cfg = BOOKS[slug]
     if with_media is None:
-        with_media = False  # 2026-12-23: PaintNote 图片评论格式未证实，重建默认不带图（watcher 路径即 None）
+        with_media = True  # 2026-12-23 v5 起默认带图（含 watcher 3 参调用）
     pdf_info = pdf_meta(cfg['pdf']) if Path(cfg.get('pdf', '')).exists() else None
     locator = PdfLocator(pdf_info['path']) if pdf_info else None
     conn = sqlite3.connect(out)
@@ -841,6 +940,8 @@ def build_from_mn(slug, mn_json_path, out, title=None, with_media=None):
     explains = data.get('explains') or []
     ex_by_card = {str(e.get('cardId') or ''): e for e in explains if e.get('cardId')}
     used_ex = set()
+    n_media_cards = 0
+    unresolved = []
     for i, c in enumerate(cards):
         t = c.get('type')
         prefix = ''  # 名词卡与简答卡都不加前缀（与 MN 实际标题一致）
@@ -854,9 +955,13 @@ def build_from_mn(slug, mn_json_path, out, title=None, with_media=None):
         if t == 'material':
             # 物质卡：直接挂在「物质」子脑图根下，无解释 note；颜色 Light Blue；按标题反查后内嵌图
             mc = _resolve_material(mat_by_key, prefix + str(c.get('q', ''))) if mat_by_key else None
-            mh = b.add_material_media(mc, mat_base) if (with_media and mc and mat_base) else []
+            if with_media and mat_by_key and mc is None:
+                unresolved.append(str(c.get('q', ''))[:40])
+            paints = b.add_material_media(mc, mat_base) if (with_media and mc and mat_base) else []
+            if paints:
+                n_media_cards += 1
             b.add(prefix + str(c.get('q', '')), a_clean, c.get('page'), pid, 100000 + i, style=STYLE_MATERIAL,
-                  media_hashes=mh)
+                  media_paints=paints)
             continue
         page = c.get('page')
         cands = [c.get('evidence'), c.get('highlight'), c.get('q'), c.get('a')]
@@ -905,8 +1010,12 @@ def build_from_mn(slug, mn_json_path, out, title=None, with_media=None):
     conn.close()
     if locator:
         locator.close()
+    if unresolved:
+        sys.stderr.write(f'[mn_build] ⚠️ {len(unresolved)} 张物质卡没匹配到 materials-cards.json（无图）：'
+                         + '、'.join(unresolved[:5]) + ('…' if len(unresolved) > 5 else '') + '\n')
     return {'nodes': n_nodes, 'cards': len(cards), 'size': out.stat().st_size,
-            'media_rows': b.media_added, 'media_reused': b.media_reused}
+            'media_rows': b.media_added, 'media_reused': b.media_reused,
+            'media_cards': n_media_cards, 'media_unresolved': len(unresolved)}
 
 
 def main():
@@ -918,17 +1027,18 @@ def main():
     ap.add_argument('--from-mn', default=None, help='从 mn-sync JSON 重建快照（不重建题目）')
     ap.add_argument('--with-toc', action='store_true',
                     help='旧模式：手写目录节点；默认不写目录节点，由 MN 原生「转化成脑图」从 PDF 书签生成')
-    ap.add_argument('--with-media', action='store_true',
-                    help='实验：把物质卡结构图/产品图写进 ZMEDIA/ZMEDIA_LIST（MN UI 可见性未证实，默认不写）')
+    ap.add_argument('--with-media', action='store_true', default=True,
+                    help='兼容旧参数：默认就带图（ZNOTES PaintNote v5 配方），可省略')
     ap.add_argument('--no-media', action='store_true',
-                    help='兼容旧参数：不带图（现已是默认）')
+                    help='不带图（不写 ZNOTES PaintNote / ZMEDIA，仅排障兜底用）')
     a = ap.parse_args()
+    use_media = not a.no_media
     if a.from_mn:
-        st = build_from_mn(a.slug, a.from_mn, a.out, with_media=(a.with_media and not a.no_media))
+        st = build_from_mn(a.slug, a.from_mn, a.out, with_media=use_media)
         print(f'built from mn {a.out}: nodes={st["nodes"]} cards={st["cards"]} size={st["size"]} '
-              f'media_rows={st["media_rows"]} media_reused={st["media_reused"]}')
+              f'media_rows={st["media_rows"]} media_reused={st["media_reused"]} media_cards={st.get("media_cards")}')
     else:
-        build(a.slug, a.out, a.max_nodes, a.max_cards, skip_toc=not a.with_toc, with_media=(a.with_media and not a.no_media))
+        build(a.slug, a.out, a.max_nodes, a.max_cards, skip_toc=not a.with_toc, with_media=use_media)
 
 
 if __name__ == '__main__':

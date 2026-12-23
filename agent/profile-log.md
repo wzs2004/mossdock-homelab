@@ -327,3 +327,8 @@
 - 场景/我的做法：清理 topic 82–90、ZBOOK 25、ZBOOKCONFIG 55/59 并重算 Z_PRIMARYKEY 后，重启 MN 又自动建了 Z_PK 82 'Bis-GMA-image-embed-test'（ZMINDLINKS NULL、0 笔记），来自已删 ZBOOK 25 的残留状态；另外重开首屏脑图右栏空白只见蓝虚线，切学习集再切回→脑图▾→主脑图即恢复，不是数据坏。
 - 用户反馈/结果：清理后牙科 1187/70 张带图仍好，学习集剩 3 本 + 4 张历史版本灰卡。
 - 规则：清理前先备份；清理后必须重开并在 DB 确认是否又生成了测试 topic（查 ZTOPIC 是否有非 80/81 的新行）并二次删除；同时清 mindbooks_uistatus.mdb 的 TopicStatusMap/BookViewStatus 键，否则残留。验证：重开后 ZTOPIC 只应 16/19-25/80/81，dental 1187、70 张 ZNOTES、口腔 2010。
+
+## 2026-12-23 19:20 · success · mn_build v5 配方并库：默认带图，Zotero+WebDAV 快照带图落地
+- 场景/我的做法：把 v5 PaintNote 配方（产品 JPEG→PNG 原尺寸、每条 mnCommentId 大写 UUID+mnCommentDisplay{v:1,collapsed:False}、ZMEDIA_LIST 只列真实 paint）搬进 mn_build.py 的 build() 与 build_from_mn()，两条路径默认 with_media=True、--no-media 保留；口腔无 materials 配置自动零媒体。from-mn 用 dental-materials.json 重建牙科：24,776,704B md5 2577a1ace30d30cbb0bfcf6af2f8fbd4，1187 notes / ZMEDIA 179 / 70 卡 106 PaintNote（36 双 34 单）/ 13 无图卡保持模板占位；离线脚本 ALL_PASS（与活库 70 卡 paints、83 卡 ZMEDIA_LIST 零差异）。update_from_snapshot 强制回写 9FXTY7VQ 与 WebDAV（zip 内文件同 md5），prop hash 同步；运行副本同步、watcher 重启后 --once 两本 changed=False。
+- 用户反馈/结果：离线结构与活库一致；Zotero/WebDAV 附件已换成带图版。
+- 规则：以后物质卡带图走 mn_build 默认（v5）；from-mn 必须用对应书的 JSON，写完先 verify_v5_snapshot.py ALL_PASS 再 update_from_snapshot；JSON 不变时 changed=False 属正常，需手动 update_from_snapshot 强推。
