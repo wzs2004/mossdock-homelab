@@ -63,7 +63,9 @@ bash install/deploy_new_mac.sh --apply     # 真正部署
 
 1. `docker info` 不可用时尝试 `open -g -a $DOCKER_APP`（或 `Docker`）并最多等待 **90 秒**。首次启动可能需要用户在 Docker Desktop 接受许可/登录；90 秒后仍不可用则退出 1，提示用户手动处理后再重跑。
 2. `docker load -i "$BACKUP/docker-images/mossdock-images.tar"`；若 `IMAGES.txt` 存在，逐行 `docker image inspect` 验证每个非空 tag。当前备份有 **20 个 tag**，任一缺失即中止。
-3. 调用 `install/restore_docker_volumes.sh --force "$BACKUP"` 恢复 9 个命名卷。卷 tar 与 `VOLUMES.txt` 交叉核对。恢复前先对所有归档做只读 `tar -tf` 预检，预检失败不创建/删除任何卷；`--force` 下若目标卷被任何容器（含已停止）附着，拒绝删除并整体退出；只有无容器附着的已存在卷才会被删除并用备份 tar 重建。导入失败的半成品新卷会被删除。
+3. 调用 `install/restore_docker_volumes.sh --force "$BACKUP"` 恢复 9 个命名卷。卷 tar 与 `VOLUMES.txt` 交叉核对。恢复前先对所有归档做只读 `tar -tf` 预检，预检失败不创建/删除任何卷；`--force` 下若目标卷被任何容器（含已停止）附着，拒绝删除并整体退出；只有无容器附着的已存在卷才会被删除并用备份 tar 重建。导入失败或按 Ctrl-C 中断时，脚本只清理半成品新卷。
+
+> ⚠️ `--force` 不安全回滚：旧卷在导入开始前就被删除，**若随后导入失败或被中断，旧卷数据已经不在，无法恢复**（只能保留备份 tar）。要求严格保留旧卷时不要用 `--force`，先对要替换的卷做一次备份。
 
 > ⚠️ wrapper 默认带 `--force`。**首次恢复后不要再随手整跑 `--apply`**：已存在且未被容器占用的卷会被删除并从备份重建，恢复后新增的数据会丢；若卷正被容器使用，则 4/6 会直接拒绝。只想重启服务用 `bash scripts/deploy.sh`。
 

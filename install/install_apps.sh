@@ -58,6 +58,7 @@ fi
 if [[ $APPLY -eq 1 ]]; then
   mkdir -p "$DEST" "$HOME/Library/Logs"
   LOG="$HOME/Library/Logs/mossdock-deploy-install-$(date +%Y%m%d-%H%M%S).log"
+  ( umask 077; : >> "$LOG" )
   exec > >(tee -a "$LOG") 2>&1
 else
   LOG=""
@@ -67,7 +68,13 @@ trap 'rm -rf "$TMP"' EXIT
 
 say() { printf '%s\n' "$*"; }
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*"; }
-plist_get() { plutil -extract "$2" raw -o - "$1/Contents/Info.plist" 2>/dev/null || true; }
+redact_url() { printf '%s' "$1" | sed -E 's#(https?://)[^/@]+@#\1***@#'; }
+plist_get() {
+  local out
+  if out="$(plutil -extract "$2" raw -o - "$1/Contents/Info.plist" 2>/dev/null)"; then
+    printf '%s' "$out"
+  fi
+}
 app_version() { plist_get "$1" CFBundleShortVersionString; }
 app_ok() {
   local app="$1" exe
@@ -92,7 +99,8 @@ place_app() {
     rm -rf "$stage"; return 1
   fi
   if [[ -e "$dest" ]]; then
-    if [[ $FORCE -ne 1 ]]; then rm -rf "$stage"; return 0; fi
+    # 已有且结构有效的 App 才跳过；损坏的目标直接替换（不必依赖 --force）。
+    if [[ $FORCE -ne 1 ]] && app_ok "$dest"; then rm -rf "$stage"; return 0; fi
     old="$DEST/.mossdock-replaced-$(date +%Y%m%d-%H%M%S)-${app}"
     rm -rf "$old"
     mv "$dest" "$old" || { rm -rf "$stage"; return 1; }
@@ -147,7 +155,7 @@ download() {
   local url="$1" out="$2" err
   local -a args=( -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 2400 -o "$out" )
   [[ -n "$PROXY" ]] && args+=( --proxy "$PROXY" )
-  log "  curl $url${PROXY:+ (proxy $PROXY)}"
+  log "  curl $url${PROXY:+ (proxy $(redact_url "$PROXY"))}"
   if curl "${args[@]}" "$url"; then return 0; fi
   return 1
 }
@@ -182,7 +190,7 @@ while IFS=$'\t' read -r app mode url desc; do
     dmg="$TMP/dl-$idx.dmg"; rm -f "$dmg"
     if download "$url" "$dmg"; then
       if hdiutil imageinfo "$dmg" >/dev/null 2>&1; then
-        if install_from_dmg "$dmg" "$app" "$dest"; then installed=1; log "  ✓ 在线安装 $(app_version "$dest")"; fi
+        if install_from_dmg "$dmg" "$app" "$dest"; then installed=1; fi
       else
         log "  ! 下载的不是有效 DMG（可能被门户/错误页替换）"
       fi
@@ -192,10 +200,11 @@ while IFS=$'\t' read -r app mode url desc; do
   fi
   if [[ $installed -eq 0 && "$SOURCE" != "online" ]]; then
     if [[ -d "$BACKUP/Applications/$app" ]]; then
-      if install_from_backup "$app" "$dest"; then installed=1; log "  ✓ 从备份安装 $(app_version "$dest")"; fi
+      if install_from_backup "$app" "$dest"; then installed=1; fi
     fi
   fi
   if [[ $installed -eq 1 ]] && app_ok "$dest"; then
+    log "  ✓ 安装 $app $(app_version "$dest")"
     if codesign --verify --deep --strict "$dest" >/dev/null 2>&1; then
       log "  ✓ 签名/可执行校验通过: $app"
     else

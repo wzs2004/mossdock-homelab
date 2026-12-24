@@ -1,6 +1,6 @@
 #!/bin/bash
 # 在新机器（或本机迁移）拉起全部服务。
-# 用法: bash scripts/deploy.sh [--no-build] [--only abs|meta|lr|econ|immich|edge|webdav|study-api]
+# 用法: bash scripts/deploy.sh [--no-build] [--only abs|meta|lr|econ|immich|edge|webdav|transcription|remux|pansou|study-api]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -13,7 +13,7 @@ while [[ $# -gt 0 ]]; do
     --no-build) NO_BUILD=1; shift ;;
     --only) [[ $# -ge 2 ]] || { echo "--only 需要目标"; exit 2; }; ONLY="$2"; shift 2 ;;
     --only=*) ONLY="${1#*=}"; shift ;;
-    -h|--help) sed -n '2,4p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,3p' "$0"; exit 0 ;;
     *) echo "未知参数: $1（用法: deploy.sh [--no-build] [--only TARGET]）"; exit 2 ;;
   esac
 done

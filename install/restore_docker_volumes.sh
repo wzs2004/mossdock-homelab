@@ -14,6 +14,17 @@
 #
 set -euo pipefail
 
+NEW_VOLUME=""
+cleanup_on_exit() {
+  rc=$?
+  if [ "$rc" -ne 0 ] && [ -n "$NEW_VOLUME" ]; then
+    "$DOCKER_BIN" volume rm "$NEW_VOLUME" >/dev/null 2>&1 || true
+  fi
+  exit "$rc"
+}
+trap cleanup_on_exit EXIT
+trap 'exit 130' INT TERM HUP
+
 DOCKER_BIN="${DOCKER:-docker}"
 HELPER_IMAGE="alpine:3.20"
 DRY_RUN=0
@@ -388,6 +399,7 @@ while IFS= read -r name || [ -n "$name" ]; do
   if ! "$DOCKER_BIN" volume create "$target" >/dev/null; then
     die "failed to create volume '$target'"
   fi
+  NEW_VOLUME="$target"
 
   info "Importing $name.tar into '$target'"
   rc=0
@@ -403,6 +415,7 @@ while IFS= read -r name || [ -n "$name" ]; do
   fi
 
   info "Restored '$name' -> '$target'"
+  NEW_VOLUME=""
   RESTORED=$((RESTORED + 1))
 done <<< "$SELECTED"
 

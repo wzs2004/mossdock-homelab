@@ -68,6 +68,7 @@ case "$SOURCE" in auto|online|backup) ;; *) echo "--source 只能是 auto|online
 say() { printf '\n===== %s =====\n' "$*"; }
 warn() { printf 'WARN: %s\n' "$*" >&2; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+redact_url() { printf '%s' "$1" | sed -E 's#(https?://)[^/@]+@#\1***@#'; }
 
 # ---------- 定位备份与目标 App 目录 ----------
 if [[ -z "$BACKUP" ]]; then
@@ -127,9 +128,10 @@ if [[ ! -w "$APP_DIR" ]]; then
 fi
 mkdir -p "$HOME/Library/Logs"
 LOG="$HOME/Library/Logs/mossdock-deploy-$(date +%Y%m%d-%H%M%S).log"
+( umask 077; : >> "$LOG" )
 exec > >(tee -a "$LOG") 2>&1
 trap 'rc=$?; [[ $rc -ne 0 ]] && echo "ERROR: 部署中止（exit $rc），日志: $LOG"; exit $rc' ERR
-[[ -n "$PROXY" ]] && echo "使用代理: $PROXY"
+[[ -n "$PROXY" ]] && echo "使用代理: $(redact_url "$PROXY")"
 
 FAILED=0
 SOFT_WARN=0
@@ -215,9 +217,12 @@ else
     warn "没有找到 $IMG_TAR：若本地镜像也不在，后续 deploy 会缺镜像。请先导出 docker-images 备份。"
   fi
 
-  VOL_ARGS=()
-  [[ $FORCE_VOLUMES -eq 1 ]] && VOL_ARGS+=(--force)
-  bash install/restore_docker_volumes.sh "${VOL_ARGS[@]}" "$BACKUP"
+  # Bash 3.2 下空数组在 set -u 时展开会报 unbound variable，这里显式分支。
+  if [[ $FORCE_VOLUMES -eq 1 ]]; then
+    bash install/restore_docker_volumes.sh --force "$BACKUP"
+  else
+    bash install/restore_docker_volumes.sh "$BACKUP"
+  fi
 fi
 
 # ---------- 5. 启动全部服务 ----------
