@@ -342,3 +342,13 @@
 - 场景/我的做法：触发：换新 Mac 要对 AI 说一句就装好 App/填好配置/跑起 Docker 与网站。步骤：git clone https://github.com/wzs2004/mossdock-homelab.git ~/mossdock-homelab；cd 后 bash install/deploy_new_mac.sh --dry-run（只打印计划）→ bash install/deploy_new_mac.sh --apply。前置硬检查：macOS 用户名必须 a997、uname -m=arm64、xcode-select -p 成功、NAS 挂在 /Volumes/NAS（备份 civilization-* 含 home/Library/Applications/docker-images/docker-volumes）、HOME 可用 ≥30 GiB。6 阶段：install_apps.sh（21 App，5 个 online 下载失败回退备份，核心 6 个缺一即停）→ restore_civilization.sh（白名单 + 13 个 gitignore 仓库密钥）→ bootstrap.sh → docker load mossdock-images.tar（20 tag）+ restore_docker_volumes.sh --force（9 卷，挂容器即拒绝）→ NO_BUILD=1 scripts/deploy.sh → healthcheck 最多 6 次。已知坑：两个基础镜像不能 pull，不能 rebuild，必须 docker load；openrsync 目录要 --checksum；成功后不要再整跑 --apply（卷被容器占用会停在 4/6），用 --apply --skip-apps --skip-data --skip-docker。
 - 用户反馈/结果：已 push 到 GitHub（commit cdf80e2），fresh clone 后 bash -n 与 --dry-run 通过；沙箱 fake docker 跑通 orchestrator；组件级实测 apps/restore/docker 卷通过。未在全新 Mac 真机 --apply（会覆盖在用机器），汇报时须说明边界。
 - 规则：能用 / 不能用：用户名不是 a997、非 Apple 芯片、无 NAS 备份时会中止或只能在线装 5 个 App。验收：日志出现「部署完成」且退出 0、bash scripts/healthcheck.sh FAIL=0、python3 scripts/render.py --check 无漂移。仍须人工：Keychain、TCC、Docker 首次条款/登录、系统级 LaunchDaemons（iSecSP/UURemote/CleanMyMac/macFUSE）。
+
+## 2026-12-24 23:24 · failure · Bash 3.2 下 set -u 展开空数组会报 unbound variable
+- 场景/我的做法：新机部署 wrapper 的 --no-force-volumes 路径先 VOL_ARGS=() 再展开 "${VOL_ARGS[@]}"，macOS 自带 /bin/bash 3.2.57 在 set -u 下展开空数组直接退出；改为 if/else 两条显式调用。
+- 用户反馈/结果：Verifier 独立复核复现，属 HIGH；修后 /bin/bash -n、dry-run 与显式分支测试通过。
+- 规则：给 macOS 写 Bash 兼容脚本时不用空数组展开传参；按条件写显式分支（或 ${arr[@]+"${arr[@]}"} 保护），并始终用 /bin/bash 3.2 验证。
+
+## 2026-12-24 23:24 · risk-caught · docker 卷恢复 --force 先删旧卷，导入失败或中断不可回滚
+- 场景/我的做法：restore_docker_volumes.sh --force 在导入前删除旧卷；实测导入失败只清半成品新卷、旧数据已丢。本轮补 EXIT/INT/TERM 清理 trap，并在 DEPLOY_NEW_MACHINE.md 写明不可回滚。
+- 用户反馈/结果：Verifier W20 的 M1；fake docker 实测 SIGTERM 与导入失败均会 volume rm 新卷。
+- 规则：有数据的卷替换前先单独备份；--force 仅在明确接受不可回滚时使用；改动后用 fake docker 测导入失败和 SIGTERM 两条路径。
