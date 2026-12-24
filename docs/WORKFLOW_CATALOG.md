@@ -308,3 +308,21 @@
 - **新自动化**：plist 先 `plutil -lint`；日志放 `~/Library/Logs/...` 并设标准输出/错误；用 `launchctl print gui/$(id -u)/<label>` 核运行态；在 §5 登记触发、程序、产物。
 - **改动验收**：`python3 scripts/render.py --check`（触及配置时）；`bash scripts/healthcheck.sh`（服务改动后）；没有 NAS 时不拉起依赖 NAS 的栈。文档改动至少跑链接存在性检查并核 15/43/14 三个数字与上表一致。
 - **盘点时点**：本文件的数字是 2026-12-23 快照；skills/scripts 增删、模型清单或 LaunchAgents 变化后更新本文件并重跑计数。只读盘点不自作主张 commit/push；需要提交时按仓库约定 `docs(catalog): ...`。
+
+## 9. 换机部署 playbook（2026-12-24 新增）
+
+> 这一节是 2026-12-24 新增的一键换机流程，不改变前面 §1–§8 在 12-23 盘点的 15 个 skill、`scripts/` 44 个文件与 14 个启用 LaunchAgent 等快照数字。新增脚本在 `install/`，不在 `scripts/` 盘点表内。
+
+| 项 | 内容 |
+|---|---|
+| 触发 | 新 Mac 交接；macOS 用户名 `a997`、Apple 芯片、NAS 已挂载 `/Volumes/NAS`、约 30–40 GiB 可用空间、有网络与 Xcode 命令行工具 |
+| 入口 | [install/deploy_new_mac.sh](../install/deploy_new_mac.sh)（默认 dry-run；`--apply` 才执行） |
+| 前置检查 | 不是 `a997`、不是 Apple 芯片或终端在 Rosetta → **不要硬跑，先问用户**；`--user` 只改校验，不改 `/Users/a997` 绝对路径 |
+| 操作步骤 | ① `git clone https://github.com/wzs2004/mossdock-homelab.git ~/mossdock-homelab`；② `cd ~/mossdock-homelab && bash install/deploy_new_mac.sh --dry-run` 看计划（不做硬检查）；③ `bash install/deploy_new_mac.sh --apply` |
+| 自动范围 | [install/install_apps.sh](../install/install_apps.sh) 按 `install/apps.tsv` 装 21 个 App（5 个 online 优先、失败回退备份；16 个从备份）；[install/restore_civilization.sh](../install/restore_civilization.sh) 恢复 `home/` 与 `Library/` 白名单和 13 个仓库密钥文件（不碰 Keychain/旧 Docker VM）；[install/bootstrap.sh](../install/bootstrap.sh) 渲染并安装规则/技能；[install/restore_docker_volumes.sh](../install/restore_docker_volumes.sh) 恢复 9 个卷，同时加载 20 个镜像 tag；`NO_BUILD=1` 跑 [scripts/deploy.sh](../scripts/deploy.sh)，最后 [scripts/healthcheck.sh](../scripts/healthcheck.sh) |
+| 成功判定 | 脚本退出码 0 且输出「部署完成」（`FAIL=0` 且无软失败）；再跑 `bash scripts/healthcheck.sh` 与 `python3 scripts/render.py --check`。日志：`~/Library/Logs/mossdock-deploy-*.log` |
+| 失败重跑 | 先查日志确认失败的编号阶段。0/6 前置失败先修前提，1/6 网络/App 失败可 `--apply --source backup` 并在需要时加 `--force-apps`；前两步已完成且卡 Docker 可加 `--skip-apps --skip-data`；日志确认 4/6 已完成而 5/6 失败时用 `--skip-apps --skip-data --skip-docker` 或直接续跑 deploy+healthcheck，**不要整跑**（wrapper 默认 `--force` 会重建未被容器占用的已有卷、丢弃恢复后新增数据；卷被占用则 4/6 拒绝） |
+| 自动边界 | 必须人工：Keychain、TCC 权限、Apple 账号/订阅/OAuth/2FA/部分 App 登录；Docker Desktop 首次条款/登录若弹出需用户处理。Safari/Utilities 不在 `apps.tsv` |
+| 细节/回退 | [docs/DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md) 的六阶段、全部参数、失败表、手动回退；[AI_START_HERE.md](../AI_START_HERE.md) 一页执行卡；[docs/RESTORE_MATRIX.md](RESTORE_MATRIX.md) 数据/手动矩阵 |
+
+不要在新机以外（尤其旧机或日常机）试跑 `--apply`；不要运行 `--apply` 后不检查退出码就把「已启动」当「已恢复」。备份 `README.txt`/`MANIFEST.txt` 原为 12-23 版本，12-24 已追加更新段列明补入的 `Applications/` 与 `docker-images/`；以备份目录实况、[docs/DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md) §8 为准。

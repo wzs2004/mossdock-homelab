@@ -1,0 +1,26 @@
+# App 安装清单（制表符分隔）：App 文件名<TAB>模式<TAB>URL<TAB>说明
+# 模式：
+#   online = 先在线下载，失败时若备份里有此 App 则回退拷贝（旧机 ditto 备份）
+#   backup = 只从文明备份 /Applications 拷贝（无需网络）
+# URL 可留空（backup 模式）。Chrome/Docker/Zotero/MarginNote 官方直链；Clash Verge 用 GitHub release 固定版本，失败回退备份。
+Docker.app	online	https://desktop.docker.com/mac/main/arm64/Docker.dmg	官方 arm64；本机旧版 4.96.3
+Google Chrome.app	online	https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg	官方 universal
+MarginNote 5.app	online	https://d.marginnote.cn/MarginNote5.dmg	官方 DMG；旧机 5.0.4
+Zotero.app	online	https://www.zotero.org/download/client/dl?channel=release&platform=mac	官方最新 release；旧机 10.0.10 数据在 Zotero 目录
+Clash Verge.app	online	https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.6.0/Clash.Verge_2.6.0_aarch64.dmg	GitHub release v2.6.0；旧机 2.5.8 配置在 ~/.config/clash-verge
+115-Desktop.app	backup		文明备份
+115生活.app	backup		文明备份
+CC Switch.app	backup		文明备份
+ChatGPT.app	backup		文明备份（当前实际是 Codex GUI）
+CleanMyMac_5.app	backup		文明备份
+CloudDrive.app	backup		文明备份
+Codex Web GPT.app	backup		文明备份
+DeepSeek Harness.app	backup		文明备份（勿对运行中文件做修改）
+MediaCenter.app	backup		文明备份
+OpenCode.app	backup		文明备份
+SecureBrowser.app	backup		文明备份
+Steam++.app	backup		文明备份
+UURemote.app	backup		文明备份
+WebCodex Desktop.app	backup		文明备份
+iSecSP.app	backup		文明备份
+自由猫.app	backup		文明备份

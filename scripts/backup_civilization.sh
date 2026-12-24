@@ -107,6 +107,15 @@ for p in "${LIB_PATHS[@]}"; do
   fi
 done
 
+# 系统 /Applications 单独整份备份：新机没有旧机的 App 时，deploy_new_mac.sh 的
+# install_apps.sh 会从这里 ditto 回 /Applications（包括只能离线迁移的私有 App）。
+if [[ -d /Applications ]]; then
+  printf '%s\n' "Applications (system /Applications, via ditto)" >> "$MANIFEST"
+  mkdir -p "$DEST/Applications"
+  ditto /Applications "$DEST/Applications"
+  echo "  system Applications → $(du -sh "$DEST/Applications" | cut -f1)"
+fi
+
 # 整份 ~/Library（含 Keychains / Messages / Safari / Containers 等；Caches 也照拷，
 # 换机能省事。含未脱敏凭据，只留 NAS。上面已单独拷过的子目录会在同一路径合并。）
 if [[ -d "$HOME_DIR/Library" ]]; then
@@ -135,7 +144,27 @@ if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     else
       echo "WARN: docker volume $vol export failed" | tee -a "$DEST/WARNINGS.txt"
     fi
-  done < "$DEST/docker-volumes/VOLUMES.txt"
+done < "$DEST/docker-volumes/VOLUMES.txt"
+fi
+
+# Docker 镜像单独 docker save：新机不能现场 build 已丢失的 base 镜像（如
+# audiobookshelf-base、meta-bridge 的旧 base），必须原样加载 tar。
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  IMG_DIR="$DEST/docker-images"
+  mkdir -p "$IMG_DIR"
+  docker images --format '{{.Repository}}:{{.Tag}}' | grep -v '<none>' | sort -u > "$IMG_DIR/IMAGES.txt" || true
+  IMG_ARGS=()
+  while IFS= read -r tag; do
+    [[ -z "$tag" ]] && continue
+    IMG_ARGS+=("$tag")
+  done < "$IMG_DIR/IMAGES.txt"
+  if [[ ${#IMG_ARGS[@]} -gt 0 ]]; then
+    if docker save -o "$IMG_DIR/mossdock-images.tar" "${IMG_ARGS[@]}"; then
+      echo "  docker images (${#IMG_ARGS[@]} refs) → $(du -h "$IMG_DIR/mossdock-images.tar" | cut -f1)"
+    else
+      echo "WARN: docker images export failed" | tee -a "$DEST/WARNINGS.txt"
+    fi
+  fi
 fi
 
 COUNT=$(wc -l < "$MANIFEST" | tr -d ' ')
@@ -155,10 +184,15 @@ cat > "$DEST/README.txt" <<EOF
 - .openviking / .mnemon / .hindsight：AI 记忆
 - Zotero / Documents / Pictures：个人资料
 - 整份 ~/Library（Keychains、Messages、Safari、Containers、Caches 等）与 ~/Applications
+- /Applications 整份（Applications/，ditto；含只能离线迁移的 App）
+- Docker 镜像 tar（docker-images/mossdock-images.tar + IMAGES.txt）与 9 个 Docker 卷（docker-volumes/）
 - Library/LaunchAgents：自启脚本
 
-恢复：新机挂好 NAS 后，把 home/ 下对应目录拷回 \$HOME（先备份新机原文件），
-把 Library/ 下对应目录拷回 ~/Library。详见仓库 docs/RESTORE_MATRIX.md。
+恢复：新 Mac 挂好 NAS 并 clone 仓库后运行
+  bash install/deploy_new_mac.sh --apply
+它按 install/apps.tsv 装 App、恢复 home/ 与 Library/ 白名单、补仓库密钥、
+加载 docker-images 并恢复 Docker 卷，再启动全部服务。详见仓库 AI_START_HERE.md
+与 docs/DEPLOY_NEW_MACHINE.md；细节矩阵见 docs/RESTORE_MATRIX.md。
 EOF
 
 echo "完成。大小："

@@ -4,9 +4,9 @@
 外加配套 Chrome 扩展。
 
 - 换域名：改一处 `site.json`，一条命令重新生成所有配置
-- 换电脑：照 `docs/DEPLOY_NEW_MACHINE.md` 从零拉起
+- 换电脑：2026-12-24 起支持一条命令自动部署（前提：用户名 `a997`、Apple 芯片、NAS 已挂载）；步骤与边界见 [新 Mac 部署 runbook](docs/DEPLOY_NEW_MACHINE.md)
 - 给 AI：先读 [AGENTS.md](AGENTS.md)
-- **换新 Mac / 全机交接：先读 [AI_START_HERE.md](AI_START_HERE.md)** —— 一句话交给 AI：
+- **换新 Mac / 全机交接：先读 [AI_START_HERE.md](AI_START_HERE.md)** —— 一句话交给 AI（2026-12-24 更新：一条命令自动恢复 App/数据/密钥/卷；Keychain、TCC、部分登录仍手办）：
   「读 ~/mossdock-homelab/AI_START_HERE.md，然后照它部署这台电脑。」
 
 > 2026-12-23 已把旧 Mac 的 AI 聊天史（DSH 493 个会话、Codex 65 个 rollout）挖成总结，
@@ -24,14 +24,20 @@ bash scripts/deploy.sh               # 拉起/更新全部服务
 
 ## 新电脑一键准备
 
+**2026-12-24 起：新 Mac 可一条命令自动部署**（用户名 `a997` + Apple 芯片 + NAS 挂到 `/Volumes/NAS` + 约 30–40 GiB 可用空间）。
+执行卡、失败重跑与边界见 [AI_START_HERE.md](AI_START_HERE.md)，逐阶段说明与参数见 [docs/DEPLOY_NEW_MACHINE.md](docs/DEPLOY_NEW_MACHINE.md)。
+
 ```bash
 git clone https://github.com/wzs2004/mossdock-homelab.git ~/mossdock-homelab
-cd ~/mossdock-homelab && bash install/bootstrap.sh
+cd ~/mossdock-homelab
+bash install/deploy_new_mac.sh --dry-run   # 只看计划
+bash install/deploy_new_mac.sh --apply     # 安装 App、恢复数据/密钥/Docker 卷并启动巡检
 ```
 
-会检查 Docker/Python、生成本机密钥（`site.local.json`）、渲染配置，并把 `agent/` 里的
-DSH 全局协议与技能装到 `~/.dsh`、`~/.agents`。之后按 [docs/SECRETS.md](docs/SECRETS.md) 填密钥、
-[docs/BACKUP.md](docs/BACKUP.md) 恢复数据，最后 `bash scripts/deploy.sh`。
+若只取仓库里的规则/配置模板，或不使用一键脚本，仍可手动 `bash install/bootstrap.sh`；随后按
+[docs/SECRETS.md](docs/SECRETS.md) 填密钥、[docs/BACKUP.md](docs/BACKUP.md) 或
+[docs/RESTORE_MATRIX.md](docs/RESTORE_MATRIX.md) 恢复数据，最后 `bash scripts/deploy.sh`。
+一键脚本会自动完成这些步骤，并把状态写到 `~/Library/Logs/mossdock-deploy-*.log`。
 
 **全机交接（不只是 homelab 服务）**：上面这条跑完后，读 [AI_START_HERE.md](AI_START_HERE.md)：
 按 [docs/CONFIG_BACKUP.md](docs/CONFIG_BACKUP.md) 还原本机 AI 配置，按

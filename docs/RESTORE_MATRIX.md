@@ -1,5 +1,14 @@
 # 恢复矩阵 — 换新 Mac 什么能自动、什么不能
 
+> **2026-12-24 更新（优先看）**：新 Mac 已支持一键自动部署：先看 [AI_START_HERE.md](../AI_START_HERE.md) 执行卡，再跑
+> `bash install/deploy_new_mac.sh --dry-run` 与 `--apply`（前置：macOS 用户名 `a997`、Apple 芯片、NAS 挂到 `/Volumes/NAS`、约 30–40 GiB 空间；细节与手动回退见 [DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md)）。
+> 脚本自动处理：**App**（21 个可迁项，online 优先、失败回退 `Applications/` 备份）、**数据/配置/密钥**（`home/`、`Library/` 白名单与 13 个仓库密钥文件）、**Docker**（镜像 tar 20 个 tag 与 9 个卷）、bootstrap/render、`NO_BUILD=1` 部署与巡检。
+> 仍需手动的只有：Keychain（脚本明确不碰）、macOS TCC 权限、部分登录/OAuth/Apple 账号与订阅验证，以及 Docker Desktop 首次启动可能的人工条款/登录。
+> **本页 12-23 的三层资产表与逐项命令仍是查路径、大小、手动回退的细节参考**；与一键范围不同的“要手动装 App”等旧表述，在已覆盖部分以一键脚本为准。
+>
+> **备份补充（2026-12-24）**：`Applications/` 与 `docker-images/` 已在 12-24 补入同一备份目录
+> `/Volumes/NAS/Backups/civilization-20261223-214731`：`Applications/` 有 25 个目录项（22 个 `.app` + `Utilities` + 2 个隐藏项，用户可见 23 项；`install/apps.tsv` 只迁其中 21 个，不含 Safari/Utilities）；`docker-images/` 有 `mossdock-images.tar`（约 1.3G）与 `IMAGES.txt`（20 个 tag）。12-24 已把这两项的说明追加到该目录的 `README.txt`/`MANIFEST.txt`。
+
 > 生成 2026-12-23。配套：[AI_START_HERE.md](../AI_START_HERE.md) ·
 > [MACHINE_INVENTORY.md](MACHINE_INVENTORY.md) · [CONFIG_BACKUP.md](CONFIG_BACKUP.md) ·
 > [BACKUP.md](BACKUP.md)。

@@ -1,9 +1,22 @@
 #!/bin/bash
 # 在新机器（或本机迁移）拉起全部服务。
-# 用法: bash scripts/deploy.sh [--build] [--only abs|meta|lr|econ|immich|edge|webdav|study-api]
+# 用法: bash scripts/deploy.sh [--no-build] [--only abs|meta|lr|econ|immich|edge|webdav|study-api]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+
+NO_BUILD=${NO_BUILD:-0}
+ONLY=all
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --build) shift ;;
+    --no-build) NO_BUILD=1; shift ;;
+    --only) [[ $# -ge 2 ]] || { echo "--only 需要目标"; exit 2; }; ONLY="$2"; shift 2 ;;
+    --only=*) ONLY="${1#*=}"; shift ;;
+    -h|--help) sed -n '2,4p' "$0"; exit 0 ;;
+    *) echo "未知参数: $1（用法: deploy.sh [--no-build] [--only TARGET]）"; exit 2 ;;
+  esac
+done
 
 echo "==> 预检"
 command -v docker >/dev/null || { echo "缺少 docker"; exit 1; }
@@ -33,11 +46,11 @@ reload_caddy() {
 
 start() {
   local name=$1 extra=${2:-}
+  if [[ "$NO_BUILD" == "1" && "$extra" == "--build" ]]; then extra="--no-build"; fi
   echo "==> 启动 $name"
   # shellcheck disable=SC2086
   docker compose -f "stacks/$name/compose.yaml" up -d $extra
 }
-ONLY=${2:-all}
 case "${ONLY}" in
   abs) start audiobookshelf ;;
   meta) start meta-bridge "--build" ;;
