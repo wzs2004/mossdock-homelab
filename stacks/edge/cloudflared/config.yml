@@ -14,4 +14,6 @@ ingress:
     service: http://mossdock-accelerator:8083
   - hostname: play.mossdock.autos
     service: http://mossdock-accelerator:8084
+  - hostname: relay.mossdock.autos
+    service: http://mossdock-relay:8787
   - service: http_status:404

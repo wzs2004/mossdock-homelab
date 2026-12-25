@@ -52,6 +52,10 @@ vals = {
     'play_tunnel': D.get('play_tunnel', ''),
     'play_port': P.get('play', 11500),
     'play_secret': site.get('play', {}).get('path_secret', ''),
+    'play_v6_port': site.get('play', {}).get('v6_port', 11503),
+    'dav4_tunnel': D.get('dav4_tunnel', ''),
+    'relay_tunnel': D.get('relay_tunnel', ''),
+    'relay_port': P.get('relay', 8787),
 }
 def render_tpl(name):
     text = (ROOT / 'stacks/edge/templates' / name).read_text()

@@ -17,7 +17,9 @@
     "dav_tunnel": "dav.mossdock.autos",
     "files_tunnel": "files.mossdock.autos",
     "pansou_tunnel": "pansou-7k3m.mossdock.autos",
-    "play_tunnel": "play.mossdock.autos"
+    "play_tunnel": "play.mossdock.autos",
+    "dav4_tunnel": "dav4.mossdock.autos",
+    "relay_tunnel": "relay.mossdock.autos"
   },
   "ports": {
     "abs": 13378,
@@ -33,11 +35,13 @@
     "pansou": 13390,
     "accel_pansou": 8083,
     "accel_play": 8084,
-    "play": 11500
+    "play": 11500,
+    "relay": 8787
   },
   "play": {
     "public_host": "dav6.mossdock.autos",
-    "fallback_host": "play.mossdock.autos"
+    "fallback_host": "play.mossdock.autos",
+    "v6_port": 11503
   },
   "strm": {
     "roots": [

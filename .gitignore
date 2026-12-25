@@ -21,3 +21,6 @@ scripts/_*.py
 
 # Chrome Web Store 本机凭证（正常放在 ~/.config，这里再兜一层）
 .cws-creds.json
+
+# relay runtime deps
+stacks/dsbot-relay/app/node_modules/

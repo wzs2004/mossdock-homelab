@@ -352,3 +352,8 @@
 - 场景/我的做法：restore_docker_volumes.sh --force 在导入前删除旧卷；实测导入失败只清半成品新卷、旧数据已丢。本轮补 EXIT/INT/TERM 清理 trap，并在 DEPLOY_NEW_MACHINE.md 写明不可回滚。
 - 用户反馈/结果：Verifier W20 的 M1；fake docker 实测 SIGTERM 与导入失败均会 volume rm 新卷。
 - 规则：有数据的卷替换前先单独备份；--force 仅在明确接受不可回滚时使用；改动后用 fake docker 测导入失败和 SIGTERM 两条路径。
+
+## 2026-12-25 12:32 · playbook · DS Bot 手机端自建 relay（relay.mossdock.autos）+ 无头 Mac 坑
+- 场景/我的做法：在 homelab 部署 DS Bot 自建 link relay：vendor Fei-Craft/DS-Bot link/ 到 stacks/dsbot-relay/app；stacks/edge/compose.yaml 加 mossdock-relay（node:24-alpine，只挂 mossdock-abs 网络、不发布端口，命令 node server/main.ts，数据卷 /data）；cloudflared 模板加 relay_tunnel -> http://mossdock-relay:8787；site.json 加 relay_tunnel 与 ports.relay；Cloudflare API 建 CNAME relay.mossdock.autos -> <tunnel_id>.cfargotunnel.com（proxied）；render.py 渲染后 force-recreate tunnel。验证 https://relay.mossdock.autos/healthz=ok、/v1/auth-info={"authMode":"off"}。
+- 用户反馈/结果：踩坑：1) cloudflared compose 里 dns 覆盖 Docker DNS，host.docker.internal 解析失败 502，必须同网络容器；2) 用 launchd 直接跑 node 且源码在 ~/Documents 会被 macOS 隐私保护卡在 open()，进程 running 但不监听；3) DSBOT_LINK_DATA 若是空文件会 JSON.parse 报错；4) render 前有手改漂移（ipv6 play 11503、dav4 CNAME），改模板对齐后再 render，render --check 全 OK。
+- 规则：以后加 relay/后台服务：优先容器放 mossdock-abs 网络由 tunnel 反代；不要 host.docker.internal；render 前先 --check 并保留手改；手机扫码仍需用户在 DS Bot Settings→Connect→Phone 选 custom-relay 填 wss://relay.mossdock.autos/v1/link 后自己点 Show QR code。触发：DS Bot 手机自定义中继部署或同类 wss 服务。步骤见 stacks/dsbot-relay/README.md；不适用：需要账号鉴权(JWT)或要浏览器 /web/ 的场景。

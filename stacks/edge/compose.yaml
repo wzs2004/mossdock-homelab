@@ -29,6 +29,27 @@ services:
     cap_drop: [ALL]
     networks: [edge, abs, lr, immich]
 
+  # DS Bot 手机端自建 relay：只在内网 mossdock-abs 暴露，由 tunnel 的 relay 子域反代
+  relay:
+    image: docker.m.daocloud.io/library/node:24-alpine
+    container_name: mossdock-relay
+    restart: unless-stopped
+    working_dir: /app
+    command: [node, server/main.ts]
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      DSBOT_LINK_DATA: /data/devices.json
+      DSBOT_LINK_TRUST_PROXY: "1"
+    volumes:
+      - ../dsbot-relay/app:/app:ro
+      - relay-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [abs]
+
   # 公网 IPv6 直连：relay.py 在宿主机 443 -> 127.0.0.1:18443
   ipv6-https:
     image: caddy:2-alpine
@@ -55,3 +76,6 @@ networks:
   immich:
     external: true
     name: ${IMMICH_NETWORK:-mossdock-immich}
+
+volumes:
+  relay-data:

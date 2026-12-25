@@ -27,7 +27,7 @@
         reverse_proxy mossdock-remux:8080
     }
     handle_path /{{play_secret}}/* {
-        reverse_proxy host.docker.internal:{{play_port}}
+        reverse_proxy host.docker.internal:{{play_v6_port}}
     }
     reverse_proxy mossdock-webdav:8080
 }
