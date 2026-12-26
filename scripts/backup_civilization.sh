@@ -173,7 +173,7 @@ cat > "$DEST/README.txt" <<EOF
 源机器: $(hostname)
 源用户: $HOME_DIR
 
-这是 2026-12-23「旧 Mac → 新 Mac」交接时从本机 rsync 来的原始数据快照，
+这是本机全机备份（首次 2026-12-23，2026-12-26 刷新）的原始数据快照，
 包含未脱敏的 AI 登录态/密钥，只应留在 NAS，禁止 git add / 上传 / 公开分享。
 
 内容：${COUNT} 个顶层路径（见 MANIFEST.txt）
@@ -185,7 +185,8 @@ cat > "$DEST/README.txt" <<EOF
 - Zotero / Documents / Pictures：个人资料
 - 整份 ~/Library（Keychains、Messages、Safari、Containers、Caches 等）与 ~/Applications
 - /Applications 整份（Applications/，ditto；含只能离线迁移的 App）
-- Docker 镜像 tar（docker-images/mossdock-images.tar + IMAGES.txt）与 9 个 Docker 卷（docker-volumes/）
+- Docker 镜像 tar（docker-images/mossdock-images.tar + IMAGES.txt）与全部 Docker 卷（docker-volumes/，数量见目录）
+- DS Bot 手机 relay：stacks/dsbot-relay（含 node_modules）与数据卷 mossdock-edge_relay-data
 - Library/LaunchAgents：自启脚本
 
 恢复：新 Mac 挂好 NAS 并 clone 仓库后运行

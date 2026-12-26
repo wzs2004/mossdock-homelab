@@ -27,6 +27,9 @@
 | WebDAV | mossdock-webdav | — | 8080 | edge |
 | 网盘搜索 PanSou | pansou | 127.0.0.1:13390 | 80（nginx）+ 127.0.0.1:8888（后端） | 默认 bridge |
 | PanSou 公网入口 | mossdock-accelerator:8083 | 经 Tunnel：pansou-7k3m.mossdock.autos/k7m2x9 | 8083 | edge |
+| DS Bot 手机 relay | mossdock-relay | 经 Tunnel：`relay.mossdock.autos/v1/link` | 8787 | abs |
+
+> DS Bot 手机 relay（12-25 上线）：`stacks/dsbot-relay`，数据卷 `mossdock-edge_relay-data`，`site.json` 的 `domains.relay_tunnel` 指向 `relay.mossdock.autos`。操作见 [stacks/dsbot-relay/README.md](../stacks/dsbot-relay/README.md)。
 
 ## 数据位置（NAS）
 

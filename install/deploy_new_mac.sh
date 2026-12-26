@@ -6,7 +6,7 @@
 #   1. 安装 App（官方直链优先，失败用备份里的 App）
 #   2. 恢复文明备份里的数据 / 配置 / AI 历史 / 密钥到 HOME 与仓库
 #   3. 运行 bootstrap.sh 安装规则、画像、skills 软链并渲染配置
-#   4. 启动 Docker，加载备份镜像并恢复 9 个数据卷
+#   4. 启动 Docker，加载备份镜像并恢复备份中的全部数据卷
 #   5. 运行 deploy.sh（NO_BUILD=1），再巡检全部服务
 #
 # 用法:
@@ -89,7 +89,7 @@ echo "source : $SOURCE    Docker 卷 force=$FORCE_VOLUMES"
 echo "step 1 : 安装 App（skip=$SKIP_APPS）"
 echo "step 2 : 恢复文明备份数据、配置、密钥"
 echo "step 3 : bootstrap.sh（render / agent 配置 / skills 软链）"
-echo "step 4 : 启动 Docker，加载镜像并恢复 9 个数据卷（skip=$SKIP_DOCKER, force=$FORCE_VOLUMES）"
+echo "step 4 : 启动 Docker，加载镜像并恢复备份中的全部数据卷（skip=$SKIP_DOCKER, force=$FORCE_VOLUMES）"
 echo "step 5 : 启动服务 NO_BUILD=1 deploy.sh（skip=$SKIP_START）"
 echo "step 6 : 巡检 healthcheck.sh"
 
@@ -177,7 +177,7 @@ say "3/6 bootstrap.sh（site.local.json / render / agent 配置）"
 bash install/bootstrap.sh
 
 # ---------- 4. Docker 镜像 + 卷 ----------
-say "4/6 启动 Docker，加载镜像与 9 个数据卷"
+say "4/6 启动 Docker，加载镜像与备份中的全部数据卷"
 if [[ $SKIP_DOCKER -eq 1 ]]; then
   echo "跳过（--skip-docker）"
 else

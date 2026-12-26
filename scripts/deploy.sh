@@ -51,6 +51,19 @@ start() {
   # shellcheck disable=SC2086
   docker compose -f "stacks/$name/compose.yaml" up -d $extra
 }
+
+ensure_relay_deps() {
+  # relay 的 node_modules 被 .gitignore；新机恢复时 restore_civilization.sh 会从备份补回，
+  # 手工 clone 则在这里首次联网安装（node:24-alpine 已在镜像备份里）。
+  local app="$ROOT/stacks/dsbot-relay/app"
+  [ -f "$app/package.json" ] || return 0
+  [ -d "$app/node_modules" ] && return 0
+  echo "==> 安装 relay 依赖（node_modules 缺失，需要网络）"
+  docker run --rm -v "$app:/app" -w /app \
+    "${DSBOT_RELAY_NODE_IMAGE:-docker.m.daocloud.io/library/node:24-alpine}" \
+    npm ci --omit=dev
+}
+
 case "${ONLY}" in
   abs) start audiobookshelf ;;
   meta) start meta-bridge "--build" ;;
@@ -59,7 +72,7 @@ case "${ONLY}" in
   econ) start econaudio "--build" ;;
   immich) start immich "--build" ;;
   remux) start remux ;;
-  edge) start edge; reload_caddy ;;
+  edge) ensure_relay_deps; start edge; reload_caddy ;;
   webdav) start webdav ;;
   pansou) start pansou ;;
   study-api) start study-api ;;
@@ -74,6 +87,7 @@ case "${ONLY}" in
     start pansou
     start remux
     start study-api
+    ensure_relay_deps
     start edge
     reload_caddy
     ;;

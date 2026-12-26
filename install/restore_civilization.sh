@@ -250,6 +250,16 @@ for rel in "${SECRET_FILES[@]}"; do
   fi
 done
 
+# relay 的 node_modules 被 gitignore：备份仓库里有就离线补回，避免新机 deploy 时还要联网 npm ci。
+RELAY_DEPS_REL="stacks/dsbot-relay/app/node_modules"
+if [[ -d "$BK_REPO/$RELAY_DEPS_REL" && ! -e "$ROOT/$RELAY_DEPS_REL" ]]; then
+  echo "  + $RELAY_DEPS_REL（来自备份）"
+  if [[ $APPLY -eq 1 ]]; then
+    mkdir -p "$ROOT/$(dirname "$RELAY_DEPS_REL")"
+    rsync -a --no-specials "$BK_REPO/$RELAY_DEPS_REL" "$ROOT/$RELAY_DEPS_REL"
+  fi
+fi
+
 if [[ $APPLY -eq 1 ]]; then
   say "收紧敏感目录/文件权限"
   for d in "$TARGET_HOME/.ssh" "$TARGET_HOME/.dsh" "$TARGET_HOME/.codex" \

@@ -1,6 +1,6 @@
 # mossdock-homelab
 
-一套可被 AI 直接接管的自托管环境仓库：**Audiobookshelf + 元数据匹配 + Language Reactor + Immich + 边缘代理/隧道**，
+一套可被 AI 直接接管的自托管环境仓库：**Audiobookshelf + 元数据匹配 + Language Reactor + Immich + DS Bot 手机 relay + 边缘代理/隧道**，
 外加配套 Chrome 扩展。
 
 - 换域名：改一处 `site.json`，一条命令重新生成所有配置

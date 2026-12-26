@@ -59,11 +59,11 @@ bash install/deploy_new_mac.sh --apply     # 真正部署
 
 `bootstrap.sh` 检查 python3；若仓库缺少 `site.local.json` 会从示例复制并生成随机 `play.path_secret`（一键路径通常已从备份补回旧值）；运行 `python3 scripts/render.py`；备份已有真实文件后软链 `~/.dsh/AGENTS.md`、`~/.dsh/USER-PROFILE.md`、`~/.dsh/profile-log.md`、`~/.dsh/homelab` 与全部 `skills/*` 到 `~/.agents/skills/`。它还会检查 docker/compose，并打印一段旧的手动「下一步」提示——在一键脚本中请忽略该提示，步骤 4–6 会继续执行。
 
-### 4/6 加载 Docker 镜像、恢复 9 个卷
+### 4/6 加载 Docker 镜像、恢复数据卷
 
 1. `docker info` 不可用时尝试 `open -g -a $DOCKER_APP`（或 `Docker`）并最多等待 **90 秒**。首次启动可能需要用户在 Docker Desktop 接受许可/登录；90 秒后仍不可用则退出 1，提示用户手动处理后再重跑。
-2. `docker load -i "$BACKUP/docker-images/mossdock-images.tar"`；若 `IMAGES.txt` 存在，逐行 `docker image inspect` 验证每个非空 tag。当前备份有 **20 个 tag**，任一缺失即中止。
-3. 调用 `install/restore_docker_volumes.sh --force "$BACKUP"` 恢复 9 个命名卷。卷 tar 与 `VOLUMES.txt` 交叉核对。恢复前先对所有归档做只读 `tar -tf` 预检，预检失败不创建/删除任何卷；`--force` 下若目标卷被任何容器（含已停止）附着，拒绝删除并整体退出；只有无容器附着的已存在卷才会被删除并用备份 tar 重建。导入失败或按 Ctrl-C 中断时，脚本只清理半成品新卷。
+2. `docker load -i "$BACKUP/docker-images/mossdock-images.tar"`；若 `IMAGES.txt` 存在，逐行 `docker image inspect` 验证每个非空 tag。2026-12-26 备份有 **21 个 tag**，任一缺失即中止。
+3. 调用 `install/restore_docker_volumes.sh --force "$BACKUP"` 恢复备份中的全部数据卷（2026-12-26 备份为 10 个，含 `mossdock-edge_relay-data`）。卷 tar 与 `VOLUMES.txt` 交叉核对。恢复前先对所有归档做只读 `tar -tf` 预检，预检失败不创建/删除任何卷；`--force` 下若目标卷被任何容器（含已停止）附着，拒绝删除并整体退出；只有无容器附着的已存在卷才会被删除并用备份 tar 重建。导入失败或按 Ctrl-C 中断时，脚本只清理半成品新卷。
 
 > ⚠️ `--force` 不安全回滚：旧卷在导入开始前就被删除，**若随后导入失败或被中断，旧卷数据已经不在，无法恢复**（只能保留备份 tar）。要求严格保留旧卷时不要用 `--force`，先对要替换的卷做一次备份。
 
@@ -72,6 +72,8 @@ bash install/deploy_new_mac.sh --apply     # 真正部署
 ### 5/6 启动服务
 
 `NO_BUILD=1 bash scripts/deploy.sh`。实际行为：[scripts/deploy.sh](../scripts/deploy.sh) 预检 docker、docker compose 与 `site.json` 的 `site.nas_root` 目录；运行 `render.py`；创建网络和 `mossdock-edge`；缺少的 `stacks/*/.env` 从 `.env.example` 复制占位（不会生成真密钥）；逐个 `docker compose up -d`（`NO_BUILD=1` 时把 `--build` 改成 `--no-build`），重载 caddy，最后内部巡检一次。此步失败只记软警告并继续到 6/6。
+
+> **relay 依赖**：`deploy.sh` 启动 edge 前检查 `stacks/dsbot-relay/app/node_modules`，缺失时用 `node:24-alpine` 容器跑 `npm ci --omit=dev`（需联网）。用 2026-12-26 备份恢复时 `restore_civilization.sh` 会离线补回该目录；旧备份或手工 clone 要有网络才能起 relay。
 
 ### 6/6 巡检
 
@@ -156,7 +158,9 @@ docker ps --format 'table {{.Names}}\t{{.Status}}'
 
 ## 8. 备份目录与 2026-12-24 补充
 
-当前示例：`/Volumes/NAS/Backups/civilization-20261223-214731`
+最新备份（2026-12-26）：`/Volumes/NAS/Backups/civilization-20261226-220253`；上一份（12-23，保留）：`/Volumes/NAS/Backups/civilization-20261223-214731`
+
+- **2026-12-26 刷新**：在 12-23 备份的 APFS 克隆上增量同步到当前状态；`docker-volumes/` 现为 10 个 tar（新增 `mossdock-edge_relay-data`），`docker-images/` 现为 21 个 tag（新增 `node:24-alpine`），并含 relay 的 `node_modules`。`deploy_new_mac.sh` 不带 `--backup` 时默认取最新目录。
 
 - 12-23 原有：`home/`、`Library/`、`docker-volumes/`（9 个卷 tar + `VOLUMES.txt`）、`MANIFEST.txt`、`README.txt`、`WARNINGS.txt`。
 - **12-24 补入**：`Applications/`（25 个目录项：22 个 `.app`、`Utilities`、2 个隐藏项；用户可见 23 项）与 `docker-images/`（`mossdock-images.tar` 约 1.3G + `IMAGES.txt` 20 个 tag）。这两项的说明已在 12-24 追加到 `README.txt`/`MANIFEST.txt`，以目录实况与脚本为准。
@@ -192,7 +196,7 @@ bash install/restore_machine_config.sh --apply
 有备份时可直接调用底层安装器（默认 dry-run，需 `--apply`）：
 
 ```bash
-B=/Volumes/NAS/Backups/civilization-20261223-214731
+B=/Volumes/NAS/Backups/civilization-20261226-220253
 bash install/install_apps.sh --dry-run --backup "$B" --source backup
 bash install/install_apps.sh --apply   --backup "$B" --source backup
 ```
@@ -202,7 +206,7 @@ bash install/install_apps.sh --apply   --backup "$B" --source backup
 ### 9.4 恢复数据与 Docker 卷
 
 ```bash
-B=/Volumes/NAS/Backups/civilization-20261223-214731
+B=/Volumes/NAS/Backups/civilization-20261226-220253
 
 bash install/restore_civilization.sh --backup "$B"          # 默认 dry-run
 bash install/restore_civilization.sh --backup "$B" --apply # 写入，先自动备份被覆盖文件
