@@ -1,5 +1,7 @@
 # 恢复矩阵 — 换新 Mac 什么能自动、什么不能
 
+> **2026-12-26 更新**：最新备份 `/Volumes/NAS/Backups/civilization-20261226-220253`（12-23 备份增量刷新）：Docker 卷 10 个（新增 `mossdock-edge_relay-data`）、镜像 21 个 tag（新增 `node:24-alpine`）、含 relay `node_modules`；`deploy.sh`/`restore_civilization.sh`/`healthcheck.sh` 已覆盖 relay。下文 12-23 的逐项数字未改，仅作细节参考。
+>
 > **2026-12-24 更新（优先看）**：新 Mac 已支持一键自动部署：先看 [AI_START_HERE.md](../AI_START_HERE.md) 执行卡，再跑
 > `bash install/deploy_new_mac.sh --dry-run` 与 `--apply`（前置：macOS 用户名 `a997`、Apple 芯片、NAS 挂到 `/Volumes/NAS`、约 30–40 GiB 空间；细节与手动回退见 [DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md)）。
 > 脚本自动处理：**App**（21 个可迁项，online 优先、失败回退 `Applications/` 备份）、**数据/配置/密钥**（`home/`、`Library/` 白名单与 13 个仓库密钥文件）、**Docker**（镜像 tar 20 个 tag 与 9 个卷）、bootstrap/render、`NO_BUILD=1` 部署与巡检。
