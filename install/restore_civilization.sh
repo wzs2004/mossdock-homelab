@@ -256,7 +256,7 @@ if [[ -d "$BK_REPO/$RELAY_DEPS_REL" && ! -e "$ROOT/$RELAY_DEPS_REL" ]]; then
   echo "  + $RELAY_DEPS_REL（来自备份）"
   if [[ $APPLY -eq 1 ]]; then
     mkdir -p "$ROOT/$(dirname "$RELAY_DEPS_REL")"
-    rsync -a --no-specials "$BK_REPO/$RELAY_DEPS_REL" "$ROOT/$RELAY_DEPS_REL"
+    rsync -a --no-specials "$BK_REPO/$RELAY_DEPS_REL/" "$ROOT/$RELAY_DEPS_REL"
   fi
 fi
 
