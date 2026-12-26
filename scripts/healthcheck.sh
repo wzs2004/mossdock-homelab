@@ -23,6 +23,20 @@ for name, url, timeout in checks:
         print(f'OK   {name:24} {e.code} {url}')
     except Exception as e:
         print(f'FAIL {name:24} {e} {url}')
+
+# relay 不暴露宿主端口，进容器探 /healthz（它不在上述 urllib 列表里）
+try:
+    r = subprocess.run(
+        ['docker', 'exec', 'mossdock-relay', 'node', '-e',
+         "fetch('http://127.0.0.1:8787/healthz').then(r=>{if(!r.ok)process.exit(1);return r.text()}).then(t=>console.log(t.trim())).catch(()=>process.exit(1))"],
+        capture_output=True, text=True, timeout=15)
+    body = (r.stdout or '').strip()
+    if r.returncode == 0 and body == 'ok':
+        print(f'OK   {"relay":24} 200 http://127.0.0.1:8787/healthz (in mossdock-relay)')
+    else:
+        print(f'FAIL {"relay":24} rc={r.returncode} body={body or r.stderr.strip()[:120]}')
+except Exception as e:
+    print(f'FAIL {"relay":24} {e}')
 PY
 echo '--- containers ---'
 docker ps --format '{{.Names}}\t{{.Status}}' | sort | grep -E 'audiobookshelf|immich|mossdock|abs-lr|econaudio|pansou' || true

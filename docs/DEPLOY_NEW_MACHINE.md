@@ -73,7 +73,7 @@ bash install/deploy_new_mac.sh --apply     # 真正部署
 
 `NO_BUILD=1 bash scripts/deploy.sh`。实际行为：[scripts/deploy.sh](../scripts/deploy.sh) 预检 docker、docker compose 与 `site.json` 的 `site.nas_root` 目录；运行 `render.py`；创建网络和 `mossdock-edge`；缺少的 `stacks/*/.env` 从 `.env.example` 复制占位（不会生成真密钥）；逐个 `docker compose up -d`（`NO_BUILD=1` 时把 `--build` 改成 `--no-build`），重载 caddy，最后内部巡检一次。此步失败只记软警告并继续到 6/6。
 
-> **relay 依赖**：`deploy.sh` 启动 edge 前检查 `stacks/dsbot-relay/app/node_modules`，缺失时用 `node:24-alpine` 容器跑 `npm ci --omit=dev`（需联网）。用 2026-12-26 备份恢复时 `restore_civilization.sh` 会离线补回该目录；旧备份或手工 clone 要有网络才能起 relay。
+> **relay 依赖**：`deploy.sh` 启动 edge 前检查 `stacks/dsbot-relay/app/node_modules`，缺失时用 `node:24-alpine` 容器跑 `npm ci --omit=dev`（需联网）。用 2026-12-26 备份恢复时 `restore_civilization.sh` 会离线补回该目录；旧备份或手工 clone 要有网络才能起 relay。`healthcheck.sh` 会在 `mossdock-relay` 容器内探 `/healthz`，结果计入 OK/FAIL。
 
 ### 6/6 巡检
 
