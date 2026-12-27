@@ -173,11 +173,11 @@ cat > "$DEST/README.txt" <<EOF
 源机器: $(hostname)
 源用户: $HOME_DIR
 
-这是本机全机备份（首次 2026-12-23，2026-12-26 刷新）的原始数据快照，
+这是本机全机备份（首次 2026-12-23，此后按需刷新）的原始数据快照，
 包含未脱敏的 AI 登录态/密钥，只应留在 NAS，禁止 git add / 上传 / 公开分享。
 
 内容：${COUNT} 个顶层路径（见 MANIFEST.txt）
-- .dsh/sessions：DSH 493 个会话原文（zstd jsonl）
+- .dsh/sessions：DSH 会话原文（zstd jsonl）
 - .dsh/bot/workspace：Chief 等 Bot 的工作区文件
 - .codex：Codex CLI 会话/索引/登录态
 - .cc-switch / .codex-chatgpt-web / Claude-3p / Codex*：各 AI 客户端配置
