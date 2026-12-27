@@ -7,12 +7,15 @@
 #   bash install/restore_civilization.sh                 # dry-run，默认取最新备份
 #   bash install/restore_civilization.sh --apply         # 实际恢复（由 deploy_new_mac.sh 调用）
 #   bash install/restore_civilization.sh --backup DIR --apply
+#   bash install/restore_civilization.sh --old-home /Users/a997 --apply
 #
 # 说明:
 #   * 只恢复「数据/配置」；不碰 ~/Library/Keychains（新机钥匙串口令不一定相同，
 #     覆盖会锁死；浏览器 cookie 若依赖旧钥匙串会失效，需要重新登录）。
 #   * 不恢复 ~/Library/Containers/com.docker.docker（旧 VM 盘），Docker 数据用卷备份恢复。
 #   * 仓库本身不覆盖（避免用旧源码盖掉新 clone）；只从备份补回被 gitignore 的密钥文件。
+#   * 备份里的绝对软链（AGENTS.md、.agents/skills、.codex/skills 等）会从旧 HOME 改指到
+#     本机 $HOME / 当前仓库，避免新机用户名不同导致断链。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,8 +23,9 @@ TARGET_HOME="${HOME:-}"
 BACKUP=""
 APPLY=0
 FULL_LIBRARY=0
+OLD_HOME=""
 
-usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --backup) [[ $# -ge 2 ]] || { echo "--backup 需要目录" >&2; exit 2; }; BACKUP="$2"; shift 2 ;;
@@ -33,6 +37,8 @@ while [[ $# -gt 0 ]]; do
     --apply) APPLY=1; shift ;;
     --dry-run) APPLY=0; shift ;;
     --full-library) FULL_LIBRARY=1; shift ;;
+    --old-home) [[ $# -ge 2 ]] || { echo "--old-home 需要目录" >&2; exit 2; }; OLD_HOME="$2"; shift 2 ;;
+    --old-home=*) OLD_HOME="${1#*=}"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "restore_civilization.sh: 未知参数 $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -47,6 +53,10 @@ fi
   echo "可显式指定: --backup /Volumes/NAS/Backups/civilization-YYYYMMDD-HHMMSS" >&2
   exit 1
 }
+if [[ -z "$OLD_HOME" && -f "$BACKUP/README.txt" ]]; then
+  OLD_HOME="$(sed -n 's/^源用户: *//p' "$BACKUP/README.txt" | head -1)"
+fi
+OLD_HOME="${OLD_HOME:-/Users/a997}"
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 RESCUE="$TARGET_HOME/Library/Application Support/mossdock-deploy-backups/restore-$STAMP"
@@ -132,6 +142,15 @@ LIB_ITEMS=(
   "Preferences/org.zotero.zotero.plist"
   "Group Containers/group.com.docker"
   "Group Containers/io.github.clash-verge-rev.clash-verge-rev"
+  "Group Containers/2DC432GLL2.com.openai.sky.CUAService"
+  "Application Scripts/2DC432GLL2.com.openai.sky.CUAService"
+  "HTTPStorages/com.deepseek.dsh"
+  "HTTPStorages/com.deepseek.dsh.binarycookies"
+  "HTTPStorages/com.openai.codex"
+  "HTTPStorages/com.openai.codex.binarycookies"
+  "HTTPStorages/com.openai.sky.CUAService"
+  "HTTPStorages/com.openai.sky.CUAService.binarycookies"
+  "Preferences/com.openai.sky.CUAService.plist"
   "LaunchAgents"
 )
 
@@ -156,6 +175,7 @@ say "文明备份 → 本机（$([[ $APPLY -eq 1 ]] && echo APPLY || echo DRY-RU
 echo "backup : $BACKUP"
 echo "home   : $TARGET_HOME"
 echo "repo   : $ROOT"
+echo "oldhome: $OLD_HOME"
 echo "rescue : $RESCUE"
 if [[ $APPLY -eq 1 ]]; then
   mkdir -p "$RESCUE"
@@ -180,7 +200,7 @@ restore_file() {
   ditto "$src" "$dst"
 }
 
-say "1/3 恢复家目录数据与 AI 状态（${#HOME_ITEMS[@]} 项）"
+say "1/4 恢复家目录数据与 AI 状态（${#HOME_ITEMS[@]} 项）"
 for rel in "${HOME_ITEMS[@]}"; do
   src="$BACKUP/home/$rel"
   dst="$TARGET_HOME/$rel"
@@ -207,7 +227,7 @@ for rel in "${HOME_ITEMS[@]}"; do
   fi
 done
 
-say "2/3 恢复 App 配置（~/Library 按需 ${#LIB_ITEMS[@]} 项，不含 Keychains/旧 Docker VM）"
+say "2/4 恢复 App 配置（~/Library 按需 ${#LIB_ITEMS[@]} 项，不含 Keychains/旧 Docker VM）"
 if [[ $FULL_LIBRARY -eq 1 ]]; then
   echo "  --full-library: 额外整体合并 ~/Library（排除 Keychains/Caches/Docker 容器）"
   if [[ $APPLY -eq 1 ]]; then
@@ -235,7 +255,7 @@ for rel in "${LIB_ITEMS[@]}"; do
   fi
 done
 
-say "3/3 补回当前仓库的 gitignore 密钥文件（${#SECRET_FILES[@]} 项）"
+say "3/4 补回当前仓库的 gitignore 密钥文件（${#SECRET_FILES[@]} 项）"
 BK_REPO="$BACKUP/home/Documents/Codex/mossdock-homelab"
 for rel in "${SECRET_FILES[@]}"; do
   src="$BK_REPO/$rel"
@@ -258,6 +278,41 @@ if [[ -d "$BK_REPO/$RELAY_DEPS_REL" && ! -e "$ROOT/$RELAY_DEPS_REL" ]]; then
     mkdir -p "$ROOT/$(dirname "$RELAY_DEPS_REL")"
     rsync -a --no-specials "$BK_REPO/$RELAY_DEPS_REL/" "$ROOT/$RELAY_DEPS_REL"
   fi
+fi
+
+say "4/4 修正指向旧 HOME 的绝对软链（旧 HOME: $OLD_HOME → $TARGET_HOME；旧仓库 → $ROOT）"
+if [[ $APPLY -eq 1 ]]; then
+  OLD_HOME_NOSLASH="${OLD_HOME%/}"
+  OLD_REPO_AT_OLD_HOME="$OLD_HOME_NOSLASH/Documents/Codex/mossdock-homelab"
+  RELINK_COUNT=0
+  # 只扫描可能含绝对软链的目录，避免遍历整个 Documents / Applications。
+  RELINK_ROOTS=(
+    .agents .cc-switch .claude .codex .codex-chatgpt-web .config .dsh .grok
+    .hindsight .litreview .local .mnemon .openviking .ssh .win-pilot
+    "Library/Application Support/@deepseek-ai"
+    "Library/Application Support/Codex"
+    "Library/Application Support/Codex Web GPT"
+    "Library/Application Support/OpenAI"
+    "Library/Application Support/com.openai.codex"
+  )
+  for relroot in "${RELINK_ROOTS[@]}"; do
+    top="$TARGET_HOME/$relroot"
+    [[ -d "$top" ]] || continue
+    while IFS= read -r -d '' link; do
+      target="$(readlink "$link")"
+      new="$target"
+      case "$target" in
+        "$OLD_REPO_AT_OLD_HOME"|"$OLD_REPO_AT_OLD_HOME"/*) new="$ROOT${target#"$OLD_REPO_AT_OLD_HOME"}" ;;
+        "$OLD_HOME_NOSLASH"|"$OLD_HOME_NOSLASH"/*) new="$TARGET_HOME${target#"$OLD_HOME_NOSLASH"}" ;;
+      esac
+      if [[ "$new" != "$target" ]]; then
+        ln -sfn "$new" "$link"
+        RELINK_COUNT=$((RELINK_COUNT + 1))
+        echo "  relink: ${link#"$TARGET_HOME"/} -> ${new}"
+      fi
+    done < <(find "$top" -type l -print0 2>/dev/null || true)
+  done
+  echo "  relink 总数: $RELINK_COUNT"
 fi
 
 if [[ $APPLY -eq 1 ]]; then

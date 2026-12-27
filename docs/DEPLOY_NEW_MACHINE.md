@@ -51,9 +51,11 @@ bash install/deploy_new_mac.sh --apply     # 真正部署
 - 要求备份有 `home/` 与 `Library/`。**默认不是整份覆盖**：只处理白名单。
   - `home/` 顶层：`.agents`、`.cc-switch`、`.claude`、`.claude.json`、`.codex`、`.codex-chatgpt-web`、`.config`、`.docker`、`.dsh`、`.grok`、`.hindsight`、`.litreview`、`.local`、`.mnemon`、`.npmrc`、`.openviking`、`.ssh`、`.study_outline_sync.json`、`.win-pilot`、`.zprofile`、`.zsh_history`、`.zshrc`、`.zshenv`、`Applications`、`Desktop`、`Documents`、`Downloads`、`Movies`、`Music`、`Pictures`、`Public`、`Zotero`、`115网盘`、`Audiobookshelf-Import`、`EchoReactorExtension`。`Documents` 排除 `Codex/mossdock-homelab`，旧仓库不覆盖当前 clone。
   - `~/Library/`：只恢复白名单目录/偏好项（`Application Support/` 下各 App 状态、部分 `Preferences/*.plist`、Docker 与 Clash Verge 的 `Group Containers`、`LaunchAgents`）。**不碰 `Library/Keychains`，不恢复 `Containers/com.docker.docker`（旧 `Docker.raw`）**。手动运行脚本可加 `--full-library` 合并整个 Library，但仍排除 Keychains、Caches、旧 Docker 容器；一键脚本不传它。
+- **整软件状态已在范围内**：`~/.dsh/` 整目录（`profiles/desktop` 的 `cordis.patch.yml` 默认模型/provider/模型表、`package.json`+`pnpm-lock.yaml`+`node_modules` 的 22 个插件包、`profiles/web`、`sessions`、`bot/{memory,ledger,chat-index.sqlite,state.json,secrets.json}`、`storages/workspace.json`、`attachments`、`dsh-runtimes` 等）与 `~/.codex/` 整目录（`config.toml`、`auth.json`、`memories_1.sqlite`、`sessions`、`archived_sessions`、`plugins`、`skills`、`state_5.sqlite`、`thread_history_1.sqlite` 等）。`~/Library` 白名单还含 DSH/Codex/Sky 的 `HTTPStorages/*`、`Group Containers/2DC432GLL2.com.openai.sky.CUAService`、`Application Scripts/2DC432GLL2.com.openai.sky.CUAService`、`Preferences/com.openai.sky.CUAService.plist`。**`~/.codex/config.toml` 等文本内的 `/Users/a997/...` 绝对路径不会改写**，所以 100% 原样仍要求新 Mac 短用户名是 `a997`。
 - 覆盖前把新机被替换的原文件备份到 `~/Library/Application Support/mossdock-deploy-backups/restore-<YYYYMMDD-HHMMSS>/`（rescue），目录权限 700。
 - 从备份里的旧仓库（`$BACKUP/home/Documents/Codex/mossdock-homelab`）补回 **13 个被 gitignore 的密钥/配置文件**到当前仓库：`site.local.json`；`stacks/` 下 audiobookshelf、econaudio、edge、immich、lr-bridge、meta-bridge、pansou、transcription-manager、webdav 的 `.env`；`stacks/lr-bridge/config.json`；`stacks/edge/cloudflared/tunnel-credentials.json`；`stacks/edge/ipv6/dns-auth.json`。备份没有的文件跳过；写回后密钥文件 chmod 600，敏感 home 目录 chmod 700。
 - 默认 dry-run；只有 `--apply` 写入。若手动执行并想覆盖更多 Library，可加 `--full-library`。
+- **绝对软链重指向（4/4 步）**：恢复后扫描 `.dsh`/`.agents`/`.codex` 等目录与 `Application Support/@deepseek-ai`、`Codex`、`Codex Web GPT`、`OpenAI`、`com.openai.codex`，把指向旧 HOME 的绝对软链改到当前 `$HOME`，把旧仓库路径改到当前 `$ROOT`。旧 HOME 默认读 `$BACKUP/README.txt` 的 `源用户:` 行，可用 `--old-home DIR` 覆盖。
 
 ### 3/6 `install/bootstrap.sh`
 
@@ -105,7 +107,7 @@ bash install/deploy_new_mac.sh --apply     # 真正部署
 ### 下层脚本（排障时）
 
 - `install/install_apps.sh`：`--apply`（默认 dry-run，不传 `--apply` 不写）、`--backup DIR`、`--source auto|online|backup`、`--only "Docker.app,Zotero.app"`、`--force`、`--proxy URL`、`--dest DIR`。已有有效 App 未加 `--force` 时跳过，因此可用于只补装缺失项。
-- `install/restore_civilization.sh`：默认 dry-run；`--apply`、`--backup DIR`、`--full-library`（额外整体合并 Library，仍排除 Keychains/Caches/旧 Docker 容器）。覆盖前自动 rescue。
+- `install/restore_civilization.sh`：默认 dry-run；`--apply`、`--backup DIR`、`--full-library`（额外整体合并 Library，仍排除 Keychains/Caches/旧 Docker 容器）、`--home DIR`、`--repo DIR`、`--old-home DIR`（后三个主要给表内/隔离测试和不同终止位置用；文本内绝对路径不改）。覆盖前自动 rescue。
 - `install/restore_docker_volumes.sh`：`--dry-run`（只读校验与计划，不改卷；不拉 helper 镜像）、`--force`（允许替换已存在卷，但被容器附着的卷绝不删除）、`--only NAME`（可重复）、`--prefix PREFIX`（隔离测试）、`--helper-image IMAGE`（默认 `alpine:3.20`；非 dry-run 缺失时拉取）。位置参数为备份根目录或 `docker-volumes/`；省略时要求 `/Volumes/NAS/Backups/*/docker-volumes` 恰好一个。
 - `scripts/deploy.sh`：`--no-build`（等价环境变量 `NO_BUILD=1`）、`--only TARGET`（代码实际支持 `abs`、`meta`、`transcription`、`lr`、`econ`、`immich`、`remux`、`edge`、`webdav`、`pansou`、`study-api`；不带为全部）。`--build` 仅被接受但不强制构建。
 
@@ -152,15 +154,16 @@ docker ps --format 'table {{.Names}}\t{{.Status}}'
 - **macOS TCC 权限**：辅助功能、屏幕录制、全盘访问、UU 远控「允许被协助」等只能本机弹窗授权。
 - **账号与登录**：Apple 账号、App Store 购买/订阅、OAuth、2FA、部分第三方 App 首次登录；若浏览器/App 状态恢复后仍要求登录，按正常人工登录处理。
 - **Docker Desktop**：首次启动如需接受条款/登录，只能用户完成；之后重跑。
-- **旧 `Docker.raw`**：不迁移，Docker VM 由新机重建，数据靠镜像 tar + 9 卷恢复。
+- **旧 `Docker.raw`**：不迁移，Docker VM 由新机重建，数据靠镜像 tar + 10 卷恢复。
 - **系统级 daemon / helper / 驱动**：不在备份与自动恢复范围（它们需要管理员权限写入 `/Library/LaunchDaemons`、`/Library/PrivilegedHelperTools`、`/usr/local/iSecSP` 等）。Docker 用户态足以起本栈；UURemote、CleanMyMac、macFUSE 如需后台服务，首次打开 App 或重装时按系统提示允许；iSecSP 需手动安装备份 `home/.Trash/iSecSPSetup_pku_Mac_2.4.5_31834.pkg`；旧机 `/Library/LaunchDaemons` 当前有 `com.docker.socket`、`com.infosec.isecspdaemon`、`com.macpaw.CleanMyMac5.Agent`、`com.netease.uuremote.daemon`、`io.macfuse.app.launchservice.daemon` 五项，供核对。
 - 系统自带 Safari 与 Utilities 不在 `apps.tsv`，无需也不能从备份清单安装。
 
 ## 8. 备份目录与 2026-12-24 补充
 
-最新备份（2026-12-26）：`/Volumes/NAS/Backups/civilization-20261226-220253`；上一份（12-23，保留）：`/Volumes/NAS/Backups/civilization-20261223-214731`
+最新备份（2026-12-27）：`/Volumes/NAS/Backups/civilization-20261227-204804`；上一份（12-26，保留）：`/Volumes/NAS/Backups/civilization-20261226-220253`；更早的 12-23 备份保留。
 
-- **2026-12-26 刷新**：在 12-23 备份的 APFS 克隆上增量同步到当前状态；`docker-volumes/` 现为 10 个 tar（新增 `mossdock-edge_relay-data`），`docker-images/` 现为 21 个 tag（新增 `node:24-alpine`），并含 relay 的 `node_modules`。`deploy_new_mac.sh` 不带 `--backup` 时默认取最新目录。
+- **2026-12-27 刷新**：再次全量同步到当前（`.dsh` 模型/provider/插件/记忆、`.codex` 配置/记忆/插件、整份 home + Library）。`deploy_new_mac.sh` 不带 `--backup` 时默认取最新目录。
+- **2026-12-26 刷新（历史）**：在 12-23 备份的 APFS 克隆上增量同步到当时状态；`docker-volumes/` 为 10 个 tar（新增 `mossdock-edge_relay-data`），`docker-images/` 为 21 个 tag（新增 `node:24-alpine`），并含 relay 的 `node_modules`。
 
 - 12-23 原有：`home/`、`Library/`、`docker-volumes/`（9 个卷 tar + `VOLUMES.txt`）、`MANIFEST.txt`、`README.txt`、`WARNINGS.txt`。
 - **12-24 补入**：`Applications/`（25 个目录项：22 个 `.app`、`Utilities`、2 个隐藏项；用户可见 23 项）与 `docker-images/`（`mossdock-images.tar` 约 1.3G + `IMAGES.txt` 20 个 tag）。这两项的说明已在 12-24 追加到 `README.txt`/`MANIFEST.txt`，以目录实况与脚本为准。
@@ -196,7 +199,7 @@ bash install/restore_machine_config.sh --apply
 有备份时可直接调用底层安装器（默认 dry-run，需 `--apply`）：
 
 ```bash
-B=/Volumes/NAS/Backups/civilization-20261226-220253
+B=/Volumes/NAS/Backups/civilization-20261227-204804
 bash install/install_apps.sh --dry-run --backup "$B" --source backup
 bash install/install_apps.sh --apply   --backup "$B" --source backup
 ```
@@ -206,7 +209,7 @@ bash install/install_apps.sh --apply   --backup "$B" --source backup
 ### 9.4 恢复数据与 Docker 卷
 
 ```bash
-B=/Volumes/NAS/Backups/civilization-20261226-220253
+B=/Volumes/NAS/Backups/civilization-20261227-204804
 
 bash install/restore_civilization.sh --backup "$B"          # 默认 dry-run
 bash install/restore_civilization.sh --backup "$B" --apply # 写入，先自动备份被覆盖文件

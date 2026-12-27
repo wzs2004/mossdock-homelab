@@ -1,6 +1,8 @@
 # 恢复矩阵 — 换新 Mac 什么能自动、什么不能
 
-> **2026-12-26 更新**：最新备份 `/Volumes/NAS/Backups/civilization-20261226-220253`（12-23 备份增量刷新）：Docker 卷 10 个（新增 `mossdock-edge_relay-data`）、镜像 21 个 tag（新增 `node:24-alpine`）、含 relay `node_modules`；`deploy.sh`/`restore_civilization.sh`/`healthcheck.sh` 已覆盖 relay。下文 12-23 的逐项数字未改，仅作细节参考。
+> **2026-12-27 更新**：最新备份 `/Volumes/NAS/Backups/civilization-20261227-204804`（在 12-26 备份上再次刷新到当前）。`~/.dsh/`（`cordis.patch.yml` 模型/provider 配置、22 个插件包、`sessions`、`bot/{memory,ledger}`、`storages` 等）与 `~/.codex/`（`config.toml`、`auth.json`、`memories_1.sqlite`、`plugins`、`skills`、`sessions`）整个目录都在 `home/` 备份内；`restore_civilization.sh` 的 Library 白名单在 12-27 补全 DSH/Codex/Sky 的 HTTPStorages、Group Containers、Application Scripts 与偏好项，并新增 4/4 步重指向备份里的绝对软链。`~/.codex/config.toml` 等文本里的 `/Users/a997/...` 绝对路径不改写——要 100% 原样，新 Mac 短用户名须为 `a997`。上一份：`/Volumes/NAS/Backups/civilization-20261226-220253`。
+>
+> **2026-12-26 更新（历史）**：12-26 备份（12-23 备份增量刷新）：Docker 卷 10 个（新增 `mossdock-edge_relay-data`）、镜像 21 个 tag（新增 `node:24-alpine`）、含 relay `node_modules`；`deploy.sh`/`restore_civilization.sh`/`healthcheck.sh` 已覆盖 relay。下文 12-23 的逐项数字未改，仅作细节参考。
 >
 > **2026-12-24 更新（优先看）**：新 Mac 已支持一键自动部署：先看 [AI_START_HERE.md](../AI_START_HERE.md) 执行卡，再跑
 > `bash install/deploy_new_mac.sh --dry-run` 与 `--apply`（前置：macOS 用户名 `a997`、Apple 芯片、NAS 挂到 `/Volumes/NAS`、约 30–40 GiB 空间；细节与手动回退见 [DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md)）。

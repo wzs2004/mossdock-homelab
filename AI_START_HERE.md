@@ -1,12 +1,12 @@
 # AI_START_HERE — 新 Mac 交接与一键部署入口
 
-> 生成 2026-12-23；**更新 2026-12-26**（全量备份刷新 + relay 接入）。仓库是唯一事实来源。
+> 生成 2026-12-23；**更新 2026-12-27**（全量备份再次刷新；补齐 DSH/ChatGPT 整软件状态恢复与软链重指向）。仓库是唯一事实来源。
 > **新 Mac 上把这句话交给 AI**：「读 `~/mossdock-homelab/AI_START_HERE.md`，先按执行卡检查前提，再部署这台 Mac。」
 
 ## 0. 给 AI 的一页执行卡
 
 > **2026-12-24 起支持一条命令自动部署**：前提是 **macOS 用户名 `a997`、Apple 芯片、NAS 已挂载、约 30–40 GiB 可用空间、有网络**。
-> 自动范围：安装 21 个可迁 App、恢复家目录与 `~/Library` 白名单、补回仓库的本地密钥/配置与 relay 依赖、恢复 Docker 镜像与全部数据卷（当前 10 个）、部署并巡检。
+> 自动范围：安装 21 个可迁 App、恢复家目录与 `~/Library` 白名单（含 DeepSeek Harness 的 `~/.dsh` 与 ChatGPT/Codex 的 `~/.codex` 整软件状态）、补回仓库的本地密钥/配置与 relay 依赖、恢复 Docker 镜像与全部数据卷（当前 10 个）、部署并巡检。
 > **不能自动的只有**：Keychain、macOS TCC 权限、部分登录/OAuth/Apple 账号与订阅验证，以及 Docker 首次启动时可能的人工条款确认/登录。
 
 ### 0.1 先核对（不满足时不要硬跑）
@@ -58,7 +58,7 @@ python3 scripts/render.py --check
 | 5/6 | `NO_BUILD=1` 启动全部服务；不重新构建本地镜像 | [scripts/deploy.sh](scripts/deploy.sh) |
 | 6/6 | 最多 6 次巡检（间隔 5 秒），统计失败项 | [scripts/healthcheck.sh](scripts/healthcheck.sh) |
 
-**最新全量备份（2026-12-26）**：`/Volumes/NAS/Backups/civilization-20261226-220253`，由 12-23 备份 APFS 克隆后增量刷新。含 `Applications/`（25 个目录项）、`docker-images/`（21 个 tag）与全部 `docker-volumes/`（10 个 tar，含 12-25 新增的 relay 数据卷 `mossdock-edge_relay-data`），以及 relay 的 `node_modules`。旧备份 `/Volumes/NAS/Backups/civilization-20261223-214731` 保留。备份不进 Git，里面有明文登录态和密钥。
+**最新全量备份（2026-12-27）**：`/Volumes/NAS/Backups/civilization-20261227-204804`，在 12-26 备份上再次刷新到当前（含 12-27 的 `.dsh`/`.codex` 配置与记忆）。含 `Applications/`（25 个目录项）、`docker-images/`（21 个 tag）与全部 `docker-volumes/`（10 个 tar，含 12-25 新增的 relay 数据卷 `mossdock-edge_relay-data`），以及 relay 的 `node_modules`。旧备份 `/Volumes/NAS/Backups/civilization-20261226-220253` 与 `/Volumes/NAS/Backups/civilization-20261223-214731` 保留。备份不进 Git，里面有明文登录态和密钥。
 
 完整参数、逐步行为、失败重跑与手动回退见 [docs/DEPLOY_NEW_MACHINE.md](docs/DEPLOY_NEW_MACHINE.md)。
 
@@ -97,10 +97,10 @@ python3 scripts/render.py --check
 
 3. **恢复数据（要 NAS，挂载路径 `/Volumes/NAS`）**
 
-   数据不在 GitHub。最新全量备份在 `/Volumes/NAS/Backups/civilization-20261226-220253`：`home/`（除 `Library` 外的整份家目录，含 `.dsh`、`.codex`、`.cc-switch`、Zotero 4.4G、Documents 5G 等点开头目录）、`Library/`（整份 `~/Library`，但未拷 `Docker.raw`）与 `docker-volumes/`（10 个卷 tar，含 `relay-data`）；旧备份 `civilization-20261223-214731` 仍保留。NAS 上另有 Audiobookshelf（75G）、Immich（16G）与 `/Volumes/NAS/WebDAV/zotero`（121G）。
+   数据不在 GitHub。最新全量备份在 `/Volumes/NAS/Backups/civilization-20261227-204804`：`home/`（除 `Library` 外的整份家目录，含 `.dsh`、`.codex`、`.cc-switch`、Zotero 4.4G、Documents 5G 等点开头目录）、`Library/`（整份 `~/Library`，但未拷 `Docker.raw`）与 `docker-volumes/`（10 个卷 tar，含 `relay-data`）；旧备份 `20261226-220253`、`20261223-214731` 仍保留。NAS 上另有 Audiobookshelf（75G）、Immich（16G）与 `/Volumes/NAS/WebDAV/zotero`（121G）。
 
    ```bash
-   B=/Volumes/NAS/Backups/civilization-20261226-220253
+   B=/Volumes/NAS/Backups/civilization-20261227-204804
    bash install/restore_civilization.sh --backup "$B"           # 默认 dry-run
    bash install/restore_civilization.sh --backup "$B" --apply
    bash install/restore_docker_volumes.sh --dry-run "$B"        # 校验 tar 与卷冲突
