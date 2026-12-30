@@ -8,8 +8,11 @@
 #   bash install/restore_civilization.sh --apply         # 实际恢复（由 deploy_new_mac.sh 调用）
 #   bash install/restore_civilization.sh --backup DIR --apply
 #   bash install/restore_civilization.sh --old-home /Users/a997 --apply
+#   bash install/restore_civilization.sh --whitelist-only --apply   # 只恢复白名单，不合并整份 Library
 #
 # 说明:
+#   * 默认把整份 ~/Library 合并回来（仅排除 Keychains、Caches、旧 Docker 容器）：
+#     Safari/Messages/Mail/Photos/全部 App Containers 与 Group Containers 都靠它恢复。
 #   * 只恢复「数据/配置」；不碰 ~/Library/Keychains（新机钥匙串口令不一定相同，
 #     覆盖会锁死；浏览器 cookie 若依赖旧钥匙串会失效，需要重新登录）。
 #   * 不恢复 ~/Library/Containers/com.docker.docker（旧 VM 盘），Docker 数据用卷备份恢复。
@@ -22,10 +25,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET_HOME="${HOME:-}"
 BACKUP=""
 APPLY=0
-FULL_LIBRARY=0
+FULL_LIBRARY=1
 OLD_HOME=""
 
-usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --backup) [[ $# -ge 2 ]] || { echo "--backup 需要目录" >&2; exit 2; }; BACKUP="$2"; shift 2 ;;
@@ -37,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     --apply) APPLY=1; shift ;;
     --dry-run) APPLY=0; shift ;;
     --full-library) FULL_LIBRARY=1; shift ;;
+    --whitelist-only) FULL_LIBRARY=0; shift ;;
     --old-home) [[ $# -ge 2 ]] || { echo "--old-home 需要目录" >&2; exit 2; }; OLD_HOME="$2"; shift 2 ;;
     --old-home=*) OLD_HOME="${1#*=}"; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -66,6 +70,7 @@ say() { printf '\n==> %s\n' "$*"; }
 HOME_ITEMS=(
   .agents .cc-switch .claude .claude.json .codex .codex-chatgpt-web .config .docker .dsh
   .grok .hindsight .litreview .local .mnemon .npmrc .openviking .ssh
+  .CFUserTextEncoding .cache .npm .swiftpm .zcompdump .zsh_sessions go
   .study_outline_sync.json .win-pilot .zprofile .zsh_history .zshrc .zshenv
   Applications Desktop Documents Downloads Movies Music Pictures Public Zotero
   "115网盘" Audiobookshelf-Import EchoReactorExtension
@@ -227,13 +232,17 @@ for rel in "${HOME_ITEMS[@]}"; do
   fi
 done
 
-say "2/4 恢复 App 配置（~/Library 按需 ${#LIB_ITEMS[@]} 项，不含 Keychains/旧 Docker VM）"
+say "2/4 恢复 App 配置（~/Library 整份合并=${FULL_LIBRARY}，白名单 ${#LIB_ITEMS[@]} 项，不含 Keychains/旧 Docker VM）"
 if [[ $FULL_LIBRARY -eq 1 ]]; then
-  echo "  --full-library: 额外整体合并 ~/Library（排除 Keychains/Caches/Docker 容器）"
+  echo "  ~/Library 整份合并（排除 Keychains/Caches/Docker 容器）——Safari/Messages/Mail/Containers/Group Containers 一并恢复"
   if [[ $APPLY -eq 1 ]]; then
-    rsync -a --checksum --no-specials --exclude='.DS_Store' --exclude='Keychains' --exclude='Caches' \
+    if rsync -a --checksum --no-specials --exclude='.DS_Store' --exclude='Keychains' --exclude='Caches' \
       --exclude='Containers/com.docker.docker' --backup --backup-dir="$RESCUE/Library" \
-      "$BACKUP/Library/" "$TARGET_HOME/Library/"
+      "$BACKUP/Library/" "$TARGET_HOME/Library/" 2>>"$RESCUE/library-warnings.txt"; then
+      :
+    else
+      echo "WARN: 整份 ~/Library 有少量系统保护文件没恢复（见 $RESCUE/library-warnings.txt）；其余已恢复。"
+    fi
   fi
 fi
 for rel in "${LIB_ITEMS[@]}"; do
@@ -289,6 +298,7 @@ if [[ $APPLY -eq 1 ]]; then
   RELINK_ROOTS=(
     .agents .cc-switch .claude .codex .codex-chatgpt-web .config .dsh .grok
     .hindsight .litreview .local .mnemon .openviking .ssh .win-pilot
+    Library
     "Library/Application Support/@deepseek-ai"
     "Library/Application Support/Codex"
     "Library/Application Support/Codex Web GPT"

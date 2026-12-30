@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 全机「文明备份」：把标了不要丢的 AI 状态、个人资料和 App 配置复制到 NAS。
-# 不走 Git（脱敏后的配置已从 machine/ 入库），也不含系统/应用二进制。
+# 全机「文明备份」：把标了不要丢的 AI 状态、个人资料、App 配置和系统级自装件复制到 NAS。
+# 不走 Git（脱敏后的配置已从 machine/ 入库）；含 /Applications、/usr/local、系统 LaunchDaemons。
 # 本备份含未脱敏的登录态/密钥——只能留在 NAS，禁止提交。
 # 用法: bash scripts/backup_civilization.sh [--dry-run] [DEST]
 set -euo pipefail
@@ -53,6 +53,7 @@ HOME_PATHS=(
   "Pictures"
   "Desktop"
   "Downloads"
+  "go"
   ".zshrc"
   ".zprofile"
   ".zsh_history"
@@ -71,10 +72,29 @@ LIB_PATHS=(
   "Library/Application Support/Codex Web GPT"
   "Library/Application Support/Google/Chrome"
 )
+# 系统级自装件：不在 HOME / /Applications，却决定 Tailscale、iSecSP、UURemote、macFUSE 等能否运行。
+# 只备份可读部分；root-only 文件（如 Tailscale 的 700 状态目录）会记入 WARNINGS，不影响其余备份。
+SYS_PATHS=(
+  "/Library/LaunchDaemons"
+  "/Library/LaunchAgents"
+  "/Library/PrivilegedHelperTools"
+  "/Library/Application Support"
+  "/Library/Preferences"
+  "/Library/Tailscale"
+  "/Library/Filesystems/macfuse.fs"
+  "/Library/Extensions"
+  "/Library/Keychains"
+  "/Library/Google"
+  "/usr/local"
+  "/opt"
+  "/Users/Shared"
+  "/etc/hosts"
+  "/etc/pf.conf"
+)
 
 if [[ $DRY -eq 1 ]]; then
   echo "DRY RUN → $DEST"
-  printf '  %s\n' "${HOME_PATHS[@]}" "${LIB_PATHS[@]}"
+  printf '  %s\n' "${HOME_PATHS[@]}" "${LIB_PATHS[@]}" "${SYS_PATHS[@]}"
   exit 0
 fi
 
@@ -132,6 +152,37 @@ if [[ -d "$HOME_DIR/Library" ]]; then
   fi
 fi
 
+# 系统级自装件（LaunchDaemons / PrivilegedHelperTools / /usr/local / macFUSE 等）。
+# 新机没有这些文件时，Tailscale、iSecSP、UURemote、Docker socket helper、CleanMyMac 助手、
+# macFUSE 都不会自启。它们必须用管理员权限恢复，见 install/restore_system.sh。
+if [[ -d /Library || -d /usr/local ]]; then
+  printf '%s\n' "system (LaunchDaemons/LaunchAgents/PrivilegedHelperTools/Application Support custom/usr/local/...)" >> "$MANIFEST"
+  for p in "${SYS_PATHS[@]}"; do
+    if [[ ! -e "$p" && ! -L "$p" ]]; then
+      echo "skip (missing): $p"
+      continue
+    fi
+    rel="${p#/}"
+    dst="$DEST/system/$rel"
+    mkdir -p "$(dirname "$dst")"
+    printf '  %s\n' "$p" >> "$MANIFEST"
+    if [[ -d "$p" && ! -L "$p" ]]; then
+      mkdir -p "$dst"
+      if rsync -a --no-specials --exclude 'com.apple.idleassetsd' "$p/" "$dst/" 2>>"$DEST/WARNINGS.txt"; then
+        echo "  system: $p"
+      else
+        echo "WARN: 系统目录没读全: $p（root-only 部分见 WARNINGS.txt；完整版可用 sudo 重新运行备份）" | tee -a "$DEST/WARNINGS.txt"
+      fi
+    else
+      if rsync -a "$p" "$dst" 2>>"$DEST/WARNINGS.txt"; then
+        echo "  system: $p"
+      else
+        echo "WARN: 系统文件没读全: $p（可能 root-only）" | tee -a "$DEST/WARNINGS.txt"
+      fi
+    fi
+  done
+fi
+
 # Docker 卷单独导出（3.3G；Docker.raw 12G 实占 / 228G 逻辑，不复制）。
 # 换机恢复：docker volume create <name>; docker run --rm -v <name>:/v -v <备份>/docker-volumes:/b:ro alpine:3.20 tar xf /b/<name>.tar -C /v
 if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
@@ -183,16 +234,18 @@ cat > "$DEST/README.txt" <<EOF
 - .cc-switch / .codex-chatgpt-web / Claude-3p / Codex*：各 AI 客户端配置
 - .openviking / .mnemon / .hindsight：AI 记忆
 - Zotero / Documents / Pictures：个人资料
-- 整份 ~/Library（Keychains、Messages、Safari、Containers、Caches 等）与 ~/Applications
+- 整份 ~/Library（Keychains、Messages、Safari、Containers、Caches 等）与 ~/Applications、~/go
 - /Applications 整份（Applications/，ditto；含只能离线迁移的 App）
+- system/：/Library/LaunchDaemons、LaunchAgents、PrivilegedHelperTools、/Library/Application Support（除 Apple 资产）、/Library/Preferences、/Library/Tailscale、/Library/Filesystems/macfuse.fs、/Library/Extensions、/Library/Keychains、/Library/Google、/usr/local、/opt、/Users/Shared、/etc/hosts（系统级自装件；用 sudo 恢复）
 - Docker 镜像 tar（docker-images/mossdock-images.tar + IMAGES.txt）与全部 Docker 卷（docker-volumes/，数量见目录）
 - DS Bot 手机 relay：stacks/dsbot-relay（含 node_modules）与数据卷 mossdock-edge_relay-data
 - Library/LaunchAgents：自启脚本
 
 恢复：新 Mac 挂好 NAS 并 clone 仓库后运行
   bash install/deploy_new_mac.sh --apply
-它按 install/apps.tsv 装 App、恢复 home/ 与 Library/ 白名单、补仓库密钥、
-加载 docker-images 并恢复 Docker 卷，再启动全部服务。详见仓库 AI_START_HERE.md
+它按 install/apps.tsv 装 App、恢复 home/ 与整份 Library（Keychains/Caches 除外）、
+用 sudo 恢复 system/ 里的系统自装件、补仓库密钥、加载 docker-images 并恢复 Docker 卷，
+再启动全部服务。详见仓库 AI_START_HERE.md
 与 docs/DEPLOY_NEW_MACHINE.md；细节矩阵见 docs/RESTORE_MATRIX.md。
 EOF
 

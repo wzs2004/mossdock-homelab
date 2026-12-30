@@ -1,5 +1,7 @@
 # 本机全量盘点 — 这台 Mac 上有什么、换新 Mac 缺什么（2026-12-23）
 
+> **2026-12-31 补注**：系统 `/Library/LaunchDaemons` 复核为 **6 个**（`com.docker.socket`、`com.infosec.isecspdaemon`、`com.macpaw.CleanMyMac5.Agent`、`com.netease.uuremote.daemon`、`com.tailscale.tailscaled.plist`、`io.macfuse.app.launchservice.daemon`）；`LaunchAgents` 2 个（iSecSP、UURemote），`PrivilegedHelperTools` 3 个（其中 `com.docker.socket` 是 root-only `-rwx--x--x`）。它们连同 `/usr/local`、macFUSE、Extensions、Tailscale 支持目录和 hosts 已纳入 12-31 全量备份 `system/`，由 `install/restore_system.sh --apply`（sudo）恢复；**root-only 的 Tailscale plist 与 `com.docker.socket` 读不到，不在备份里**（Tailscale 由 `tailscaled install-system-daemon` 重建，Docker helper 由 Docker Desktop 首启管理员授权重建）。本页其余数字为 12-23 快照。
+
 > **用途**：换新 Mac 的迁移底稿。先看这份，知道哪些能 clone、哪些必须从 NAS/移动盘带走、哪些只能重新登录/授权。
 > **配套**：[machine-snapshot.json](machine-snapshot.json)（全部原始数字）· [DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md) · [BACKUP.md](BACKUP.md) · [CONFIG_BACKUP.md](CONFIG_BACKUP.md) · [RESTORE_MATRIX.md](RESTORE_MATRIX.md)
 > **性质**：只读取证。未改系统设置、未停/改容器、未改其它仓库文件；仅写本文件与 `docs/machine-snapshot.json`。未 commit、未 push。

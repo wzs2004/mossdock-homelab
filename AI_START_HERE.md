@@ -1,13 +1,13 @@
 # AI_START_HERE — 新 Mac 交接与一键部署入口
 
-> 生成 2026-12-23；**更新 2026-12-30**（新增 `memory/` 可读记忆快照与 `restore_memory.sh`；12-27 的全量备份与整软件恢复继续有效）。仓库是唯一事实来源。
+> 生成 2026-12-23；**更新 2026-12-31**（最后一次全量备份 `civilization-20261231-002018` 已含 `system/` 系统级自装件；`~/Library` 改回整份默认恢复（仍排除 Keychains/Caches/旧 Docker 容器），另备 `--whitelist-only`；12-30 的 `memory/` 记忆快照继续有效）。仓库是唯一事实来源。
 > **新 Mac 上把这句话交给 AI**：「读 `~/mossdock-homelab/AI_START_HERE.md`，先按执行卡检查前提，再部署这台 Mac。」
 
 ## 0. 给 AI 的一页执行卡
 
-> **2026-12-24 起支持一条命令自动部署**：前提是 **macOS 用户名 `a997`、Apple 芯片、NAS 已挂载、约 30–40 GiB 可用空间、有网络**。
-> 自动范围：安装 21 个可迁 App、恢复家目录与 `~/Library` 白名单（含 DeepSeek Harness 的 `~/.dsh` 与 ChatGPT/Codex 的 `~/.codex` 整软件状态）、补回仓库的本地密钥/配置与 relay 依赖、恢复 Docker 镜像与全部数据卷（当前 10 个）、部署并巡检。
-> **不能自动的只有**：Keychain、macOS TCC 权限、部分登录/OAuth/Apple 账号与订阅验证，以及 Docker 首次启动时可能的人工条款确认/登录。
+> **2026-12-24 起支持一条命令自动部署**：前提是 **macOS 用户名 `a997`、Apple 芯片、NAS 已挂载、约 70–90 GiB 可用空间、有网络**。
+> 自动范围：安装 21 个可迁 App、恢复家目录与整份 `~/Library`（排除 Keychains、Caches、旧 Docker 容器；含 DeepSeek Harness 的 `~/.dsh` 与 ChatGPT/Codex 的 `~/.codex` 整软件状态）、补回仓库的本地密钥/配置与 relay 依赖、恢复 Docker 镜像与全部数据卷（当前 10 个）、用 `sudo` 恢复系统级自装件（`/Library/LaunchDaemons`、`LaunchAgents`、`PrivilegedHelperTools`、`/usr/local`、macFUSE、Tailscale、hosts）、部署并巡检。
+> **不能自动的只有**：Keychain、macOS TCC 权限、部分登录/OAuth/Apple 账号与订阅验证、Docker 首次启动时可能的人工条款确认/登录，以及系统级自装件恢复后需重启与 Tailscale 重新登录。
 
 ### 0.1 先核对（不满足时不要硬跑）
 
@@ -17,8 +17,8 @@
 | Apple 芯片、原生 arm64 终端 | `uname -m` 应为 `arm64` | 若是 `x86_64` 且在 Rosetta 终端里，改用「终端」原生 arm64 窗口；不是 Apple 芯片则**停下问用户** |
 | 命令行工具齐全 | `xcode-select -p`、`git --version`、`python3 --version` | 先运行 `xcode-select --install`，等安装完成后重跑 |
 | NAS 已挂载 | `ls /Volumes/NAS/Backups/civilization-*` 有备份目录 | 请用户接上并挂载 NAS；不要用空目录硬起服务。备份路径不同可用 `--backup DIR` |
-| 备份完整 | 最新备份含 `home/`、`Library/`、`Applications/`、`docker-images/`、`docker-volumes/` | 缺 `home/` 或 `Library/` 会中止；缺 `Applications/` 只能在线装 5 个；缺 Docker 备份时相关步骤会失败 |
-| 磁盘空间 | `df -h "$HOME"` 可用 ≥ 30 GiB（建议 30–40 GiB） | 先清理或换机；不要为绕过检查擅自关掉 |
+| 备份完整 | 最新备份含 `home/`、`Library/`、`Applications/`、`docker-images/`、`docker-volumes/`、`system/` | 缺 `home/` 或 `Library/` 会中止；缺 `Applications/` 只能在线装 5 个；缺 `system/` 时系统级自装件不会恢复（只警告） |
+| 磁盘空间 | `df -h "$HOME"` 可用 ≥ 70 GiB（建议 70–90 GiB；备份本体 62 GB） | 先清理或换机；不要为绕过检查擅自关掉 |
 | 仓库位置 | `~/mossdock-homelab` | 先 clone |
 
 ### 0.2 执行
@@ -32,6 +32,7 @@ bash install/deploy_new_mac.sh --apply     # 真正部署；会先做 0/6 前置
 ```
 
 - AI 应亲自运行 `--apply`，不要停在 dry-run 让用户手敲；若中途需要用户接受 Docker 条款/登录，再请用户手动完成。
+- `--apply` 在 2/6 会用 `sudo` 请求管理员密码，恢复 `/Library` 与 `/usr/local` 里的系统级自装件；密码只交给系统 `sudo`，不写入日志。不想恢复可加 `--skip-system`（稍后仍可手动补）。
 - **`--dry-run` 不做用户名/芯片/空间/备份检查**，所以 dry-run 成功不代表可以部署；硬检查只在 `--apply` 里。
 - 失败先看终端与日志，再决定重跑；详见 [docs/DEPLOY_NEW_MACHINE.md](docs/DEPLOY_NEW_MACHINE.md) 的「失败与重跑」。日志：`~/Library/Logs/mossdock-deploy-YYYYMMDD-HHMMSS.log`（App 子日志 `~/Library/Logs/mossdock-deploy-install-*.log`）。
 - **用户名不是 `a997` 或不是 Apple 芯片时，明确告诉用户不能硬跑，先问用户怎么处理。**
@@ -52,15 +53,15 @@ python3 scripts/render.py --check
 
 | 阶段 | 动作 | 实际脚本 |
 |---|---|---|
-| 0/6 | 检查用户名 `a997`、`arm64`、Xcode 命令行工具/git/python3、备份 `Library/`、可用空间 ≥ 30 GiB、App 目标目录可写 | [install/deploy_new_mac.sh](install/deploy_new_mac.sh) |
+| 0/6 | 检查用户名 `a997`、`arm64`、Xcode 命令行工具/git/python3、备份 `Library/`、可用空间 ≥ 70 GiB、App 目标目录可写 | [install/deploy_new_mac.sh](install/deploy_new_mac.sh) |
 | 1/6 | 安装 21 个 App：5 个在线优先并在失败时回退备份，16 个从备份拷贝；检查 6 个核心 App（Docker、Clash Verge、Zotero、MarginNote 5、Chrome、ChatGPT） | [install/install_apps.sh](install/install_apps.sh) + [install/apps.tsv](install/apps.tsv) |
-| 2/6 | 从 NAS 备份恢复家目录白名单、`~/Library` 白名单与 13 个仓库密钥/配置文件；被覆盖的原文件进 rescue 备份 | [install/restore_civilization.sh](install/restore_civilization.sh) |
+| 2/6 | 从 NAS 备份恢复家目录、整份 `~/Library`（排除 Keychains/Caches/旧 Docker 容器）、13 个仓库密钥/配置文件与 relay `node_modules`；再用 `sudo` 恢复 `system/` 系统级自装件；被覆盖的原文件进 rescue 备份 | [install/restore_civilization.sh](install/restore_civilization.sh) + [restore_system.sh](install/restore_system.sh) |
 | 3/6 | 生成/渲染配置，安装 `~/.dsh` 全局协议、用户画像与 skills 软链 | [install/bootstrap.sh](install/bootstrap.sh) |
 | 4/6 | 启动 Docker，加载备份镜像 tar（当前 21 个 tag）并恢复全部数据卷（当前 10 个） | [install/restore_docker_volumes.sh](install/restore_docker_volumes.sh) |
 | 5/6 | `NO_BUILD=1` 启动全部服务；不重新构建本地镜像 | [scripts/deploy.sh](scripts/deploy.sh) |
 | 6/6 | 最多 6 次巡检（间隔 5 秒），统计失败项 | [scripts/healthcheck.sh](scripts/healthcheck.sh) |
 
-**最新全量备份（2026-12-27）**：`/Volumes/NAS/Backups/civilization-20261227-204804`，在 12-26 备份上再次刷新到当前（含 12-27 的 `.dsh`/`.codex` 配置与记忆）。含 `Applications/`（25 个目录项）、`docker-images/`（21 个 tag）与全部 `docker-volumes/`（10 个 tar，含 12-25 新增的 relay 数据卷 `mossdock-edge_relay-data`），以及 relay 的 `node_modules`。旧备份 `/Volumes/NAS/Backups/civilization-20261226-220253` 与 `/Volumes/NAS/Backups/civilization-20261223-214731` 保留。备份不进 Git，里面有明文登录态和密钥。
+**最新全量备份（2026-12-31 刷新，62G / MANIFEST 68 项：home 24G、Library 23G、Applications 10G、docker-volumes 3.1G、docker-images 1.4G、system 268M）**：`/Volumes/NAS/Backups/civilization-20261231-002018`，含 `home/`（`.dsh` 模型/供应商/插件/会话、`.codex`、`.mnemon`、`.openviking`、`.hindsight`、`go/` 等）、整份 `Library/`（不拷 `Docker.raw`）、`Applications/`、`docker-images/`（21 个 tag）、`docker-volumes/`（10 个 tar，含 relay 的 `mossdock-edge_relay-data`）、`system/`（LaunchDaemons/LaunchAgents/PrivilegedHelperTools/`/usr/local`/macFUSE/Tailscale 支持目录/hosts）。旧备份 `/Volumes/NAS/Backups/civilization-20261227-204804`、`20261226-220253`、`20261223-214731` 保留。备份不进 Git，里面有明文登录态和密钥。
 
 **记忆快照（2026-12-30 09:30 导出）**：仓库 [memory/](memory/README.md) 有 Mnemon Runtime+Documents 与 DS Bot 记忆共 204 个文本文件（约 1.8 MB、无密钥无会话原文）；NAS 另存原始副本 `/Volumes/NAS/Backups/memory-20261230-093144/`（`mnemon/`、`dsbot-memory/`、`openviking/`、`hindsight/`，未脱敏）。
 
@@ -68,10 +69,10 @@ python3 scripts/render.py --check
 
 ## 2. 仍然需要人工的边界
 
-- **Keychain**：一律不迁移。浏览器 cookie 等若依赖旧钥匙串，恢复后可能仍需重新登录。
+- **Keychain**：不自动覆盖。备份含登录钥匙串，但恢复脚本明确跳过 `~/Library/Keychains`（覆盖可能与系统登录密钥锁死）；依赖旧钥匙串的浏览器 cookie/密码可能需重新登录。
 - **macOS 授权（TCC）**：辅助功能、屏幕录制、全盘访问、UU 的「允许被协助」等必须在本机弹窗点。
 - **账号与登录**：Apple 账号 / App Store 购买与订阅、OAuth、双重验证、部分第三方 App 的首次登录；Docker Desktop 首次启动可能要求接受条款/登录，脚本会等待 90 秒后停下，处理完再重跑即可。
-- **系统级后台服务与驱动**：备份覆盖 HOME、`~/Library`、App 与 Docker 数据，不备份 `/Library/LaunchDaemons`、`/Library/PrivilegedHelperTools`、`/usr/local/iSecSP` 等需要管理员权限的目标。Docker 用户态可直接起服务；UURemote、CleanMyMac、macFUSE 等如需后台服务，首次打开 App 或重装时按系统提示允许；iSecSP 需手动安装备份 `.Trash` 里的 `iSecSPSetup_pku_Mac_2.4.5_31834.pkg`。这些安装包都留在 NAS 备份里。
+- **系统级自装件（需管理员密码）**：2/6 用 `sudo bash install/restore_system.sh --apply --backup "$B"` 从 `$B/system/` 恢复 `/Library/LaunchDaemons`（备份到 5 项）、`/Library/LaunchAgents`（2 项）、`/Library/PrivilegedHelperTools`（备份到 2 项）、`/Library/Application Support/{iSecSP,CodexComputerUseAuthorizationPlugin}`、`/Library/Filesystems/macfuse.fs`、`/Library/Extensions`、`/Library/Tailscale`、`/Library/Google`、`/usr/local`、`/opt`，并只补 `/etc/hosts` 缺失行。Tailscale 的 LaunchDaemon plist 权限 700 不进备份，如缺失会由同一版本 `tailscaled install-system-daemon` 重建。Docker 的 `com.docker.socket` helper 权限 `-rwx--x--x` root-only 也没进备份，Docker Desktop 首次启动会以管理员授权重建 helper（日志文案 “Docker Desktop requires privileged access to apply configuration”）。恢复后需重启/重新登录让 launchd 加载；UURemote/CleanMyMac/macFUSE/iSecSP 的 TCC 授权仍要在新机点允许，Tailscale 需重新登录。
 - 系统自带的 Safari/Utilities 不在 `apps.tsv`（无需安装，也不在 21 个可迁 App 内）。
 - Docker 的旧 VM 磁盘 `Docker.raw` 不迁移；数据由镜像 tar + 数据卷备份恢复（以备份实际卷数为准）。
 
@@ -101,12 +102,13 @@ python3 scripts/render.py --check
 
 3. **恢复数据（要 NAS，挂载路径 `/Volumes/NAS`）**
 
-   数据不在 GitHub。最新全量备份在 `/Volumes/NAS/Backups/civilization-20261227-204804`：`home/`（除 `Library` 外的整份家目录，含 `.dsh`、`.codex`、`.cc-switch`、Zotero 4.4G、Documents 5G 等点开头目录）、`Library/`（整份 `~/Library`，但未拷 `Docker.raw`）与 `docker-volumes/`（10 个卷 tar，含 `relay-data`）；旧备份 `20261226-220253`、`20261223-214731` 仍保留。NAS 上另有 Audiobookshelf（75G）、Immich（16G）与 `/Volumes/NAS/WebDAV/zotero`（121G）。
+   数据不在 GitHub。最新全量备份在 `/Volumes/NAS/Backups/civilization-20261231-002018`：`home/`（含 `.dsh`、`.codex`、`.cc-switch`、Zotero 4.4G、Documents 5G 等点开头目录）、`Library/`（整份 `~/Library`，但未拷 `Docker.raw`；Keychains 在备份里但不自动覆盖）、`Applications/`、`docker-images/`、`docker-volumes/`（10 个卷 tar，含 `relay-data`）与 `system/`（系统级自装件）；旧备份 `20261227-204804`、`20261226-220253`、`20261223-214731` 仍保留。NAS 上另有 Audiobookshelf（75G）、Immich（16G）与 `/Volumes/NAS/WebDAV/zotero`（121G）。
 
    ```bash
-   B=/Volumes/NAS/Backups/civilization-20261227-204804
+   B=/Volumes/NAS/Backups/civilization-20261231-002018
    bash install/restore_civilization.sh --backup "$B"           # 默认 dry-run
    bash install/restore_civilization.sh --backup "$B" --apply
+   sudo bash install/restore_system.sh --apply --backup "$B"   # 系统级自装件（需管理员密码）
    bash install/restore_docker_volumes.sh --dry-run "$B"        # 校验 tar 与卷冲突
    bash install/restore_docker_volumes.sh --force "$B"          # 目标卷被容器占用会拒绝
    ```
@@ -145,15 +147,15 @@ python3 scripts/render.py --check
 
 ## 5. GitHub 一次能不能全好？
 
-**2026-12-24 起：新 Mac 上一条 `--apply` 命令能完成自动迁移的大部分；剩余边界明确且有限。**
+**2026-12-24 起：新 Mac 上一条 `--apply` 命令能完成自动迁移的大部分；2026-12-31 已补齐整份 Library 与系统级自装件，剩余边界明确且有限。**
 
 | GitHub + 一键脚本能自动完成 | 不能自动、必须人工 |
 |---|---|
 | clone 代码、规则、skills、配置模板与工作流目录 | Keychain（脚本明确不覆盖） |
 | 21 个可迁 App 的安装（需要 NAS 备份或对应在线源） | macOS TCC 权限（辅助功能/屏幕录制/全盘访问/UU 等） |
-| `home/`、`Library/` 白名单恢复与 13 个仓库密钥文件 | Apple 账号、App Store 购买/订阅、OAuth/2FA 与部分 App 首次登录 |
+| `home/`、整份 `Library/`（排除 Keychain/Caches/旧 Docker 容器）与 13 个仓库密钥文件 | Apple 账号、App Store 购买/订阅、OAuth/2FA 与部分 App 首次登录 |
 | Docker 镜像 tar（21 个 tag）与全部数据卷（10 个） | 首次启动 Docker Desktop 的条款确认/登录（若弹出） |
-| bootstrap/render、`NO_BUILD=1` 部署与 healthcheck | 系统级 daemon/helper（iSecSP、UURemote、macFUSE、CleanMyMac 等；首次打开或手动安装 pkg） |
+| bootstrap/render、`NO_BUILD=1` 部署与 healthcheck | 系统级自装件已通过 `sudo` 自动恢复（LaunchDaemons/Agents/helper/usr/local/macFUSE/Tailscale）；仍需重启、TCC 授权与 Tailscale 登录 |
 | 记忆文本快照（Mnemon + DS Bot，`memory/`，可单独导入） | 完整聊天原文、OpenViking 遗留队列、Hindsight 云端页面（在 NAS；不进 Git） |
 | 旧 `Docker.raw` 不迁移，改由镜像+卷恢复 | — |
 

@@ -1,15 +1,17 @@
 # 恢复矩阵 — 换新 Mac 什么能自动、什么不能
 
+> **2026-12-31 更新**：最新全量备份 `/Volumes/NAS/Backups/civilization-20261231-002018`（62G / 68 个顶层路径）新增 `system/` 系统级自装件（本机 `/Library/LaunchDaemons` 6 个，备份到 5 个——缺 root-only 700 的 Tailscale plist；`LaunchAgents` 2 个；本机 `PrivilegedHelperTools` 3 个，备份到 2 个——缺 root-only 的 `com.docker.socket`；`/usr/local`、macFUSE、Extensions、Tailscale 空目录、Google、hosts），2/6 通过 `sudo bash install/restore_system.sh --apply --backup "$B"` 恢复，`--skip-system` 可跳过。`restore_civilization.sh` 现在**默认整份合并 `~/Library`**（仅排除 Keychains、Caches、旧 Docker 容器；`--whitelist-only` 退回 12-27 的白名单），因此 Safari/Messages/Mail/Containers/Group Containers 一并恢复。仍需人工的只剩：Keychain、TCC 授权、OAuth/Apple 账号与部分登录、Docker 首次条款、Tailscale 重新登录与重启加载系统级服务。
+>
 > **2026-12-30 更新**：新增可读记忆快照 `memory/`（Mnemon runtime 27 条 + documents 104 篇 + DS Bot memory，204 文件，1.8 MB）与 `install/restore_memory.sh`；原始记忆 12-30 副本在 `/Volumes/NAS/Backups/memory-20261230-093144/`（含 `.openviking`/`.hindsight`）。说明见 [MEMORY_SYSTEM.md](MEMORY_SYSTEM.md)。
 >
-> **2026-12-27 更新**：最新备份 `/Volumes/NAS/Backups/civilization-20261227-204804`（在 12-26 备份上再次刷新到当前）。`~/.dsh/`（`cordis.patch.yml` 模型/provider 配置、22 个插件包、`sessions`、`bot/{memory,ledger}`、`storages` 等）与 `~/.codex/`（`config.toml`、`auth.json`、`memories_1.sqlite`、`plugins`、`skills`、`sessions`）整个目录都在 `home/` 备份内；`restore_civilization.sh` 的 Library 白名单在 12-27 补全 DSH/Codex/Sky 的 HTTPStorages、Group Containers、Application Scripts 与偏好项，并新增 4/4 步重指向备份里的绝对软链。`~/.codex/config.toml` 等文本里的 `/Users/a997/...` 绝对路径不改写——要 100% 原样，新 Mac 短用户名须为 `a997`。上一份：`/Volumes/NAS/Backups/civilization-20261226-220253`。
+> **2026-12-27 更新（历史）**：最新备份 `/Volumes/NAS/Backups/civilization-20261227-204804`（在 12-26 备份上再次刷新到当前）。`~/.dsh/`（`cordis.patch.yml` 模型/provider 配置、22 个插件包、`sessions`、`bot/{memory,ledger}`、`storages` 等）与 `~/.codex/`（`config.toml`、`auth.json`、`memories_1.sqlite`、`plugins`、`skills`、`sessions`）整个目录都在 `home/` 备份内；`restore_civilization.sh` 的 Library 白名单在 12-27 补全 DSH/Codex/Sky 的 HTTPStorages、Group Containers、Application Scripts 与偏好项，并新增 4/4 步重指向备份里的绝对软链。`~/.codex/config.toml` 等文本里的 `/Users/a997/...` 绝对路径不改写——要 100% 原样，新 Mac 短用户名须为 `a997`。上一份：`/Volumes/NAS/Backups/civilization-20261226-220253`。
 >
 > **2026-12-26 更新（历史）**：12-26 备份（12-23 备份增量刷新）：Docker 卷 10 个（新增 `mossdock-edge_relay-data`）、镜像 21 个 tag（新增 `node:24-alpine`）、含 relay `node_modules`；`deploy.sh`/`restore_civilization.sh`/`healthcheck.sh` 已覆盖 relay。下文 12-23 的逐项数字未改，仅作细节参考。
 >
 > **2026-12-24 更新（优先看）**：新 Mac 已支持一键自动部署：先看 [AI_START_HERE.md](../AI_START_HERE.md) 执行卡，再跑
-> `bash install/deploy_new_mac.sh --dry-run` 与 `--apply`（前置：macOS 用户名 `a997`、Apple 芯片、NAS 挂到 `/Volumes/NAS`、约 30–40 GiB 空间；细节与手动回退见 [DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md)）。
-> 脚本自动处理：**App**（21 个可迁项，online 优先、失败回退 `Applications/` 备份）、**数据/配置/密钥**（`home/`、`Library/` 白名单与 13 个仓库密钥文件）、**Docker**（镜像 tar 21 个 tag 与 10 个卷）、bootstrap/render、`NO_BUILD=1` 部署与巡检。
-> 仍需手动的只有：Keychain（脚本明确不碰）、macOS TCC 权限、部分登录/OAuth/Apple 账号与订阅验证，以及 Docker Desktop 首次启动可能的人工条款/登录。
+> `bash install/deploy_new_mac.sh --dry-run` 与 `--apply`（前置：macOS 用户名 `a997`、Apple 芯片、NAS 挂到 `/Volumes/NAS`、约 70 GiB 空间；细节与手动回退见 [DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md)）。
+> 脚本自动处理：**App**（21 个可迁项，online 优先、失败回退 `Applications/` 备份）、**数据/配置/密钥**（`home/`、整份 `Library/`（排除 Keychains/Caches/旧 Docker 容器）与 13 个仓库密钥文件）、**系统级自装件**（`sudo install/restore_system.sh`）、**Docker**（镜像 tar 21 个 tag 与 10 个卷）、bootstrap/render、`NO_BUILD=1` 部署与巡检。
+> 仍需手动的只有：Keychain（脚本明确不碰）、macOS TCC 权限、部分登录/OAuth/Apple 账号与订阅验证、Tailscale 重新登录，以及 Docker Desktop 首次启动可能的人工条款/登录。
 > **本页 12-23 的三层资产表与逐项命令仍是查路径、大小、手动回退的细节参考**；与一键范围不同的“要手动装 App”等旧表述，在已覆盖部分以一键脚本为准。
 >
 > **备份补充（2026-12-24）**：`Applications/` 与 `docker-images/` 已在 12-24 补入同一备份目录

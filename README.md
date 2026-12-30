@@ -4,10 +4,10 @@
 外加配套 Chrome 扩展。
 
 - 换域名：改一处 `site.json`，一条命令重新生成所有配置
-- 换电脑：2026-12-24 起支持一条命令自动部署（前提：用户名 `a997`、Apple 芯片、NAS 已挂载）；步骤与边界见 [新 Mac 部署 runbook](docs/DEPLOY_NEW_MACHINE.md)
+- 换电脑：2026-12-24 起支持一条命令自动部署（前提：用户名 `a997`、Apple 芯片、NAS 已挂载）；2026-12-31 起默认恢复整份 `~/Library` 并用 `sudo` 恢复系统级自装件；步骤与边界见 [新 Mac 部署 runbook](docs/DEPLOY_NEW_MACHINE.md)
 - 给 AI：先读 [AGENTS.md](AGENTS.md)
 - 记忆：Mnemon Runtime/Documents + DS Bot memory 的文本快照在 [memory/](memory/README.md)，新机 `bash install/restore_memory.sh --apply` 可导入；详见 [docs/MEMORY_SYSTEM.md](docs/MEMORY_SYSTEM.md)
-- **换新 Mac / 全机交接：先读 [AI_START_HERE.md](AI_START_HERE.md)** —— 一句话交给 AI（2026-12-24 更新：一条命令自动恢复 App/数据/密钥/卷；Keychain、TCC、部分登录仍手办）：
+- **换新 Mac / 全机交接：先读 [AI_START_HERE.md](AI_START_HERE.md)** —— 一句话交给 AI（2026-12-31 更新：一条命令自动恢复 App/整份 Library/系统级自装件/数据/密钥/卷；Keychain、TCC、部分登录仍手办）：
   「读 ~/mossdock-homelab/AI_START_HERE.md，然后照它部署这台电脑。」
 
 > 2026-12-23 已把旧 Mac 的 AI 聊天史（DSH 493 个会话、Codex 65 个 rollout）挖成总结，
@@ -25,7 +25,7 @@ bash scripts/deploy.sh               # 拉起/更新全部服务
 
 ## 新电脑一键准备
 
-**2026-12-24 起：新 Mac 可一条命令自动部署**（用户名 `a997` + Apple 芯片 + NAS 挂到 `/Volumes/NAS` + 约 30–40 GiB 可用空间）。
+**2026-12-24 起：新 Mac 可一条命令自动部署**（用户名 `a997` + Apple 芯片 + NAS 挂到 `/Volumes/NAS` + 约 70–90 GiB 可用空间）。
 执行卡、失败重跑与边界见 [AI_START_HERE.md](AI_START_HERE.md)，逐阶段说明与参数见 [docs/DEPLOY_NEW_MACHINE.md](docs/DEPLOY_NEW_MACHINE.md)。
 
 ```bash
