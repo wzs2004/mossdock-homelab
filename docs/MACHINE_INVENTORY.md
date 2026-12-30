@@ -422,8 +422,8 @@
 | C15 | ~/.cc-switch | `~/.cc-switch` | 116 MiB | C | 数据库/供应商配置/备份；密钥属 D4 |
 | C16 | Claude-3p 应用数据 | `~/Library/Application Support/Claude-3p` | 293 MiB | C | 含 config/model-catalog 与 Cookies（D4） |
 | C17 | Codex Web GPT 运行态 | `~/.codex-chatgpt-web` | 304 MiB | C | 含登录态；唯一数据未核【推断】 |
-| C18 | 记忆/上下文状态 | `~/.openviking`、`~/.mnemon`、`~/.hindsight` | 51.3 MiB | C | 记忆状态，不在 GitHub |
-| C19 | ~/.dsh（DSH/DS Bot 状态、会话、记忆） | `~/.dsh` | **未测** | C | harness 拒绝扫描；本机唯一状态，不在 GitHub；另见 RESTORE_MATRIX |
+| C18 | 记忆/上下文状态 | `~/.openviking`、`~/.mnemon`、`~/.hindsight` | 51.3 MiB | C | 原始文件在 NAS；可读文本快照（Mnemon runtime+documents、DS Bot memory）已入 GitHub `memory/`（12-30） |
+| C19 | ~/.dsh（DSH/DS Bot 状态、会话、记忆） | `~/.dsh` | **未测** | C | harness 拒绝扫描；原始状态在 NAS 全量备份，其中 `bot/memory` 文本快照已入 `memory/dsbot/`；另见 RESTORE_MATRIX |
 | C20 | NAS Audiobookshelf | `/Volumes/NAS/Apps/Audiobookshelf` | 74.95 GiB | C | NAS 唯一书库+配置/元数据（含旧盘残留） |
 | C21 | NAS Immich | `/Volumes/NAS/Apps/Immich` | 15.82 GiB | C | NAS 唯一照片/视频库+pg 备份 |
 | C22 | NAS WebDAV | `/Volumes/NAS/WebDAV` | 120.92 GiB | C | NAS 唯一媒体/学习库 |

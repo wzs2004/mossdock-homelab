@@ -56,6 +56,7 @@ bash install/deploy_new_mac.sh --apply     # 真正部署
 - 从备份里的旧仓库（`$BACKUP/home/Documents/Codex/mossdock-homelab`）补回 **13 个被 gitignore 的密钥/配置文件**到当前仓库：`site.local.json`；`stacks/` 下 audiobookshelf、econaudio、edge、immich、lr-bridge、meta-bridge、pansou、transcription-manager、webdav 的 `.env`；`stacks/lr-bridge/config.json`；`stacks/edge/cloudflared/tunnel-credentials.json`；`stacks/edge/ipv6/dns-auth.json`。备份没有的文件跳过；写回后密钥文件 chmod 600，敏感 home 目录 chmod 700。
 - 默认 dry-run；只有 `--apply` 写入。若手动执行并想覆盖更多 Library，可加 `--full-library`。
 - **绝对软链重指向（4/4 步）**：恢复后扫描 `.dsh`/`.agents`/`.codex` 等目录与 `Application Support/@deepseek-ai`、`Codex`、`Codex Web GPT`、`OpenAI`、`com.openai.codex`，把指向旧 HOME 的绝对软链改到当前 `$HOME`，把旧仓库路径改到当前 `$ROOT`。旧 HOME 默认读 `$BACKUP/README.txt` 的 `源用户:` 行，可用 `--old-home DIR` 覆盖。
+- **记忆文本快照（2026-12-30）**：全量 2/6 已恢复 `.mnemon`、`.openviking`、`.hindsight`、`.dsh`（含 `bot/memory`）。若只导入记忆（不碰其他状态），新机可直接 `bash install/restore_memory.sh --dry-run` → `--apply`；详见 [MEMORY_SYSTEM.md](MEMORY_SYSTEM.md)。
 
 ### 3/6 `install/bootstrap.sh`
 

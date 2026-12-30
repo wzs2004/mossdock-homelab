@@ -148,6 +148,13 @@
 - 产出：可复现的命令、输出或可核对文件，而不只是口头保证。
 - 坑与边界：非零退出码不等于失败、零退出也不等于生效；拿不到就报“未核实”；每次新坑回写 skill 或 profile-log。
 
+**S16 memory-snapshot**
+
+- 何时用：要备份/迁移 Mnemon 与 DS Bot 记忆，或在新电脑导入记忆快照。
+- 做法：`bash scripts/export_memory_snapshot.sh` 导出到仓库 `memory/`（runtime+documents+dsbot，带 manifest）；新机 `bash install/restore_memory.sh --dry-run` → `--apply`，覆盖前 rescue 到 `~/Library/Application Support/mossdock-deploy-backups/memory-restore-*`。原始文件另有 NAS `memory-YYYYMMDD-HHMMSS/`。
+- 产出：`memory/manifest.json` + 204 个文本文件；临时 HOME 实测三组件 `diff -rq` 全等。
+- 坑与边界：OpenViking/Hindsight/会话原文不进公开库；仓库是公开的，只放已扫描无密钥的工作记忆文本；DSH 正在运行时先退出再导入；`a997` 用户名等整软件边界见 [MEMORY_SYSTEM.md](MEMORY_SYSTEM.md)。
+
 **E01 hindsight-coding-agent（仓外 skill）**
 
 - 何时用：需要查项目历史决策、代码约定，或用户说“记到 Hindsight”、记忆缺失/坏了。

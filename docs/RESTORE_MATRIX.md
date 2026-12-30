@@ -1,12 +1,14 @@
 # 恢复矩阵 — 换新 Mac 什么能自动、什么不能
 
+> **2026-12-30 更新**：新增可读记忆快照 `memory/`（Mnemon runtime 27 条 + documents 104 篇 + DS Bot memory，204 文件，1.8 MB）与 `install/restore_memory.sh`；原始记忆 12-30 副本在 `/Volumes/NAS/Backups/memory-20261230-093144/`（含 `.openviking`/`.hindsight`）。说明见 [MEMORY_SYSTEM.md](MEMORY_SYSTEM.md)。
+>
 > **2026-12-27 更新**：最新备份 `/Volumes/NAS/Backups/civilization-20261227-204804`（在 12-26 备份上再次刷新到当前）。`~/.dsh/`（`cordis.patch.yml` 模型/provider 配置、22 个插件包、`sessions`、`bot/{memory,ledger}`、`storages` 等）与 `~/.codex/`（`config.toml`、`auth.json`、`memories_1.sqlite`、`plugins`、`skills`、`sessions`）整个目录都在 `home/` 备份内；`restore_civilization.sh` 的 Library 白名单在 12-27 补全 DSH/Codex/Sky 的 HTTPStorages、Group Containers、Application Scripts 与偏好项，并新增 4/4 步重指向备份里的绝对软链。`~/.codex/config.toml` 等文本里的 `/Users/a997/...` 绝对路径不改写——要 100% 原样，新 Mac 短用户名须为 `a997`。上一份：`/Volumes/NAS/Backups/civilization-20261226-220253`。
 >
 > **2026-12-26 更新（历史）**：12-26 备份（12-23 备份增量刷新）：Docker 卷 10 个（新增 `mossdock-edge_relay-data`）、镜像 21 个 tag（新增 `node:24-alpine`）、含 relay `node_modules`；`deploy.sh`/`restore_civilization.sh`/`healthcheck.sh` 已覆盖 relay。下文 12-23 的逐项数字未改，仅作细节参考。
 >
 > **2026-12-24 更新（优先看）**：新 Mac 已支持一键自动部署：先看 [AI_START_HERE.md](../AI_START_HERE.md) 执行卡，再跑
 > `bash install/deploy_new_mac.sh --dry-run` 与 `--apply`（前置：macOS 用户名 `a997`、Apple 芯片、NAS 挂到 `/Volumes/NAS`、约 30–40 GiB 空间；细节与手动回退见 [DEPLOY_NEW_MACHINE.md](DEPLOY_NEW_MACHINE.md)）。
-> 脚本自动处理：**App**（21 个可迁项，online 优先、失败回退 `Applications/` 备份）、**数据/配置/密钥**（`home/`、`Library/` 白名单与 13 个仓库密钥文件）、**Docker**（镜像 tar 20 个 tag 与 9 个卷）、bootstrap/render、`NO_BUILD=1` 部署与巡检。
+> 脚本自动处理：**App**（21 个可迁项，online 优先、失败回退 `Applications/` 备份）、**数据/配置/密钥**（`home/`、`Library/` 白名单与 13 个仓库密钥文件）、**Docker**（镜像 tar 21 个 tag 与 10 个卷）、bootstrap/render、`NO_BUILD=1` 部署与巡检。
 > 仍需手动的只有：Keychain（脚本明确不碰）、macOS TCC 权限、部分登录/OAuth/Apple 账号与订阅验证，以及 Docker Desktop 首次启动可能的人工条款/登录。
 > **本页 12-23 的三层资产表与逐项命令仍是查路径、大小、手动回退的细节参考**；与一键范围不同的“要手动装 App”等旧表述，在已覆盖部分以一键脚本为准。
 >
@@ -23,6 +25,7 @@
 | 层 | 在哪 | 新机怎么恢复 | 自动化 |
 |---|---|---|---|
 | 规则/技能/脚本/配置模板/全部总结 | GitHub `wzs2004/mossdock-homelab` | `git clone` + `bash install/bootstrap.sh` | ✅ 全自动 |
+| 记忆文本快照（Mnemon runtime+documents、DS Bot memory） | 仓库 `memory/`（2026-12-30） | `bash install/restore_memory.sh --apply` | ✅ 文本记忆（完整状态仍靠 NAS） |
 | 旧机的脱敏配置结构（DSH/Codex/CC Switch/shell/LaunchAgents） | 仓库 `machine/` + `docs/CONFIG_BACKUP.md` | `bash install/restore_machine_config.sh --apply` | ✅ 大部分，密钥手填 |
 | AI 原文、个人资料、浏览器、配置副本 | `/Volumes/NAS/Backups/civilization-20261223-214731/` | `rsync` 拷回 + 改权限 | ⚠️ 命令可跑，需挂盘 |
 | 媒体库/服务数据库 | `/Volumes/NAS/Apps/...`、`/Volumes/NAS/WebDAV/zotero` | 挂回同一路径 → `bash scripts/deploy.sh` | ⚠️ 需先挂盘 |
@@ -31,6 +34,7 @@
 ## 1. GitHub 里有什么（能直接 clone 的）
 
 ```
+memory/            记忆文本快照（2026-12-30：Mnemon runtime+documents + DS Bot memory）
 agent/             AGENTS.md、USER-PROFILE.md、profile-log.md、skills（15 个）
 docs/              部署/恢复/机器盘点/配置备份/AI 聊天史总结/工作流目录
 machine/           本机配置的脱敏 YAML/plist/env（见 docs/CONFIG_BACKUP.md）
@@ -50,6 +54,7 @@ python3 scripts/render.py --check
 ```
 
 → 规则、技能、脚本、脱敏配置、工作流目录就位（**不含**数据和密钥）。
+> 2026-12-30 起 `memory/` 提供可读文本记忆快照，新机可 `bash install/restore_memory.sh --apply` 导入；见 [MEMORY_SYSTEM.md](MEMORY_SYSTEM.md)。
 
 ## 2. NAS 上的「文明备份」2026-12-23
 

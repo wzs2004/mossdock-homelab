@@ -1,0 +1,2286 @@
+{
+  "version": 1,
+  "documents": [
+    {
+      "id": "2425d2f7-5162-420d-89d0-b5f96cf57b7b",
+      "title": "Winnower batch1 筛片结果与筛选口径（ECM 刚度 × 细胞衰老，1783 条）",
+      "description": "Winnower batch1（1783 条）摘要级筛选的判定分布、E1–E6 规则定义、7 条纳入清单、29 条边界与三处待 Chief 裁决口径。",
+      "status": "active",
+      "filename": "winnower-batch1-ecm-1783-2425d2f7.md",
+      "relativePath": "documents/active/winnower-batch1-ecm-1783-2425d2f7.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Winnower_batch1_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/overrides.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-8df8ce24-9a05-4748-be95-4b076e03b01f"
+      ],
+      "createdAt": "2026-12-09T10:25:04.408Z",
+      "updatedAt": "2026-12-09T10:25:04.408Z",
+      "lastAccessedAt": "2026-12-09T13:51:21.392Z",
+      "revision": 1,
+      "contentHash": "39b9194b9b6249d8ccb44f4a197513ec16b51fd8d01a1a0d5eb0cc15b8cc2933",
+      "sizeBytes": 4657,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "2ccd798e-4b06-4167-8bc3-8806266f2066",
+      "title": "WoS 全量分批导出与命中/导出/去重审计流程（ECM 刚度 × 衰老 SR，2026-12-09）",
+      "description": "Web of Science 六条检索式的全量导出操作方法（CDP + fromRange 1000/批）、三层计数口径 hits/exported/fetched、WoS 侧 ~0.1% 固有无解缺口证据，以及 2026-12-09 各检索式实测量。",
+      "status": "active",
+      "filename": "wos-ecm-sr-2026-12-09-2ccd798e.md",
+      "relativePath": "documents/active/wos-ecm-sr-2026-12-09-2ccd798e.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/WoS导出修复对照_20261209.md",
+        "zotero-ecm-senescence/sr-2026-12/counts2_wos.json",
+        "zotero-ecm-senescence/sr-2026-12/wos_redo.log",
+        "zotero-ecm-senescence/sr-2026-12/parse_wos.py",
+        "zotero-ecm-senescence/sr-2026-12/wos_full_export.js"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-b6e71ac0-7999-4219-8f7b-7b7d8253b3a3"
+      ],
+      "createdAt": "2026-12-09T10:34:26.627Z",
+      "updatedAt": "2026-12-09T10:34:26.627Z",
+      "lastAccessedAt": "2026-12-12T09:10:00.956Z",
+      "revision": 1,
+      "contentHash": "53ddccfe6c7a8308c595955a670e3c0d3c1547577067a292b7633c9aaf34df1e",
+      "sizeBytes": 5014,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "767752fd-5d05-4139-a6dd-02dd3699f056",
+      "title": "跨片筛选口径审查：Sifter vs Winnower batch1 可比性诊断与 R1–R3 判据（ECM 刚度 × 细胞衰老）",
+      "description": "Sifter 与 Winnower batch1 筛片的跨片口径审查：可比性诊断（DOI 交集 0、摘要覆盖率假门槛、E6 分桶漂移）、纳入硬伤清单、两处真分歧、R1–R3 可执行判据、修正后合并基线 13 篇与方法论复用要点。",
+      "status": "active",
+      "filename": "sifter-vs-winnower-batch1-r1-r3-ecm-767752fd.md",
+      "relativePath": "documents/active/sifter-vs-winnower-batch1-r1-r3-ecm-767752fd.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/口径审查报告.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Sifter_batch1_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Winnower_batch1_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Sifter_batch1.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Winnower_batch1.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-973dbea1-960d-478a-be99-f4ce9e6d7e50"
+      ],
+      "createdAt": "2026-12-09T10:43:57.943Z",
+      "updatedAt": "2026-12-09T10:43:57.943Z",
+      "lastAccessedAt": "2026-12-12T05:57:05.712Z",
+      "revision": 1,
+      "contentHash": "ed95827ddb352e9af72a270109ca68f881073d227a42e4997ef3c7622ba8ab99",
+      "sizeBytes": 7790,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "5a4bdc8f-9e6a-452a-870e-f9ce26f20f87",
+      "title": "Sifter 分片 4 筛片结果与口径增补（ECM 刚度 × 细胞衰老，1040 条）",
+      "description": "Sifter 分片 4（1040 条）摘要级筛选结果、9 条边界、阴性结果与三类假阳性陷阱新口径，及 Sifter_batch1 按 Culler 口径回改后的计数与工作目录约定。",
+      "status": "active",
+      "filename": "sifter-4-ecm-1040-5a4bdc8f.md",
+      "relativePath": "documents/active/sifter-4-ecm-1040-5a4bdc8f.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/split_4_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Sifter_batch1_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/split_4.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/sifter"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-514d5a9d-8666-411f-8bdb-9f8554ff4ee6"
+      ],
+      "createdAt": "2026-12-09T10:44:04.737Z",
+      "updatedAt": "2026-12-09T10:44:04.737Z",
+      "lastAccessedAt": "2026-12-10T10:16:17.960Z",
+      "revision": 1,
+      "contentHash": "1b364f95439a75f87886f7ee801245bd358814972fa5acae1dc706ad8d8247d6",
+      "sizeBytes": 5765,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "35c13b2f-2c0c-4391-9128-d8714df4d49b",
+      "title": "Culler 分片 2 筛片结果与跨片合并三坑（ECM 刚度 × 细胞衰老，1040 条）",
+      "description": "split_2（1040 条）摘要级筛选：纳入 7/排除 791/需全文 242、E 规则分布、5 篇去重纳入与证据，以及合并前必须统一的三个坑（同篇异判、跨文件 DOI 重叠、水凝胶是否算 I1' 的硬线建议）。",
+      "status": "active",
+      "filename": "culler-2-ecm-1040-35c13b2f.md",
+      "relativePath": "documents/active/culler-2-ecm-1040-35c13b2f.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Culler_split_2_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Culler_交接与合并注意_20261209.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/culler_rules.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/split_2.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-8773fd66-b6ed-4bfc-bbd9-f060bf857ebc"
+      ],
+      "createdAt": "2026-12-09T10:45:30.907Z",
+      "updatedAt": "2026-12-09T10:45:30.907Z",
+      "lastAccessedAt": "2026-12-12T10:04:33.445Z",
+      "revision": 1,
+      "contentHash": "988cc3d06e24508b23f0b153625d014de8132ac62265d04e59e037c4ff469a62",
+      "sizeBytes": 4874,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "38b11d88-0b4f-4ee4-b599-709679af4ba2",
+      "title": "Gleaner split_3 / split_4 筛片结果与同篇异判实证（ECM 刚度 × 细胞衰老）",
+      "description": "Gleaner 代理对 split_3（纳入 8/排除 853/需全文 179）与 split_4（纳入 1/排除 820/需全文 219）的摘要级筛选：9 条纳入清单与规则、split_4 的 E1 主导与老年代特征、s4-#192 与 Sifter 阴性结果口径的同篇异判实证，以及交 Chief 裁决的「设了刚度分组但衰老无变化」处置口径。",
+      "status": "active",
+      "filename": "gleaner-split-3-split-4-ecm-38b11d88.md",
+      "relativePath": "documents/active/gleaner-split-3-split-4-ecm-38b11d88.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Gleaner_split_3_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Gleaner_split_4_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/split_3.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/split_4.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work3/overrides3.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work3/overrides4.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work3/build3.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work3/build_shard.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work3/shard_pass1.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work3/s4x_pool.txt"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-ddf24739-1e03-42c7-abf5-0d7b520bc6c4"
+      ],
+      "createdAt": "2026-12-09T10:46:36.166Z",
+      "updatedAt": "2026-12-09T10:46:36.166Z",
+      "lastAccessedAt": "2026-12-23T14:21:49.033Z",
+      "revision": 1,
+      "contentHash": "ab85e1a084636897407f8ea71a70e3752fc79ea7d68defc56162ca7a2332980b",
+      "sizeBytes": 7414,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "79322cf5-b032-4adc-b0a1-bf64d91928d4",
+      "title": "全文抽取第一批（20/40）：OA 取全文路线、缺全文归因与 I1' 口径实证（ECM 刚度 × 衰老 SR）",
+      "description": "前 40 条筛选命中条的全文获取与六段抽取实测：Zotero 无附件、Europe PMC XML / PMC HTML / 出版社 OA PDF 路线与各出版社失败码、20 条抽成表结构与刚度绝对值分布，以及「仅 018 真正符合刚度作自变量」的证据判定与 I1' 口径过松的结论。",
+      "status": "active",
+      "filename": "20-40-oa-i1-ecm-sr-79322cf5.md",
+      "relativePath": "documents/active/20-40-oa-i1-ecm-sr-79322cf5.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/全文抽取_第一批.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-677a2791-f425-4360-8726-59763404c87a"
+      ],
+      "createdAt": "2026-12-09T11:01:38.616Z",
+      "updatedAt": "2026-12-09T11:01:38.616Z",
+      "lastAccessedAt": "2026-12-12T09:08:51.016Z",
+      "revision": 1,
+      "contentHash": "5bfbee0910c4bf0ae7957eed6b17a68740ea4e2e6f5952d87e9adc93d755db13",
+      "sizeBytes": 6858,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "1f994989-dfab-4979-a266-3d885b750118",
+      "title": "ECM 刚度×衰老 SR：全文验证推翻摘要级纳入（第一批 20 篇判定、衰老读数分级与裁决原则）",
+      "description": "183/189 篇纳入清单的全文正文验证结论：摘要级 I1′ 判据误纳率约 95%，衰老读数强/弱/不算三级判据，「摘要与正文冲突以正文为准」裁决原则，以及检索补全与 PRISMA 口径对齐的最终数字。",
+      "status": "active",
+      "filename": "ecm-sr-20-1f994989.md",
+      "relativePath": "documents/active/ecm-sr-20-1f994989.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/总览_20261209.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/PRISMA与方法学_20261209修订.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文抽取_第一批_带判定.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/最终纳入清单_20261209.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/检索完整性核对_20261209.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-0c407f4a-3f26-485c-bc5e-e16a73d5a5ce"
+      ],
+      "createdAt": "2026-12-09T11:12:14.291Z",
+      "updatedAt": "2026-12-09T11:12:14.291Z",
+      "lastAccessedAt": "2026-12-12T09:27:42.114Z",
+      "revision": 1,
+      "contentHash": "2ffca303dc568eab0d527177cf45e9c14dba0e179383233d6ded971bd036244e",
+      "sizeBytes": 8506,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "5dc8c2e7-c26c-453c-abf2-cc1932f89689",
+      "title": "ECM 刚度×衰老 SR：179→8 篇摘要严筛漏斗、核心候选清单与 PubMed DOI 取错根因",
+      "description": "179 篇经摘要级严规则二次筛收紧到 13→8 篇核心候选的原因分布、核心清单、与全文验证集零重叠的结构发现，以及 PubMed XML `.//ArticleIdList` 取到参考文献 DOI 的系统性根因与 13477 PMID 重取处置。",
+      "status": "active",
+      "filename": "ecm-sr-179-8-pubmed-doi-5dc8c2e7.md",
+      "relativePath": "documents/active/ecm-sr-179-8-pubmed-doi-5dc8c2e7.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/待全文验证_严格筛选后.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/核心候选13篇_明细.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/口径裁决_20261209.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/PRISMA与方法学_20261209修订.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文抽取_第一批_带判定.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-aed19ae8-3b71-4c80-afb2-29cb83699847"
+      ],
+      "createdAt": "2026-12-09T11:23:46.712Z",
+      "updatedAt": "2026-12-09T11:23:46.712Z",
+      "lastAccessedAt": "2026-12-27T02:06:22.380Z",
+      "revision": 1,
+      "contentHash": "2dc87504821a785a27419fb5d5e4da8f10311d2f70702050b6132bf162f95c8a",
+      "sizeBytes": 6570,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "db1a2c64-84a8-4eb4-a90e-4b847e1e960d",
+      "title": "PubMed DOI 错挂的定量取证与非破坏性修复（ECM 刚度×衰老 SR，merged3 → merged3_v2）",
+      "description": "PubMed 抓取脚本 `.//ArticleIdList` 扫进参考文献导致 4757/15156 条 DOI 错挂的定量影响、修复实现（限定 PubmedData 路径 + raw2_fixed + merge_v2_doifix）、修复前后验证数字（3327→11 冲突、179→180 保留），以及期刊字段被排除为问题源的 200 条抽查拆解与 API 限流/耗时实测。",
+      "status": "active",
+      "filename": "pubmed-doi-ecm-sr-merged3-merged3-v2-db1a2c64.md",
+      "relativePath": "documents/active/pubmed-doi-ecm-sr-merged3-merged3-v2-db1a2c64.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/元数据错配核查_20261209.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/merged3_v2.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/prisma_flow_v2.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/pm_authoritative.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/pm_doi_fix_list.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/harvest2.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-ae5f9f3e-2bf0-4c15-a4ad-4c94863c9d2d"
+      ],
+      "createdAt": "2026-12-09T11:38:08.603Z",
+      "updatedAt": "2026-12-09T11:38:08.603Z",
+      "lastAccessedAt": "2026-12-09T14:31:38.514Z",
+      "revision": 1,
+      "contentHash": "830d65f021b55593ff7c77296b46349783994354fc1c6173b510d175a05441cd",
+      "sizeBytes": 7099,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "a710129f-29ec-478b-8c8e-fd68f5a4b68c",
+      "title": "核心 9 篇正文验证判定表（ECM 刚度×衰老 SR：符合 5 / 未证实 3 / 不符合 1）与引用措辞约束",
+      "description": "核心 9 篇候选逐篇正文/摘要验证结论：每篇刚度分组数值、衰老读数强度、判定档位、引用时必须遵守的方向性措辞（dox 只调 SASP、MSC 部分阴性、integrin α1 窗口效应），以及两篇因闭源/反爬未能取全文的处置与交付文件路径。",
+      "status": "active",
+      "filename": "9-ecm-sr-5-3-1-a710129f.md",
+      "relativePath": "documents/active/9-ecm-sr-5-3-1-a710129f.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/核心9篇_正文验证.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/build_core9.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/核心候选13篇_明细.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文抽取_第一批_带判定.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-b4627cbb-857f-472a-b08d-5279a941ef0a"
+      ],
+      "createdAt": "2026-12-09T11:48:45.819Z",
+      "updatedAt": "2026-12-09T11:48:45.819Z",
+      "lastAccessedAt": "2026-12-12T09:08:51.016Z",
+      "revision": 1,
+      "contentHash": "4b67a753bd75217417a7896248f860a4874cfdbfe1ffd84e03bc304d7c0098b3",
+      "sizeBytes": 6607,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "b56fe879-7462-40e0-b48a-b5a48b2bde62",
+      "title": "90 篇摘要中文翻译交付（ECM 刚度×衰老 SR：摘要 1200 字符截断回捞、26 条含刚度数值、4 条阴性结果、#67/#68 重复）",
+      "description": "Scribe 90 条待翻译摘要的翻译交付统计与数据溯源：待翻译文件摘要被截在 1200 字符、按 DOI 从 merged3_v2 回捞完整摘要 82+4 条、26 条含具体刚度数值、4 条阴性结果清单、#67 与 #68 同篇重复、写作口径与交付文件路径。",
+      "status": "active",
+      "filename": "90-ecm-sr-1200-26-4-67-68-b56fe879.md",
+      "relativePath": "documents/active/90-ecm-sr-1200-26-4-67-68-b56fe879.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/translate/Scribe_待翻译.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/translate/Scribe_翻译结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/translate/work/Scribe/统计说明.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/translate/work/Scribe/90_补全摘要.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/merged3_v2.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-d6ea281f-94c5-4eba-a3fa-bf287bad9d14"
+      ],
+      "createdAt": "2026-12-09T11:57:25.950Z",
+      "updatedAt": "2026-12-09T11:57:25.950Z",
+      "lastAccessedAt": "2026-12-10T03:56:12.724Z",
+      "revision": 1,
+      "contentHash": "792771d7efa09f55485def820810465b695bbe2499e18f8869a6daac4d817d90",
+      "sizeBytes": 4976,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "2e31b348-15f7-4dff-a8e4-28e3fa74a81e",
+      "title": "三份交付合拢：82 检索式 / 35374 全量筛选 / 177 篇纳入（ECM 刚度 × 细胞衰老，sr-2026-12）",
+      "description": "sr-2026-12 终期合拢阶段的产出结构、条数口径三套数字的来由、翻译与字段补全流程、Miner 9 篇正文验证结果、缩写误命中清单与两条待裁决项。",
+      "status": "active",
+      "filename": "82-35374-177-ecm-sr-2026-12-2e31b348.md",
+      "relativePath": "documents/active/82-35374-177-ecm-sr-2026-12-2e31b348.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/交付1_检索与文献清单.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付2_文献筛选记录_全量.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/核心9篇_正文验证.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/核心候选13篇_明细.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/translate/Scribe_翻译结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/translate/Scout_翻译结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/合并稿_v3/merged3_v2.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-bb3ea120-b819-4fb7-abd4-ea10a25b62eb"
+      ],
+      "createdAt": "2026-12-09T12:04:47.472Z",
+      "updatedAt": "2026-12-09T12:04:47.472Z",
+      "lastAccessedAt": "2026-12-27T01:55:03.353Z",
+      "revision": 1,
+      "contentHash": "6c720c98ce046b37270c429f4aeae1bdde5e9e3c3e484010b3c08b8b0c2fee3f",
+      "sizeBytes": 6534,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "0f974aaf-04c3-4c1c-b1eb-9e5692d68870",
+      "title": "本机 DSH 插件市场 404 根因与 macOS TCC 权限核验（UU远程案例）",
+      "description": "0.2.2-rc.3 宿主下插件市场 Discover 404 / 提示手动添加索引源的两条根因与修复步骤、验证清单、launchctl submit 陷阱；以及 macOS 15 TCC 授权核验方法（csreq 提取比对、系统库只读、UU远程 uuyc-cli 被控开关）。",
+      "status": "active",
+      "filename": "dsh-404-macos-tcc-uu-0f974aaf.md",
+      "relativePath": "documents/active/dsh-404-macos-tcc-uu-0f974aaf.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-0deb3599-8ed4-4c08-bfaf-a41c91b94b93"
+      ],
+      "createdAt": "2026-12-09T13:15:59.433Z",
+      "updatedAt": "2026-12-09T13:15:59.433Z",
+      "lastAccessedAt": "2026-12-25T08:48:04.815Z",
+      "revision": 1,
+      "contentHash": "886bbddd62bb8deb551535d33a6cbc65090cc8fedc7594f229b487da6c4bc242",
+      "sizeBytes": 5575,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "94f09a84-db7a-4cc8-a36a-d1ad7558c456",
+      "title": "Sifter 486 条带数值重筛：新判据（刚度类型＋数值＋衰老读数）实测收益与边界裁决（ECM×衰老）",
+      "description": "Sifter 486 条按「刚度类型＋数值＋衰老读数」加严判据重筛：纳入1/排除485、排除原因分布、12条带模量单位的关键实测、5条边界裁决与待用户决定的两问。",
+      "status": "active",
+      "filename": "sifter-486-ecm-94f09a84.md",
+      "relativePath": "documents/active/sifter-486-ecm-94f09a84.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/rescreen/Sifter_重筛结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/Sifter_batch1_结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/sifter/rc2.txt"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-89f03af7-7e2a-4c8b-b81e-b8d41dc5712e"
+      ],
+      "createdAt": "2026-12-09T13:17:56.144Z",
+      "updatedAt": "2026-12-09T13:17:56.144Z",
+      "lastAccessedAt": "2026-12-12T05:57:05.712Z",
+      "revision": 1,
+      "contentHash": "794a7a699bad77b67cc27c5b0edd654472ca9aed4d6cdcca31bef0fbf38a744d",
+      "sizeBytes": 6135,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "51d1b93b-80ec-4174-bb63-7a0f1d49edcc",
+      "title": "Gleaner 486 条 E4 候选重筛：新判据下 0 纳入，以及「0 有全文兜底」的证据链（ECM 刚度 × 细胞衰老）",
+      "description": "Gleaner 对 486 条原判 E4（无衰老读数）候选按「说清刚度类型＋给数值＋与衰老有关」新判据重筛：纳入 0/排除 486，R1–R7 排除分布、299 条按 DOI 回捞的完整摘要重扫仍 0 次衰老词、7 条边界待 Chief 裁决、36 条建议取全文。",
+      "status": "active",
+      "filename": "gleaner-486-e4-0-0-ecm-51d1b93b.md",
+      "relativePath": "documents/active/gleaner-486-e4-0-0-ecm-51d1b93b.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/rescreen/Gleaner_重筛结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/gleaner/titles_1.txt",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/gleaner/zh_1.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-aa182234-6e45-48b7-83af-e1f322c399a1"
+      ],
+      "createdAt": "2026-12-09T13:19:49.246Z",
+      "updatedAt": "2026-12-09T13:19:49.246Z",
+      "lastAccessedAt": "2026-12-12T06:02:44.409Z",
+      "revision": 1,
+      "contentHash": "22885bd7159bc21408ddf658f2ec066ec661fffc2ec4bc77940b8a7be8cceb16",
+      "sizeBytes": 6223,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "9a7e6f25-69bf-442b-9b03-da72198e0305",
+      "title": "多 Bot 团队架构与 Zotero 写入路径（研究组 / 学习组 / 生活组）",
+      "description": "",
+      "status": "active",
+      "filename": "bot-zotero-9a7e6f25.md",
+      "relativePath": "documents/active/bot-zotero-9a7e6f25.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-6a226e53-9a2d-4a66-81e4-305a4e4166d5"
+      ],
+      "createdAt": "2026-12-09T13:45:16.770Z",
+      "updatedAt": "2026-12-09T13:45:16.770Z",
+      "lastAccessedAt": "2026-12-23T13:47:49.511Z",
+      "revision": 1,
+      "contentHash": "9eb4683f40e3c26187565da4c71b7f37d5778d27cd41d83d471bf2b37b39256b",
+      "sizeBytes": 4891,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "d14f0b74-2678-4049-a793-f8704d8bf64f",
+      "title": "放宽判据重筛 1944 条（纳入 11 篇）与因果方向裁决：ECM 刚度 × 细胞衰老 sr-2026-12",
+      "description": "sr-2026-12 第二轮重筛：四片各 486 条、合计纳入 11 篇；「摘要不写模量数值」的负结论、刚度→衰老 / 衰老→刚度 方向分类规则与误判纠正、407 条动脉僵硬度应作结局指标排除的建议、A/B/C 三分类交付表结构与来源/检索式两列的溯源口径与两个匹配坑。",
+      "status": "active",
+      "filename": "1944-11-ecm-sr-2026-12-d14f0b74.md",
+      "relativePath": "documents/active/1944-11-ecm-sr-2026-12-d14f0b74.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/rescreen/Sifter_重筛结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/rescreen/Gleaner_重筛结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/rescreen/Culler_重筛结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/rescreen/Winnower_重筛结果.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付_三分类汇总表_20261209.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_含来源与检索式.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/新增纳入_11条.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付_无摘要疑似相关清单.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-672345b6-05cf-4a8f-8d82-deb96147fd06"
+      ],
+      "createdAt": "2026-12-09T13:52:20.807Z",
+      "updatedAt": "2026-12-09T13:52:20.807Z",
+      "lastAccessedAt": "2026-12-27T01:53:19.417Z",
+      "revision": 1,
+      "contentHash": "a786fb8e17910dcd8bdb2e1790437b2d5c5bdc24ace3517067e50efb8ef721e1",
+      "sizeBytes": 9557,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "95e370c4-10b7-434e-bd79-bfb3c421ff80",
+      "title": "Zotero 本地 API 自动写入链路打通（authorize 换 key + zotero_import.py）与三学习组编制",
+      "description": "Zotero 本地 API 写入由「被 428 拦住、只能走 Web API key 或手工导入」升级为全自动：从 zotero.sqlite settings 表取 localAPI 保护 ID → POST /api/local/authorize 换长期 key → 带 key 写入条目/分类/笔记并删除；附 zotero_import.py 用法、Crossref 作者字段错位坑与实测证据，以及学习一组/二组/三组的主持人-检索-入库编制与目录分工。",
+      "status": "active",
+      "filename": "zotero-api-authorize-key-zotero-import-py-95e370c4.md",
+      "relativePath": "documents/active/zotero-api-authorize-key-zotero-import-py-95e370c4.md",
+      "sourcePaths": [
+        "tools/zotero_import.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-5c16ab65-2908-472a-97f6-4e3da1e530ee"
+      ],
+      "createdAt": "2026-12-09T13:59:47.435Z",
+      "updatedAt": "2026-12-09T13:59:47.435Z",
+      "lastAccessedAt": "2026-12-27T02:06:19.628Z",
+      "revision": 1,
+      "contentHash": "3926b914fca3b2e9f04c5e688462b037e68f5ba707cfe630efcd31d8d2461101",
+      "sizeBytes": 6355,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "fbecda70-cf79-4cc9-9a14-ecdfaeb6cb6b",
+      "title": "口腔金属嵌体教学素材取证：Zotero 全文缓存抽取路径、教材原文数据与可用外网通道",
+      "description": "学习一组「金属嵌体」备课素材的取证结论：PDF 失效时用 .zotero-ft-cache 逐字抽章节的可复用方法、fulltext.sqlite FTS5 的可用与不可用查询、教材硬数字清单与 OCR 风险、二类洞证据缺口、本机可用/不可用的检索通道、Zotero itemKey 与 zotero:// 链接格式、交付文件位置。",
+      "status": "active",
+      "filename": "zotero-fbecda70.md",
+      "relativePath": "documents/active/zotero-fbecda70.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-a5ef7ae1-8c98-44af-a9cf-ccfd2748caa7"
+      ],
+      "createdAt": "2026-12-09T14:24:11.432Z",
+      "updatedAt": "2026-12-09T14:24:11.432Z",
+      "lastAccessedAt": "2026-12-23T06:09:28.824Z",
+      "revision": 1,
+      "contentHash": "4530f4174a1c95f55255d481b2a51c3978a313c0fe0c140fd82a5beb0502c3a4",
+      "sizeBytes": 7513,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "a0d7f625-a0b2-46a2-b6fe-c4bb5241b824",
+      "title": "717 条无摘要记录的定性与五源回捞（ECM 刚度×衰老 SR：WoS 会议摘要/学位论文无摘要溯源、536 条补回、abstracts_patch）",
+      "description": "筛查池 717 条无摘要记录为何缺摘要的定性（WoS 84 条中 83 条导出 AB 为空但同批其他记录有 AB，类型为会议摘要/学位论文/社论）、五源并发回捞 + 标题兜底的实际产出率（536/717 补回，OpenAlex 382、EPMC 122、S2 13、Crossref 4、PubMed 2、标题匹配 15）、135 确实无摘要 + 46 无 DOI 的拆分、脚本路径陷阱与 API 限速实测、abstracts_patch.json（521 条 DOI→摘要）下游并入方式。",
+      "status": "active",
+      "filename": "717-ecm-sr-wos-536-abstracts-patch-a0d7f625.md",
+      "relativePath": "documents/active/717-ecm-sr-wos-536-abstracts-patch-a0d7f625.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/摘要回捞结果_20261209.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/摘要回捞说明_20261209.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract/recover_abstracts.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract/recover_by_title.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract/build_xlsx.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/rescreen/无摘要清单.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-35991fab-de70-435c-962d-2300710f2c34"
+      ],
+      "createdAt": "2026-12-09T14:32:19.249Z",
+      "updatedAt": "2026-12-09T14:32:19.249Z",
+      "lastAccessedAt": "2026-12-12T08:38:05.109Z",
+      "revision": 1,
+      "contentHash": "b8ccd931b4ede97f1763dc1af34396635240eb3598efcede94985e1ccdd214f2",
+      "sizeBytes": 7566,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "218d5581-7db3-4812-abf2-2c72f67f4318",
+      "title": "merged3_v4→v5 摘要回填与两份交付表重建（ECM 刚度×衰老 SR：533 条写回、匹配四规则、537 文件名/533 内容错位）",
+      "description": "717 条无摘要回捞后的下游写回：abs_patch 并入 merged3_v4 得 v5（533 条，DOI/题名前缀四规则、532 落在排除页、181 收尾账）、交付2_v2/交付3_v2 表结构变更（排除页新增摘要+摘要来源两列、4645 标数据库无摘要）、v4 未动的可回滚口径、以及三层 dirname 路径与截断题名相似度两个坑。",
+      "status": "active",
+      "filename": "merged3-v4-v5-ecm-sr-533-537-533-218d5581.md",
+      "relativePath": "documents/active/merged3-v4-v5-ecm-sr-533-537-533-218d5581.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/merged3_v4.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/merged3_v5.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/merged3_v5.csv",
+        "zotero-ecm-senescence/sr-2026-12/out2/abstracts_patch.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付2_文献筛选记录_含中文_20261209_v2.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_含来源与检索式_v2.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/backfill_abstracts.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/rebuild_deliverables.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/摘要新补回需重判_537.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-7a81fb2b-fc90-4134-a815-250d0924eb37"
+      ],
+      "createdAt": "2026-12-09T16:03:22.296Z",
+      "updatedAt": "2026-12-09T16:03:22.296Z",
+      "lastAccessedAt": "2026-12-27T01:48:22.399Z",
+      "revision": 1,
+      "contentHash": "1c03d5053b4045d7726bdca0bfd070514f46b3cfb07ca7213568e83f8410dd51",
+      "sizeBytes": 8419,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "2e91d939-14d0-4eec-8323-4382ae3be029",
+      "title": "基质刚度 × 细胞衰老：180 篇刚度分类表（24 列表口径、六视角、两矩阵）与关键词归类坑",
+      "description": "sr-2026-12 刚度分类表 `刚度分类表_本轮180篇_20261210.xlsx` 的表结构、01/02/03 三系子类与 A–X 方向码定义、六视角+两交叉矩阵的统计口径，以及词边界误判（PLA/plastic、rat/generate、ROS/cross）、列表字段类型、数据缺口等已知坑。",
+      "status": "active",
+      "filename": "180-24-2e91d939.md",
+      "relativePath": "documents/active/180-24-2e91d939.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮180篇_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_含来源与检索式_v2.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付2_文献筛选记录_含中文_20261209_v2.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Scout/stiff/build_table.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-9726ccd0-d600-4bce-bd2b-f86021a88f46"
+      ],
+      "createdAt": "2026-12-09T16:11:05.213Z",
+      "updatedAt": "2026-12-09T16:11:05.213Z",
+      "lastAccessedAt": "2026-12-27T01:53:19.417Z",
+      "revision": 1,
+      "contentHash": "2cebacec6b8b7b34886aca9ed6f43439dc46007de6122278b193580d5edb1061",
+      "sizeBytes": 8774,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "3151eae5-28d9-4a49-b6aa-473a5a6d929c",
+      "title": "Zotero 批量入库 180 篇的四个实测坑（附件被当题录、PATCH 500、collections limit、批量耗时）",
+      "description": "zotero_import.py 在本机 Zotero 库批量写入 180 条（38 已有 + 142 新建）时暴露的坑与修法：同名 PDF 附件被查重命中导致题录未建、附件 PATCH 返回 500 需改挂父条目、collections 列表 limit 写死 100 会重复建分类树、200 条 dry-run/写入耗时与失败零容忍核对方式。",
+      "status": "active",
+      "filename": "zotero-180-patch-500-collections-limit-3151eae5.md",
+      "relativePath": "documents/active/zotero-180-patch-500-collections-limit-3151eae5.md",
+      "sourcePaths": [
+        "tools/zotero_import.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_v3_179篇_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮179篇_20261210.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-f2fcdad7-789a-445f-b31a-fe425e833a80"
+      ],
+      "createdAt": "2026-12-10T02:47:03.067Z",
+      "updatedAt": "2026-12-10T02:47:03.067Z",
+      "lastAccessedAt": "2026-12-12T03:10:35.011Z",
+      "revision": 1,
+      "contentHash": "352262bc31401143d21b23506a25247031db592f57dd1e3bae5db1e224cb39b0",
+      "sizeBytes": 5174,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "6a4d3cc5-6526-43c5-9190-5cf5bb8f5ea3",
+      "title": "摘要补全与 RPA 过验证下载（ECM 刚度×衰老 SR sr-2026-12：Web of Science / PubMed 摘要缺口处理口径）",
+      "description": "sr-2026-12 中用户提出的三条缺口处理口径（摘要缺失要区分「库内确实没有」与「扒不下来」、缺摘要但题目相关的单独列出、纳入表须含数据库来源与检索式两列），以及仿人工浏览器操作过人机验证下载/阅读的处理方式与交付表格新增列。",
+      "status": "active",
+      "filename": "rpa-ecm-sr-sr-2026-12-web-of-science-pubmed-6a4d3cc5.md",
+      "relativePath": "documents/active/rpa-ecm-sr-sr-2026-12-web-of-science-pubmed-6a4d3cc5.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/交付2_文献筛选记录_含中文_20261209_v2.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_含来源与检索式_v2.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮180篇_20261210.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-6b1b31ef-6a1c-461b-9c48-8755c50c77a9"
+      ],
+      "createdAt": "2026-12-10T03:56:30.610Z",
+      "updatedAt": "2026-12-10T03:56:30.610Z",
+      "lastAccessedAt": "2026-12-12T11:52:32.527Z",
+      "revision": 1,
+      "contentHash": "6102129187e3f2c1efa69e7a2e2c75ab734fab054cbd4eb369b06b0d05765777",
+      "sizeBytes": 4787,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "b9ba5ae9-e51c-471f-acb3-ae566481ddb1",
+      "title": "纳入 179 篇的摘要全文回源补全与交付3 v4 / 交付2 v3（ECM 刚度×衰老 SR sr-2026-12）",
+      "description": "sr-2026-12 中把纳入 179 篇被 1500 字截断的摘要回源取全：OpenAlex 批量优先 + EPMC 补缺补短的实测产出（172/179，替换 129）、7 条未取到清单、替换规则与末尾残留判断，以及两处关键坑——hdr.index 元组解包错位导致 doi:<标题> 全 400、EPMC 批量 OR 查询与并发即限流；另含 v3 起 179 篇（删预印本重复 序号149）与 v3/v4 交付表结构。",
+      "status": "active",
+      "filename": "179-3-v4-2-v3-ecm-sr-sr-2026-12-b9ba5ae9.md",
+      "relativePath": "documents/active/179-3-v4-2-v3-ecm-sr-sr-2026-12-b9ba5ae9.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_v3_179篇_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_v4_全文摘要_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付2_文献筛选记录_含中文_v3_全文摘要.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract_full/abstract_full.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract_full/fetch_full.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract_full/fetch_v6.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract_full/build_full_xlsx.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/backfill_abstracts.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-d205f359-4417-49a7-b17e-3fc0e99e1b49"
+      ],
+      "createdAt": "2026-12-10T04:36:04.679Z",
+      "updatedAt": "2026-12-10T04:36:04.679Z",
+      "lastAccessedAt": "2026-12-12T05:52:42.280Z",
+      "revision": 1,
+      "contentHash": "0fb80416be30347212cbcf0cd1fa0abd0d4dc76be85559ae52fd0e3ecebc40af",
+      "sizeBytes": 7677,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "bf045f22-562c-4797-a227-1512661038bf",
+      "title": "DSH 插件全量审计与 web 搜索/抓取 provider 失效根因（cordis.patch.yml overrides 覆盖链）",
+      "description": "本机 22 个 DSH 插件审计结论；web 行 searchProvider/fetchProvider 报 \"provider 未注册\" 的真根因是 ds-bot 的 web-search-auto 用 overrides 接管 web 配置行；配套修复片段、验证判据、引擎可达性实测、win-pilot 与内置 CUA 抢 provider 的关停理由。",
+      "status": "active",
+      "filename": "dsh-web-provider-cordis-patch-yml-overrides-bf045f22.md",
+      "relativePath": "documents/active/dsh-web-provider-cordis-patch-yml-overrides-bf045f22.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-351adf29-c949-42f8-8400-140a36a99ffd"
+      ],
+      "createdAt": "2026-12-10T10:18:32.019Z",
+      "updatedAt": "2026-12-10T10:18:32.019Z",
+      "lastAccessedAt": "2026-12-25T04:32:19.926Z",
+      "revision": 1,
+      "contentHash": "cc61c710bd79859a9b1256d3ca232fa7c8a110c69edbed03393e7fcbcf9d3a99",
+      "sizeBytes": 5017,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "0bee9e79-1a20-4946-8464-e2a458c8771a",
+      "title": "The Economist 美国版按周补期：来源站、版本核对与 Zotero 入库流程",
+      "description": "freemagazines.top 取当期《经济学人》→ 目录页判定 US/UK 版 → 断点续传与完整性校验 → 直连 zotero.sqlite 写入「英语 → abc」并回读核验的可复用流程、实测体量与已知坑。",
+      "status": "active",
+      "filename": "the-economist-zotero-0bee9e79.md",
+      "relativePath": "documents/active/the-economist-zotero-0bee9e79.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-15b9a5a2-272a-4ad5-bb4b-6b7ebb2dbb01"
+      ],
+      "createdAt": "2026-12-10T12:19:44.222Z",
+      "updatedAt": "2026-12-10T12:19:44.222Z",
+      "lastAccessedAt": "2026-12-23T05:49:05.925Z",
+      "revision": 1,
+      "contentHash": "0d5bfd05e024b9ff5610b456bb04ea6b6c27857f348130e2260a0cd23f0ade35",
+      "sizeBytes": 6452,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "959df567-9c14-4284-8419-56d6b39c6039",
+      "title": "刚度分类表 v2–v4 格式规范落地与 v5 三方摘要对齐（179 篇，ECM 刚度×衰老 SR sr-2026-12）",
+      "description": "sr-2026-12 本轮 179 篇：摘要三方对齐（表格 v5 / Zotero / Forge JSON）的「取长合并」规则与最终统计、仍不完整的 10 条分因、Excel 模板样式的实测参数与列宽映射、v2→v3→v4 格式迭代（五类填色、①②③分点、撤销数字标红只加粗结论句）、「基质强度 vs 基质刚度」的用词辨析与五种分类方案，以及 openpyxl 样式与列宽映射的踩坑修法。",
+      "status": "active",
+      "filename": "v2-v4-v5-179-ecm-sr-sr-2026-12-959df567.md",
+      "relativePath": "documents/active/v2-v4-v5-179-ecm-sr-sr-2026-12-959df567.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_v5_全量摘要_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付2_文献筛选记录_含中文_v4_全量摘要.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮179篇_v2_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮179篇_v3_提纲版_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮179篇_v4_提纲版_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Scout/stiff/build_fmt.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Scout/stiff/build_v3.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Scout/stiff/build_v4.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-29149d98-3513-47f0-b7a3-e3f5b0bf1575"
+      ],
+      "createdAt": "2026-12-10T13:36:19.933Z",
+      "updatedAt": "2026-12-10T13:36:19.933Z",
+      "lastAccessedAt": "2026-12-27T01:53:19.417Z",
+      "revision": 1,
+      "contentHash": "910e255944238b3480997446260c2cee18663468d6514c042af2188f05374836",
+      "sizeBytes": 10346,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "2df6db6d-03da-4aee-bcf8-96a9199372a6",
+      "title": "Zotero WebDAV 同步排查手册：条目写入 400/409、Cloudflare 413/524/502 分层判据与域名持久化",
+      "description": "Zotero WebDAV 同步两层的可复用排查知识：条目层两个数据格式 bug（accessDate 多 Z、blogPost creator 只能是 author）的报错签名与修法；附件层 413/524/502/status 0 的分层判据与实测体积阈值；prefs.js 被回写覆盖改由 user.js 固定域名；大 PDF 取图重排瘦身与质量抽样确认；用户「保原体积质量优先」的取舍口径。",
+      "status": "active",
+      "filename": "zotero-webdav-400-409-cloudflare-413-524-502-2df6db6d.md",
+      "relativePath": "documents/active/zotero-webdav-400-409-cloudflare-413-524-502-2df6db6d.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-587addaf-7b7d-446e-b405-3a9421f4066b"
+      ],
+      "createdAt": "2026-12-10T13:39:22.867Z",
+      "updatedAt": "2026-12-10T13:39:22.867Z",
+      "lastAccessedAt": "2026-12-24T14:52:25.577Z",
+      "revision": 1,
+      "contentHash": "c7dab4d4aa20998a60e6af82cbbe91c708a99c3703a3302c3bbaaffb49bbe375",
+      "sizeBytes": 7361,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "9d291024-2e1d-4ddb-8940-2104f8516163",
+      "title": "Mossdock IPv6 直连 WebDAV 入站排障（2026-12-10）：relay.py 事件循环卡死 + 双层路由 IPv6 防火墙",
+      "description": "dav6.mossdock.autos 异地超时的一次完整分层定位：relay.py asyncio 事件循环卡死（23 天/46h CPU、Task destroyed but pending）的判据与自愈改造；以及随后暴露的第二层问题——入站包根本没到机器，需回到光猫 HX5-9saLite + TP-LINK TL-WDR5620 双层 IPv6 防火墙；含「端口看着通但连不上」的误判机制与外部探测渠道局限。",
+      "status": "active",
+      "filename": "mossdock-ipv6-webdav-2026-12-10-relay-py-ipv6-9d291024.md",
+      "relativePath": "documents/active/mossdock-ipv6-webdav-2026-12-10-relay-py-ipv6-9d291024.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-9008602a-688e-4154-8ac5-dabad65b57d7"
+      ],
+      "createdAt": "2026-12-10T13:52:22.244Z",
+      "updatedAt": "2026-12-10T13:52:22.244Z",
+      "lastAccessedAt": "2026-12-26T15:11:08.007Z",
+      "revision": 1,
+      "contentHash": "c0cfbbd27c93a51c456a10dd950ac82d61903343794eddbf99c241b605300a3f",
+      "sizeBytes": 7704,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "82c59e75-845c-4b39-80ab-8b72857c40ca",
+      "title": "HX5-9saLite / TL-WDR5620 双层 IPv6 入站复核（2026-12-10 深夜）：光猫双开关实测均为关，瓶颈收窄到 TP-LINK",
+      "description": "对上位文档 9d291024「回到光猫取消 IPv6Session」这条修复路径的现场复核与推翻：浏览器登录 HX5-9saLite 读到 IPv6SS=false、AntiAttack=false、防火墙等级=中(仅 IPv4)，本机 443 零入站、90s 监听窗零包、traceroute6 首跳即 TP-LINK 网关；含 .gch 后台抓取手法与 TP-LINK 登录判定细节。",
+      "status": "active",
+      "filename": "hx5-9salite-tl-wdr5620-ipv6-2026-12-10-tp-link-82c59e75.md",
+      "relativePath": "documents/active/hx5-9salite-tl-wdr5620-ipv6-2026-12-10-tp-link-82c59e75.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-5fca417e-1f3c-4d6b-900e-d46cf1edc191"
+      ],
+      "createdAt": "2026-12-10T15:10:40.558Z",
+      "updatedAt": "2026-12-10T15:10:40.558Z",
+      "lastAccessedAt": "2026-12-11T03:53:40.993Z",
+      "revision": 1,
+      "contentHash": "d298fe4caeaa05a0b8a95b331e9b4248e98712ec684949a371883354a7e8cd17",
+      "sizeBytes": 5726,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "aeb939c0-8adb-4c79-a536-a15693f3b164",
+      "title": "TL-WDR5620 V8 / 固件 3.0.2 后台实测：无「IPv6 防火墙」与 IPv6 端口映射，LAN 入站只能靠改拓扑",
+      "description": "拿到 TP-LINK 管理员密码后的后台逐项清点结论：TL-WDR5620 千兆易展版 V8 / 3.0.2 Build 220512 的 IPv6 页面、应用管理、设备管理与后端 JSON 均无 IPv6 入站控制字段（仅 enable 与 switch_status），PD 前缀授权模式下 LAN 设备入站被默认丢弃且无处放行；含「三层证据法」清点口径、登录自动化已知答案差分自证法、以及 A/B/C 三条改拓扑方案与验收口径。",
+      "status": "active",
+      "filename": "tl-wdr5620-v8-3-0-2-ipv6-ipv6-lan-aeb939c0.md",
+      "relativePath": "documents/active/tl-wdr5620-v8-3-0-2-ipv6-ipv6-lan-aeb939c0.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-15f02de7-7f1f-4449-9477-d8b096f9777f"
+      ],
+      "createdAt": "2026-12-10T16:30:16.666Z",
+      "updatedAt": "2026-12-10T16:30:16.666Z",
+      "lastAccessedAt": "2026-12-12T09:48:44.484Z",
+      "revision": 1,
+      "contentHash": "eac5fe9b95cf97fbf3297b5a8fa6e0d43fdbe6ef0b9ebf879e147d227e56a74d",
+      "sizeBytes": 8179,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "64a46d0d-5a17-45ed-86b4-81f58c9fd786",
+      "title": "dav6 WebDAV「本机访问自己公网 IPv6 超时」定案：Clash Verge TUN 抢走 IPv6 默认路由，/etc/hosts 指向 ::1 修复",
+      "description": "Zotero↔rclone WebDAV（dav6.mossdock.autos，纯 IPv6 直连）排障的最终定案：推翻「入站被路由层拦」的判断，用 relay-conn.log 的外网 accept + 本机自访问超时/回环 401 的对照表，把根因锁定为 Clash Verge TUN(utun1) 劫走 IPv6 默认路由吞掉发往自身 GUA 的包；修复为 /etc/hosts 写入 ::1 覆盖，配合 relay 回环放行；含可复用的「本机自访问 vs 外网入站」二分判据、验收命令、WebDAV 用户名为 root 的确认，以及手机同 Wi-Fi 无法访问（无 IPv6 hairpin）等遗留项。",
+      "status": "active",
+      "filename": "dav6-webdav-ipv6-clash-verge-tun-ipv6-etc-hosts--64a46d0d.md",
+      "relativePath": "documents/active/dav6-webdav-ipv6-clash-verge-tun-ipv6-etc-hosts--64a46d0d.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-60d6b4f2-2acc-4a71-908d-26e50a578880"
+      ],
+      "createdAt": "2026-12-10T23:48:28.426Z",
+      "updatedAt": "2026-12-10T23:48:28.426Z",
+      "lastAccessedAt": "2026-12-24T14:59:19.639Z",
+      "revision": 1,
+      "contentHash": "c74de989003b2f9a87ff7df5fa34d3f1997f2ac442aa237355f0aae555fcdfbe",
+      "sizeBytes": 7548,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "4874d007-0c8b-46b4-80ec-e76149d0d035",
+      "title": "Caddy 单文件 bind 挂载换 inode 静默掉挂 + edge 全栈自检升级（mossdock IPv6 栈，2026-12-11）",
+      "description": "dav6 Zotero 同步排障的第三层故障：Caddy 容器内 /etc/caddy 变空目录（宿主 Caddyfile 被编辑器改写换了 inode，单文件 bind 仍绑已删除的旧 inode，进程靠内存旧配置运行）的判据、目录挂载修复与验收；以及 healthcheck.sh 从「只盯 relay」升级为 Caddyfile 可见性→relay→Caddy→rclone 三层自检，含自检自身 grep -c 重复计数与 docker 路径写错的误报修正。",
+      "status": "active",
+      "filename": "caddy-bind-inode-edge-mossdock-ipv6-2026-12-11-4874d007.md",
+      "relativePath": "documents/active/caddy-bind-inode-edge-mossdock-ipv6-2026-12-11-4874d007.md",
+      "sourcePaths": [
+        "stacks/edge/compose.yaml",
+        "stacks/edge/ipv6/Caddyfile",
+        "stacks/edge/ipv6/relay.py",
+        "stacks/edge/ipv6/healthcheck.sh",
+        "stacks/edge/ipv6/maintenance.sh"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-07e07ab7-ee3f-48e4-9811-c28216c3dfb0"
+      ],
+      "createdAt": "2026-12-11T03:54:28.980Z",
+      "updatedAt": "2026-12-11T03:54:28.980Z",
+      "lastAccessedAt": "2026-12-23T15:13:22.192Z",
+      "revision": 1,
+      "contentHash": "993b149a4cb4a53c41368b76f7e267ab10d9b0faad3d5c07b10b15ef0ba7f4ac",
+      "sizeBytes": 9000,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "893127b1-172b-4c42-8382-4bca0567066c",
+      "title": "学习组自适应并发纪律（按全队负载派人数）与群公告只存第一行的坑",
+      "description": "2026-12-11 用户要求把学习组「永远一个人」改成按负载自适应：派活前 list_bots 数 now: working 得 N，N≤2 上 2 人、N 3–5 上 1 人、N≥6 只做最小必要。附群 notice 只持久化第一行的实测证据与替代部署位置（角色指令 + 团队记忆 bot_remember）。",
+      "status": "active",
+      "filename": "document-893127b1.md",
+      "relativePath": "documents/active/document-893127b1.md",
+      "sourcePaths": [
+        "MEMORY.md",
+        "agent/profile-log.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-ab11359b-1247-4ef6-b234-6164a8f43aef"
+      ],
+      "createdAt": "2026-12-11T04:02:22.238Z",
+      "updatedAt": "2026-12-11T04:02:22.238Z",
+      "lastAccessedAt": "2026-12-23T13:47:49.511Z",
+      "revision": 1,
+      "contentHash": "41e861de436b34ea5f39fb526cdea952659e034e5c6359eacca14aff7a60b1ca",
+      "sizeBytes": 5096,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "f928bacf-03a1-48fb-9eed-ec072f648497",
+      "title": "guardian.py：Mac+Docker 边缘栈（relay→Caddy→rclone）单机自愈系统 —— 探测/归因/修复/复检/升级五段设计、13 项检查与 6 次故障注入实证（2026-12-11）",
+      "description": "Mossdock IPv6 边缘栈自愈守护进程的可复用设计与操作规程：13 项检查清单（含经 relay 带 SNI 的真请求、容器内 Caddyfile 存在性、DNS 漂移、证书天数、反向心跳）、修复动作白名单 + flock/冷却/小时预算/连续失败升级 + 依赖归因 + 就绪等待 + 全局复检 + JSONL 事件流；6 次故障注入的实际结果与暴露出的三类设计缺陷；launchd 上下文与终端权限差异（EPERM/TCC 网络卷）；以及 watchtower 归档、docker restart 不重启 unhealthy、autoheal 无冷却、gatus failure-threshold、goss 漂移断言的开源调研结论。",
+      "status": "active",
+      "filename": "guardian-py-mac-docker-relay-caddy-rclone-13-6-2-f928bacf.md",
+      "relativePath": "documents/active/guardian-py-mac-docker-relay-caddy-rclone-13-6-2-f928bacf.md",
+      "sourcePaths": [
+        "stacks/edge/ipv6/guardian.py",
+        "stacks/edge/ipv6/GUARDIAN.md",
+        "stacks/edge/ipv6/local.mossdock.guardian.plist",
+        "_work/selfheal-research.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-e9c1df50-1b19-43d7-9d48-e9db487129cd"
+      ],
+      "createdAt": "2026-12-11T04:19:18.906Z",
+      "updatedAt": "2026-12-11T04:19:18.906Z",
+      "lastAccessedAt": "2026-12-24T14:49:15.303Z",
+      "revision": 1,
+      "contentHash": "93db5504b56a0a02e8ee8a2e90cda9db913203a99e11686d1e51d0acad970f04",
+      "sizeBytes": 9760,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "019037ef-a5a9-4f60-825a-9143496c4c32",
+      "title": "115 网盘 → VidHub 播放链排障与结论书（2026-12-11）：strm + Caddy + playproxy 本地中转、115 CDN 三道门判据、guardian 扩到 16 项自愈",
+      "description": "Mossdock 家庭影音播放链的可复用排障结论与操作规程：从 VidHub→dav6→Caddy→playproxy(11503)→115-Desktop(11500)→115 CDN 的完整拓扑与端口账本；为何 Python 自实现 CONNECT 隧道改走 curl 取流；curl --suppress-connect-headers 等三个隐蔽解析坑；判定「strm + IPv6 不可行」的三道门证据（无 AAAA / 线路 TLS RST / 直链 403 invalid signature）；guardian 从 13 项扩到 16 项（play_115 / strm_secret / play_e2e）；以及「端口被旧进程占住→假成功」这类排障教训与不可自动修的三类边界。",
+      "status": "active",
+      "filename": "115-vidhub-2026-12-11-strm-caddy-playproxy-115-c-019037ef.md",
+      "relativePath": "documents/active/115-vidhub-2026-12-11-strm-caddy-playproxy-115-c-019037ef.md",
+      "sourcePaths": [
+        "stacks/edge/ipv6/guardian.py",
+        "stacks/edge/ipv6/GUARDIAN.md",
+        "stacks/edge/Caddyfile"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-57ea1c48-e72b-4605-b8e9-d36e89edbe9e"
+      ],
+      "createdAt": "2026-12-11T15:19:24.999Z",
+      "updatedAt": "2026-12-11T15:19:24.999Z",
+      "lastAccessedAt": "2026-12-12T09:48:44.484Z",
+      "revision": 1,
+      "contentHash": "4379702a828a90c52568e21f859a37fe9442f26ca3f3480af34ff117987f8d27",
+      "sizeBytes": 11313,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "2d792d6c-1b54-4621-967b-e3181731d709",
+      "title": "学习组并发纪律 v3：取消单组上限，按全队总占用自适应派人数（2026-12-12）",
+      "description": "用户第三次修订学习组并发规则：不再限制单组同时干活人数，改为按全队实时占用 N 决定本组上几个人（N≤4 全员上且可多组同开）。含新阈值表、七处部署位置、负载实测与分片可切性约束；取代 893127b1 中的旧阈值表。",
+      "status": "active",
+      "filename": "v3-2026-12-12-2d792d6c.md",
+      "relativePath": "documents/active/v3-2026-12-12-2d792d6c.md",
+      "sourcePaths": [
+        "MEMORY.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a9a7e0af-e9b2-454b-ab19-dc63ccc61d10"
+      ],
+      "createdAt": "2026-12-12T02:06:13.817Z",
+      "updatedAt": "2026-12-12T02:06:13.817Z",
+      "lastAccessedAt": "2026-12-23T13:47:49.511Z",
+      "revision": 1,
+      "contentHash": "b2ec8ddf800e0eedf131fecca1668ad3fd95a295f471094466cbd83e35cd8728",
+      "sizeBytes": 5190,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "b516db95-e23e-4832-86ac-7b3e0465de81",
+      "title": "zgkao.com 北京初三期末试卷（数学/物理）批量抓取与入库操作规程（2026-12-12，120 份 PDF / 843 MB）",
+      "description": "北京中考在线（zgkao.com）试题库的试卷批量抓取 playbook：真链接藏在详情页 HTML 的 CDN 直链（免登录）、区页→详情页→PDF 三级结构、六个真实踩坑（CDP 被 WAF 403 而 curl 200、中文文件名需 URL 编码、部分 PDF 无 .pdf 后缀、相对路径、网盘短链/图片页无附件、单条 404）、{年份}_{区}_{科目}_{试卷|答案}.pdf 命名规范与 2024-2026 / 2022-2023 分层打包、验证判据与入库（左菜肉）交接。",
+      "status": "active",
+      "filename": "zgkao-com-2026-12-12-120-pdf-843-mb-b516db95.md",
+      "relativePath": "documents/active/zgkao-com-2026-12-12-120-pdf-843-mb-b516db95.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-f3bd26b9-f7b7-40fa-9a4b-262370850e31"
+      ],
+      "createdAt": "2026-12-12T02:13:09.835Z",
+      "updatedAt": "2026-12-12T02:13:09.835Z",
+      "lastAccessedAt": "2026-12-12T04:05:49.135Z",
+      "revision": 1,
+      "contentHash": "95fe61873401a82836d26570ad2962f12fab2b4936feda8546adea93ab7b52a1",
+      "sizeBytes": 8425,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "5b793dbf-b46f-4255-b111-f140e97bbce6",
+      "title": "GTA V 异地/局域网联机方案调研：FiveM 自建服口径、RAGE:MP 关停、co-op mod 与跨网做法",
+      "description": "GTA V 多人联机的可复用调研结论：FiveM 自建服硬性要求与 sv_lan 语义（30120/29200 端口、license key、mDNS、F8 connect）、Legacy 与 Enhanced 双轨现状、RAGE:MP 被 Take-Two 要求 2026-08-31 停服、ScriptHook 时代 co-op mod 与其维护分支、ZeroTier 等虚拟局域网的实测案例与三条固定坑；含明确的「未确认」清单与取证方法（官方文档优先 + 论坛 Discourse JSON），不依赖 web_search 原生后端。",
+      "status": "active",
+      "filename": "gta-v-fivem-rage-mp-co-op-mod-5b793dbf.md",
+      "relativePath": "documents/active/gta-v-fivem-rage-mp-co-op-mod-5b793dbf.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-9b0b1182-ad31-4e60-a12a-84c47fffcc6b"
+      ],
+      "createdAt": "2026-12-12T02:16:32.127Z",
+      "updatedAt": "2026-12-12T02:16:32.127Z",
+      "lastAccessedAt": "2026-12-12T02:16:32.127Z",
+      "revision": 1,
+      "contentHash": "51446e2cd0aaf90f0a64f20826ebf21628edf0e795fddf9d49e3a688b1f0e673",
+      "sizeBytes": 8377,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "8245105a-1f66-46fb-b274-29fff5eaefbf",
+      "title": "Zotero 批量挂 PDF 附件被 ZotMoov 接管：正确校验口径 + 74 份北京初三期末试卷入库结果（2026-12-12）",
+      "description": "本机 Zotero 导入附件后的真实形态：ZotMoov 把附件搬出 storage 到 115 网盘目录并转成 linked_file 改名加 tag，导致「查 storage/<ATTACH_KEY>」必然假失败；给出正确的磁盘校验判据、三类错误分支（sqlite locked、connector 400 METADATA_NOT_PROVIDED、linked_file 无 links.enclosure）、试卷命名与分类约定，以及二组 74 份试卷 74/74 入库的实测结果与清单路径。",
+      "status": "active",
+      "filename": "zotero-pdf-zotmoov-74-2026-12-12-8245105a.md",
+      "relativePath": "documents/active/zotero-pdf-zotmoov-74-2026-12-12-8245105a.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-9a442eea-1cc2-4583-af55-98ac5416332e"
+      ],
+      "createdAt": "2026-12-12T02:25:56.141Z",
+      "updatedAt": "2026-12-12T02:25:56.141Z",
+      "lastAccessedAt": "2026-12-23T05:49:05.925Z",
+      "revision": 1,
+      "contentHash": "561d35202ab67bf9cddf60fc8bedac30e336d6f47e08301bc8b7c50e71bba18a",
+      "sizeBytes": 6417,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "d4e63038-1868-44f9-92a1-1f0c5b34725d",
+      "title": "扫描版试卷离线 OCR 与 Zotero 附件定位（macOS Vision，2026-12 初三期末题库）",
+      "description": "本机 Zotero 里扫描版 PDF（无文字层）的可复用处理路径：API 报 0 MB 时按 baseAttachmentPath 定位真实文件、用 macOS Vision（自建 Swift CLI）离线 OCR 实测约 1.1 s/页、74 份试卷批量产出与质量边界，以及写入题库笔记时的 note 类型与机读口径。附 2026-12 北京初三期末试卷库结构与 item key。",
+      "status": "active",
+      "filename": "ocr-zotero-macos-vision-2026-12-d4e63038.md",
+      "relativePath": "documents/active/ocr-zotero-macos-vision-2026-12-d4e63038.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-23c93106-dbe2-4f12-9583-87634cf52ee2"
+      ],
+      "createdAt": "2026-12-12T02:57:46.483Z",
+      "updatedAt": "2026-12-12T02:57:46.483Z",
+      "lastAccessedAt": "2026-12-12T08:18:38.763Z",
+      "revision": 1,
+      "contentHash": "60031226f7a27f6450b47781063e3ff159ce6e9e34ce54f243df31381eb31096",
+      "sizeBytes": 6083,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "f90d55b3-fc6c-4691-902f-1e2fbe2f45ed",
+      "title": "zgkao.com 全站权威枚举（sitemap + ID 窗口）与二轮补齐：22 条漏抓根因、19 份新文件、第二套 15→12 更正（2026-12-12）",
+      "description": "北京中考在线（zgkao.com）首轮抓取被判「已抓全」后仍不全的复核与补齐记录：sitemap 是全站唯一权威入口（9308 条 /shitiku/ + 15388 条 /zk/ 按月归档）、两个判据缺陷（ID 窗口划窄漏掉 2026 批、区页行名以学校开头被整行丢弃）、列表页分页与站内搜索不可用的实测结论、22 条真漏判定与 19 份新文件（整卷 9 + 初三期末章节汇编 10）的归类、「（第二套）」15→12 更正与删除口径、站内不可得 31 页清单、最终 81 条总账。",
+      "status": "active",
+      "filename": "zgkao-com-sitemap-id-22-19-15-12-2026-12-12-f90d55b3.md",
+      "relativePath": "documents/active/zgkao-com-sitemap-id-22-19-15-12-2026-12-12-f90d55b3.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-ed852f3d-e002-4d70-8343-434d7c5535b8"
+      ],
+      "createdAt": "2026-12-12T03:01:55.323Z",
+      "updatedAt": "2026-12-12T03:01:55.323Z",
+      "lastAccessedAt": "2026-12-12T03:42:52.562Z",
+      "revision": 1,
+      "contentHash": "8179d57f2249b71226d60d65df267375267015daef59229789b6090e00eddb8a",
+      "sizeBytes": 9826,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "bf05ac59-e7bc-4ae7-bd75-d06777bf8b65",
+      "title": "Zotero 试卷库删重判据与删条目复核口径（2024 北京初三期末，78 条终态 2026-12-12）",
+      "description": "二组北京初三期末试卷库的第二阶段：如何证明两个 PDF 是「同一份卷子」（MD5/字节数不足为据，需 pypdf 文本层比对，扫描卷只能比页数）、Zotero 删条目 + 子附件的回读 404 口径、同名不同字节时「不重建条目、留待用户定」的分支，以及删 13 条、补入 17 条后的 78 条终态与新增汇编分类 R7BM72J2。",
+      "status": "active",
+      "filename": "zotero-2024-78-2026-12-12-bf05ac59.md",
+      "relativePath": "documents/active/zotero-2024-78-2026-12-12-bf05ac59.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-b1e62f02-f4bd-45c0-9867-d0ea3dc5ea23"
+      ],
+      "createdAt": "2026-12-12T03:11:15.096Z",
+      "updatedAt": "2026-12-12T03:11:15.096Z",
+      "lastAccessedAt": "2026-12-12T04:04:38.662Z",
+      "revision": 1,
+      "contentHash": "f2b056f82d4980b8ba52ba2bf4eedd7e43161f2381f8d03462b241a3eec7a17a",
+      "sizeBytes": 6417,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "84b0f6ef-5d91-486c-b771-65928088686e",
+      "title": "北京初三（上）期末物理 33 份卷结构统计与 8 类速成题型方案（70/100 分制双轨，2026-12-12）",
+      "description": "把 41 份 OCR 物理卷（33 试卷 + 8 答案）统计成「零基础 30 分」速成方案的完整结论：70 分制 24 份 / 100 分制 9 份的满分分裂、24/24 一致的大题骨架、8 类题型的题号·分值·频次、31 分最短路径与 36 分钟排布、7 项 OCR 不可信清单与未确认项。数学侧同名方案为 math_速成题型.md。",
+      "status": "active",
+      "filename": "33-8-70-100-2026-12-12-84b0f6ef.md",
+      "relativePath": "documents/active/33-8-70-100-2026-12-12-84b0f6ef.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-ebb2a7d0-c06e-49ab-9191-26d1aecc32bc"
+      ],
+      "createdAt": "2026-12-12T03:14:19.594Z",
+      "updatedAt": "2026-12-12T03:14:19.594Z",
+      "lastAccessedAt": "2026-12-12T04:43:22.766Z",
+      "revision": 1,
+      "contentHash": "8ee25c83812358549ad984b17d3cc751b8c5e8ae170fb24d08f64546914dd6ec",
+      "sizeBytes": 8182,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "e94cd1ff-7d72-4180-b96a-b61fa378a1cb",
+      "title": "东城初三期末速成笔记 · Zotero 交付结构、逐题页码锚点与数据更正（2026-12-12）",
+      "description": "把「30 分速成题库」落进 Zotero 的那一步：速成题库分类树与全部 collection/item key、zotero://open-pdf 深链写法与验证口径、东城数学 2024 六道速成题与东城物理 2024/2025/2026 四个固定拿分点分别落在哪一页、35 条笔记的分布与写库前后校验，以及两处素材更正（2026 东城数学「答案」其实是完整 18 页试卷；顺义 2025 物理分值不自洽）。承接 84b0f6ef（物理 33 卷统计）。",
+      "status": "active",
+      "filename": "zotero-2026-12-12-e94cd1ff.md",
+      "relativePath": "documents/active/zotero-2026-12-12-e94cd1ff.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-5fd83ffe-22ad-4ce4-8ac2-85d2418f61a7"
+      ],
+      "createdAt": "2026-12-12T03:21:35.742Z",
+      "updatedAt": "2026-12-12T03:21:35.742Z",
+      "lastAccessedAt": "2026-12-12T04:43:22.766Z",
+      "revision": 1,
+      "contentHash": "b7b70d7f19bde663d85d99a254ab09e9211e167703fab990b620e3fab35c3172",
+      "sizeBytes": 7828,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "103280d2-a660-4727-aad3-7cc9c5b9e943",
+      "title": "搜索引擎侧找卷补漏 playbook：东城初三期末 2021–2026 检索路径、CDN 直链与失效源（2026-12-12，新增 9 份）",
+      "description": "站点级抓取（zgkao）之外的「搜索引擎入口」补漏流程：360 PC 跳转链 400 → m.so.com/神马 取明文链接；gaokzx.com 文章页附件按钮取 cdn 直链；zhongkao.com zip 内 GBK 文件名 unzip 报 Illegal byte sequence 用 Python zipfile 复原；51test.net 图片被版权移除 + Word 下载是 javascript:void(0) 属死路，51jiaoxi.com 直接给全文可替代 PDF；东城 2021 为 25 题制、2025 数学为图片型需 OCR；仍未得到的答案册清单与验证判据。",
+      "status": "active",
+      "filename": "playbook-2021-2026-cdn-2026-12-12-9-103280d2.md",
+      "relativePath": "documents/active/playbook-2021-2026-cdn-2026-12-12-9-103280d2.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-a5ac5502-e578-469e-bc00-b3bc5642aedd"
+      ],
+      "createdAt": "2026-12-12T03:32:22.538Z",
+      "updatedAt": "2026-12-12T03:32:22.538Z",
+      "lastAccessedAt": "2026-12-12T04:05:49.135Z",
+      "revision": 1,
+      "contentHash": "394631f6911757f4f23cc460bfed463a17216e7d18db801c1cfc30881f0da874",
+      "sizeBytes": 7518,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "9e517ac2-a555-4532-8fa5-f66894aabbce",
+      "title": "东城初三期末五年卷补充入库与答案表勘误（2022/2023/2025 · 2026-12-12）",
+      "description": "东城卷补库的增量记录：新建 collection 东城=TYEH9Z4P 内 6 份 2022/2023/2025 卷的 item/pdf key、五年覆盖矩阵与 2021 缺口、三张答案表的可信度台账（2026 物理可用、2024 数学有错、2025 物理串栏）、入库标题年份重复的坑与回读校验口径、本地成品与 OCR 文本路径。承接 e94cd1ff 的 Zotero 交付结构与深链写法。",
+      "status": "active",
+      "filename": "2022-2023-2025-2026-12-12-9e517ac2.md",
+      "relativePath": "documents/active/2022-2023-2025-2026-12-12-9e517ac2.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-dfa3da85-016d-4f62-9428-f376d36d3350"
+      ],
+      "createdAt": "2026-12-12T03:33:01.474Z",
+      "updatedAt": "2026-12-12T03:33:01.474Z",
+      "lastAccessedAt": "2026-12-12T04:43:22.766Z",
+      "revision": 1,
+      "contentHash": "76d8764b35ebf10a557ad144864b1f2982fa6bb43c2ec340b4e9cdf1363ecd0b",
+      "sizeBytes": 5427,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "c1d650e5-1d7c-434d-9bfd-988c13fcc704",
+      "title": "东城初三期末数学/物理五年卷分析 · 答案分布卡方检验与稳定考点（2022–2026）",
+      "description": "东城初三（上）期末数学/物理 2022–2026 五年的结构与题型统计：答案 A/B/C/D 分布的卡方检验结论（无显著偏好，不能押字母）、物理题号五年三次漂移（27→25→26 题）导致跨年只能按功能块对齐、数学第 26/27/28 题与物理科普/仪表读数/两道计算等稳定拿分点、2022 数学答案表错行与 2022 物理答案详解版的重算口径，成品 /tmp/x3/dc_patterns.md 九节结构。增量于既有入库与 Zotero 交付文档。",
+      "status": "active",
+      "filename": "2022-2026-c1d650e5.md",
+      "relativePath": "documents/active/2022-2026-c1d650e5.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-340873b1-f92c-41c4-bf07-0406e6b01fa5"
+      ],
+      "createdAt": "2026-12-12T03:40:36.148Z",
+      "updatedAt": "2026-12-12T03:40:36.148Z",
+      "lastAccessedAt": "2026-12-12T04:43:22.766Z",
+      "revision": 1,
+      "contentHash": "4b2c283eb5bdd278b9755d6f1c555d89d78fe87905b2af80cfb3f36591aff7a7",
+      "sizeBytes": 6205,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "32e2b0cd-e7be-49df-99dc-8d465941eb1c",
+      "title": "zgkao.com 判定「某年份站方到底有没有收录」与区级历年补齐：东城 2022–2026 实操（2026-12-12）",
+      "description": "如何有据地判定 zgkao.com 是否收录某年份（sitemap 最早月份 + 最小 ID 双判据，2020/2021 不存在），早期年份旧路径 /zk/{yyyymm}/，区页汇总表会漏行需全站扫描兜底，本地 rename.json 反查去重，东城 2022–2026 家底矩阵与合订本命名陷阱。",
+      "status": "active",
+      "filename": "zgkao-com-2022-2026-2026-12-12-32e2b0cd.md",
+      "relativePath": "documents/active/zgkao-com-2022-2026-2026-12-12-32e2b0cd.md",
+      "sourcePaths": [
+        "~/Documents/学习记录/二组/北京初三期末_数学物理",
+        "~/Documents/学习记录/二组/北京初三期末_数学物理/东城历年",
+        "~/Documents/Codex/mossdock-homelab/agent/profile-log.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a8e1ce77-a373-4ba4-aa7d-9e86cd8b57d9"
+      ],
+      "createdAt": "2026-12-12T03:43:38.131Z",
+      "updatedAt": "2026-12-12T03:43:38.131Z",
+      "lastAccessedAt": "2026-12-12T04:05:49.135Z",
+      "revision": 1,
+      "contentHash": "fcc53b7438689f3e0c599cdee191a7bd22eca0784343e3ae2507ebdf64a72c10",
+      "sizeBytes": 7497,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "7b1903cc-6701-41ac-a90d-21aed05283f7",
+      "title": "ZotMoov 卸载与 3845 个链接附件批量取证：74 有效 / 3765 本机不可还原 / 恢复脚本与回流流程（2026-12-12）",
+      "description": "本机 Zotero 大量 PDF 打不开的定因与处置：ZotMoov 1.2.34 迁移导致 3845 个 linked_file 里 3765 个路径失效；给出三处安全卸载步骤（xpi/extensions.json/prefs + 备份）、判定「文件真不在本机」的四路取证、缺失清单与 restore_zotmoov.py 回流流程、以及 115 同步文件夹≠挂载盘的关键区别。",
+      "status": "active",
+      "filename": "zotmoov-3845-74-3765-2026-12-12-7b1903cc.md",
+      "relativePath": "documents/active/zotmoov-3845-74-3765-2026-12-12-7b1903cc.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-8900f9df-9711-466c-8a8f-a1792adf5d7e"
+      ],
+      "createdAt": "2026-12-12T04:05:36.474Z",
+      "updatedAt": "2026-12-12T04:05:36.474Z",
+      "lastAccessedAt": "2026-12-24T14:43:24.109Z",
+      "revision": 1,
+      "contentHash": "f5107e2228b9d419329f80fcea55db283ae08e350a39c18ea9ea346857669375",
+      "sizeBytes": 8321,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "e241d405-999a-4c0a-9313-f0a80bd446a7",
+      "title": "Zotero 链接附件回流内部存储：linkMode 改写、storageHash 补写与 linkMode 同步死锁修复（2026-12-12）",
+      "description": "把 ZotMoov 搬到 115 目录的 linked_file 附件批量搬回 ~/Zotero/storage 并改成内部存储的可重跑流程：attachments: 前缀解析坑、storageModTime/storageHash 必须补写、Cannot change attachment linkMode 的根因与修法、syncQueue 孤儿清理，以及 dav6 只在本机 /etc/hosts + 本地 WebDAV 代理下可用的正确判活方式。",
+      "status": "active",
+      "filename": "zotero-linkmode-storagehash-linkmode-2026-12-12-e241d405.md",
+      "relativePath": "documents/active/zotero-linkmode-storagehash-linkmode-2026-12-12-e241d405.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-ed0212a7-f160-45ca-9d31-7f81e735e18d"
+      ],
+      "createdAt": "2026-12-12T04:34:27.049Z",
+      "updatedAt": "2026-12-12T04:34:27.049Z",
+      "lastAccessedAt": "2026-12-23T06:46:26.029Z",
+      "revision": 1,
+      "contentHash": "5192098f0cb287439af683c8a2eeb7920b41bf415cd4691cf32666f46cd5202c",
+      "sizeBytes": 8642,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "b01691a6-31ef-4cf0-aaf0-9472301e2f0f",
+      "title": "从 67 篇最终清单反推检索通道，与 N1–N8 新检索式方案（ECM 刚度×衰老 sr-2026-12 第二轮）",
+      "description": "sr-2026-12 第二轮：对用户最终选定的 67 篇做逆向分析（概念覆盖/特殊组织/预印本/会议/单侧概念/年份分布）得出四条必需检索通道，据此设计 N1–N8 八条检索式（含 kPa 数值检索、预印本与会议限定、引文扩展），并记录「并入篇目而非并入栏目」的表格合并纪律与采集侧踩坑。",
+      "status": "active",
+      "filename": "67-n1-n8-ecm-sr-2026-12-b01691a6.md",
+      "relativePath": "documents/active/67-n1-n8-ecm-sr-2026-12-b01691a6.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/交付1_检索与文献清单.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_用户挑选46篇_补全模板列_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮并入文献汇总篇目_71篇_20261211.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮179篇_v4_提纲版_20261210.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-5ce478a8-51ad-4d45-8afa-19554bfbc904"
+      ],
+      "createdAt": "2026-12-12T05:51:59.281Z",
+      "updatedAt": "2026-12-12T05:51:59.281Z",
+      "lastAccessedAt": "2026-12-12T11:52:32.527Z",
+      "revision": 1,
+      "contentHash": "1211006f03d9cb58bf3fbea0582cf26d1255ef597af0982932913639397ee6af",
+      "sizeBytes": 9040,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "aca08733-5c95-41da-afe2-5f8ae056ae18",
+      "title": "sr-2026-12 纳排判据 rubric 与四人交叉验证底座（100 条固定样本 / Cohen's κ / 重复题一致性）",
+      "description": "ECM 刚度×细胞衰老系统综述第二轮：D/I/E 规则 rubric、强制归类优先级、缩写误命中表、固定 100 条交叉验证样本的取法与不变量、Gleaner 判定分布、κ 比对脚本用法、N1/N2 重复题校验坑与三条待对齐口径。",
+      "status": "active",
+      "filename": "sr-2026-12-rubric-100-cohen-s-aca08733.md",
+      "relativePath": "documents/active/sr-2026-12-rubric-100-cohen-s-aca08733.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/纳排判据_rubric_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/crossval/SAMPLE_100_20261212.csv",
+        "zotero-ecm-senescence/sr-2026-12/out2/crossval/Gleaner_判定_100.csv",
+        "zotero-ecm-senescence/sr-2026-12/out2/crossval/compare.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/crossval/README_交叉验证怎么做.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/crossval/sample100.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/research3/raw/N1_epmc.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/research3/raw/N1_pubmed.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/research3/raw/N2_epmc.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/research3/raw/N2_pubmed.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-3c922ad7-0dd3-452e-943d-4876150ffcfa"
+      ],
+      "createdAt": "2026-12-12T05:57:49.604Z",
+      "updatedAt": "2026-12-12T05:57:49.604Z",
+      "lastAccessedAt": "2026-12-27T02:06:19.628Z",
+      "revision": 1,
+      "contentHash": "811f3aaa07d0178ad992ee596e5007bc4010038ba1d914693b453e0694376e4a",
+      "sizeBytes": 7835,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "77f5e910-e336-42a6-8100-1408cf7f387a",
+      "title": "方法学说明草稿 (research3, N1–N8)：候选池 2997 / 实取 4590、相关度截断偏倚与 rubric v0.1 判定口径",
+      "description": "sr-2026-12 research3 轮方法学说明草稿的方法学结构与举证数字：七条检索式四词块原义、15 个落盘文件逐式逐库实取表、两个候选池口径（含 N7 3540 / 剔除 N7 2997）、相关度截断偏倚、不可信命中数、去重打标双基线、rubric v0.1 八码与 I/E/B 判据、定稿门禁与待补项。",
+      "status": "active",
+      "filename": "research3-n1-n8-2997-4590-rubric-v0-1-77f5e910.md",
+      "relativePath": "documents/active/research3-n1-n8-2997-4590-rubric-v0-1-77f5e910.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/方法学说明_草稿_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/纳排判据_rubric_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/research3/harvest.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/research3/analyze.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/research3/raw"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-657c9a3d-82e6-4afd-92bb-2edb5575c011"
+      ],
+      "createdAt": "2026-12-12T05:59:05.739Z",
+      "updatedAt": "2026-12-12T05:59:05.739Z",
+      "lastAccessedAt": "2026-12-12T05:59:05.739Z",
+      "revision": 1,
+      "contentHash": "8d020fd805fcd5430fcbde40be6603b6c9e24311124d1ceb7f092b9186dcf577",
+      "sizeBytes": 7681,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "cd6ecbb2-27ff-4b83-9259-561d007bc6ed",
+      "title": "检索式字段限定与「全量取回」定稿：N1/N2/N3 三式（ECM 刚度×衰老 sr-2026-12 第三轮）",
+      "description": "sr-2026-12 第三轮：top-N 抽样被用户否掉后，实测各检索式在 tiab/title_and_abstract 限定下的真实规模（N1 213/745、N3 净增 11、N4⊂N1、预印本 25），据此定稿只保留 N1/N2/N3、N4–N8 取消；含非检索通道文献必须单列为人工补充、本轮 2 纳入 1 边界的判定漏斗与 30 栏落表口径。",
+      "status": "active",
+      "filename": "n1-n2-n3-ecm-sr-2026-12-cd6ecbb2.md",
+      "relativePath": "documents/active/n1-n2-n3-ecm-sr-2026-12-cd6ecbb2.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_本轮检索新增_70篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/research3/raw"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-9b36a957-e186-4bdb-9787-0d6681a22a82"
+      ],
+      "createdAt": "2026-12-12T06:05:46.014Z",
+      "updatedAt": "2026-12-12T06:05:46.014Z",
+      "lastAccessedAt": "2026-12-12T09:56:57.088Z",
+      "revision": 1,
+      "contentHash": "9e5df79ec5a18e7ce796e6b5cc065f12a5c75a717236cf62e26cce51f8cf4270",
+      "sizeBytes": 8687,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "69c0b5a3-18e6-42ca-9b9c-314fd44f5dfa",
+      "title": "179 篇摘要全文回源补全：OpenAlex 打底 + EPMC 补缺的口径、源侧截断指纹与交付衔接（sr-2026-12）",
+      "description": "sr-2026-12 摘要补全轮：179 篇中回源取到 172 条、替换 129 条、7 条未取到、12 条仍截断；含改走 OpenAlex 批量的时延依据（EPMC 15–19s/请求即限流）、EPMC 自截断 1240 字带 (continues)、OpenAlex 尾部 Graphical Abstract 残留等源侧指纹，以及 abstract_full.json→Zotero 的交接方式。",
+      "status": "active",
+      "filename": "179-openalex-epmc-sr-2026-12-69c0b5a3.md",
+      "relativePath": "documents/active/179-openalex-epmc-sr-2026-12-69c0b5a3.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_v5_全量摘要_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付3_最终纳入汇总表_v4_全文摘要_20261210.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/交付2_文献筛选记录_含中文_v3_全文摘要.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/screen/work/Forge/abstract_full/abstract_full.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a6d98e5f-8cab-4544-8d4d-d8e82d07d89b"
+      ],
+      "createdAt": "2026-12-12T06:09:59.818Z",
+      "updatedAt": "2026-12-12T06:09:59.818Z",
+      "lastAccessedAt": "2026-12-12T06:09:59.818Z",
+      "revision": 1,
+      "contentHash": "d0c23068bc156d3f5a46b56e50bc73effe6655df558520e2ce2a7d576ed1b49e",
+      "sizeBytes": 5680,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "0868a519-0612-4ed5-96a2-1842a3b35e61",
+      "title": "PubMed 全量并入 72 篇与 WoS 导出通道就绪（ECM 刚度×衰老 sr-2026-12 第三轮执行）",
+      "description": "sr-2026-12 第三轮执行记录：N1/N3 全量取回 222 条、181 新候选三级筛选至 5 篇、72 篇×30 栏并表与重复列修复、WoS 无 API 走 savedrecs 导出（wos_ingest.py 实测 4840→2873、4 个文件 AB 整列空）、用户选定的四条 WoS 路子。",
+      "status": "active",
+      "filename": "pubmed-72-wos-ecm-sr-2026-12-0868a519.md",
+      "relativePath": "documents/active/pubmed-72-wos-ecm-sr-2026-12-0868a519.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_PubMed检索并入_72篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/research4/wos_ingest.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-ee6e0209-2e3f-4e81-829b-171b32ee6766"
+      ],
+      "createdAt": "2026-12-12T06:25:59.387Z",
+      "updatedAt": "2026-12-12T06:25:59.387Z",
+      "lastAccessedAt": "2026-12-27T02:06:19.628Z",
+      "revision": 1,
+      "contentHash": "bc7564e121b0fcd8ee81fe45b1cf8607f079e0d5aeae73698a913787dfbb8570",
+      "sizeBytes": 6010,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "cb6ca395-f290-4644-99f8-3428611fd697",
+      "title": "《经济学人》PDF 归档校验器与命名规范：图片版判据、OCR 双版本、按（周, 版本）判重（2026-12-12）",
+      "description": "三份 Economist PDF（11/21、11/28、12/05）的完整性体检结论与可复用工具：economist_check.py 的六类判据与 --allow-supplement、ISO 日期前置命名规范、全为图片版无文字层、Zotero 12/05 附件是 123MB OCR 版与原 72MB 图片版并存的实测证据、同周英/美双版导致判重键必须是（周, 版本）与 .part 流程。",
+      "status": "active",
+      "filename": "pdf-ocr-2026-12-12-cb6ca395.md",
+      "relativePath": "documents/active/pdf-ocr-2026-12-12-cb6ca395.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-65850768-af84-4147-93e2-b9afd8df04cf"
+      ],
+      "createdAt": "2026-12-12T08:19:24.516Z",
+      "updatedAt": "2026-12-12T08:19:24.516Z",
+      "lastAccessedAt": "2026-12-12T08:29:59.334Z",
+      "revision": 1,
+      "contentHash": "554b842b0f37edb724a348ad18a2d762b7637104e011b389f85991389176a698",
+      "sizeBytes": 6759,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "34ee00cf-3ec5-407c-a442-ba403eb72f44",
+      "title": "《经济学人》每周自动抓取：freemagazines.top → easyupload.us 取链 API → launchd 定时（2026-12-12 实测）",
+      "description": "把每期 Economist PDF 的获取做成无人值守流水线的可复用流程：WP JSON 发现期号页 → easyupload 预览页取 csrf → POST /&lt;fileId&gt;/download/create（必带 Origin，否则 307 回环）→ JSON download_link → 原样下载 → 双解析器校验 → 索引+通知；含直链轮换、不支持 Range、WAF 退避、源站压缩版与本地压缩的分开判定。",
+      "status": "active",
+      "filename": "freemagazines-top-easyupload-us-api-launchd-2026-34ee00cf.md",
+      "relativePath": "documents/active/freemagazines-top-easyupload-us-api-launchd-2026-34ee00cf.md",
+      "sourcePaths": [
+        "docs/ECONOMIST_MAGAZINE.md",
+        "stacks/economist"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-c7a78537-0daf-43a3-8a82-ddcda8bcd454"
+      ],
+      "createdAt": "2026-12-12T08:30:41.343Z",
+      "updatedAt": "2026-12-12T08:30:41.343Z",
+      "lastAccessedAt": "2026-12-23T05:49:05.925Z",
+      "revision": 1,
+      "contentHash": "f7dca8d45e67436a39bb6eaa010f1e3966fe76dec5910f001ffb9877fb633483",
+      "sizeBytes": 6856,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "127f2c7e-4633-4dd0-9392-3453964a7cfc",
+      "title": "WoS 浏览器实跑 1,607 条并入 79 篇（ECM 刚度×衰老 sr-2026-12 第四轮：双库并集 1,898、12 篇入选、相关度尾部噪声实测）",
+      "description": "sr-2026-12 第四轮：北大镜像 WoS 用浏览器实跑检索式并确认 RecordsFound=1,607、Full Record 分 1–1000/1001–1607 两批导出（1,553 带摘要）、PubMed 1,329 条并集去重 1,898（WoS 独有 569）、命中用户 67 篇 49 篇、新候选 1,849→人工判读 123→入选 12 篇并入 79 行×30 栏表；含 WoS 相关度排序 1,000 名后基本无贡献的深度上限结论、Playwright 下载事件误报与核查方式、待译与全文核 kPa 的未完成项。",
+      "status": "active",
+      "filename": "wos-1-607-79-ecm-sr-2026-12-1-898-12-127f2c7e.md",
+      "relativePath": "documents/active/wos-1-607-79-ecm-sr-2026-12-1-898-12-127f2c7e.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_双库检索并入_79篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_PubMed检索并入_72篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/research4/wos_ingest.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-150710e1-6970-428f-bfce-7f7be94745a9"
+      ],
+      "createdAt": "2026-12-12T08:38:52.907Z",
+      "updatedAt": "2026-12-12T08:38:52.907Z",
+      "lastAccessedAt": "2026-12-12T11:21:27.937Z",
+      "revision": 1,
+      "contentHash": "1a1d57c575039dc92fc8dd273606d6cf1f2a9f3c19d11dc7fdc37e545c1a26b4",
+      "sizeBytes": 8213,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "59f42ace-3f9f-4599-b065-4a598ce00e8a",
+      "title": "ECM 刚度×衰老 SR：71 篇全文可得性盘点、抽取链路预检与新增 12 篇全文核验（含 4 篇可用与阴性/力学表型排除）",
+      "description": "71 篇纳入清单的全文家底（本地 Zotero PDF 11 / OA 19 / 无 DOI 22）、五步抽取链路预检实测（0.06–0.19 秒/篇、图注 6–11 条可直接填第 25 列）、行 19 由 Elsevier 闭源改判可核，以及新增 12 篇全文核验的定级结果（符合 4 / 未证实 4 / 排除 4）与各篇刚度数值、机制与排除理由。",
+      "status": "active",
+      "filename": "ecm-sr-71-12-4-59f42ace.md",
+      "relativePath": "documents/active/ecm-sr-71-12-4-59f42ace.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/全文抽取链路_预检_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文抽取链路_预检_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文核验_新增12篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/符合清单_新增12篇_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/pilot_extract.py",
+        "zotero-ecm-senescence/sr-2026-12/acquire_v12.py",
+        "zotero-ecm-senescence/sr-2026-12/v12_cards.py",
+        "zotero-ecm-senescence/sr-2026-12/build_v12.py"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-8be3cf7d-9dec-49eb-9389-dc6ef37c494e"
+      ],
+      "createdAt": "2026-12-12T09:02:04.399Z",
+      "updatedAt": "2026-12-12T09:02:04.399Z",
+      "lastAccessedAt": "2026-12-12T09:56:57.088Z",
+      "revision": 1,
+      "contentHash": "a3eeddb8ec14574568ff5c63617d0cdceccfd0b21c1b1be734dafa525bbdf0f0",
+      "sizeBytes": 8936,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "dcfdd4fe-ee06-49bb-bb37-ff36cfd2ecef",
+      "title": "第三批 OA 通路全文核验 19 篇（ECM 刚度×衰老 sr-2026-12：15/19 取到、9/9/1 定级、42 条 DOI 映射与 4 个 403 失败码）",
+      "description": "sr-2026-12 第三批：按 OA 通路处理 19 篇（EPMC XML 5／OA PDF 13／PMC HTML 1），实取 15 篇全文（含 2 篇学位论文），定级 符合 9／未证实 9／排除 1；记录 append_batch3.py 落表方式、四个 403/Cloudflare 失败源、几篇会改变综述论点的反向证据（行13 软化加重衰老、行24 软粘弹促衰老、行25 转录谱相似、行26 蛋白/RNA 分离）与剩余不可得规模。",
+      "status": "active",
+      "filename": "oa-19-ecm-sr-2026-12-15-19-9-9-1-42-doi-4-403-dcfdd4fe.md",
+      "relativePath": "documents/active/oa-19-ecm-sr-2026-12-15-19-9-9-1-42-doi-4-403-dcfdd4fe.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/append_batch3.py",
+        "zotero-ecm-senescence/sr-2026-12/append_batch2.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文核验_新增12篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/符合清单_新增12篇_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/定级映射_20261212.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a880b6bc-3283-4d13-b865-102b394d7e87"
+      ],
+      "createdAt": "2026-12-12T09:25:36.637Z",
+      "updatedAt": "2026-12-12T09:25:36.637Z",
+      "lastAccessedAt": "2026-12-27T02:06:22.380Z",
+      "revision": 1,
+      "contentHash": "851c57ed84d3817c401fa66f2950c6bd4ec5fd41fc9c153853730b283e2172bd",
+      "sizeBytes": 7612,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "79b30909-7343-4c72-ab56-60c4e71fd608",
+      "title": "Zotero Ethereal 三件套（gpt/reference/style）Pro 授权逆向：ECDSA 能力包、本地布尔闸门与幂等补丁流程",
+      "description": "zotero-gpt / zotero-reference / zotero-style 三插件的 Pro 授权全链路逆向结论：激活与 bootstrap 接口、ECDSA P-256 签名能力包不可伪造、各插件本地闸门的具体形式、按锚点幂等打补丁 + 重打包 xpi 的可复用流程与验证判据，以及签名失效、域名不可达、guard 自检三类边界。",
+      "status": "active",
+      "filename": "zotero-ethereal-gpt-reference-style-pro-ecdsa-79b30909.md",
+      "relativePath": "documents/active/zotero-ethereal-gpt-reference-style-pro-ecdsa-79b30909.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-d005a063-44ff-4acc-9f57-51fc8b7c1869"
+      ],
+      "createdAt": "2026-12-12T09:35:18.076Z",
+      "updatedAt": "2026-12-12T09:35:18.076Z",
+      "lastAccessedAt": "2026-12-12T09:35:18.076Z",
+      "revision": 1,
+      "contentHash": "ce8bb8d0fe0299bf3a5bf9993b331332acd46270d7026672820c5dd0e7304f6e",
+      "sizeBytes": 7960,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "ee3869b8-bc79-4933-a7ca-d7352bcd6702",
+      "title": "检索式覆盖度反查与 Zotero 优先取全文：71 篇口径、Q2=89% 最优式、3 篇任何词式不可检出（ECM 刚度×衰老 sr-2026-12）",
+      "description": "sr-2026-12 检索式定稿阶段：拿已纳入文献的 PMID 反查 6 条候选式的覆盖率（Q2 扩力学块 89%/1420 条为最优）、3 篇摘要无衰老词导致词式原理上不可检出、PubMed+WoS 双语定稿式、两路计数方法学写法、Zotero 本地 PDF 先查再下载的取全文漏斗与 EuroPMC 绕 PMC reCAPTCHA 的可复用路径。",
+      "status": "active",
+      "filename": "zotero-71-q2-89-3-ecm-sr-2026-12-ee3869b8.md",
+      "relativePath": "documents/active/zotero-71-q2-89-3-ecm-sr-2026-12-ee3869b8.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/检索式定稿与覆盖度核查_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_双库检索_定级后71篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文核验_新增12篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/符合清单_新增12篇_20261212.md",
+        "zotero-ecm-senescence/sr-2026-12/pdf_targets.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-813f9d0f-fff5-4251-9531-16bc598c77a6"
+      ],
+      "createdAt": "2026-12-12T09:46:22.684Z",
+      "updatedAt": "2026-12-12T09:46:22.684Z",
+      "lastAccessedAt": "2026-12-12T11:52:32.527Z",
+      "revision": 1,
+      "contentHash": "5b939a74a6a5a724afebc47013feef0bccef45b2c3a1e6e923af35d3a7ee7367",
+      "sizeBytes": 8358,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "b45ab635-953f-4d25-9a17-50884937be82",
+      "title": "补检索并库（PubMed 90 + WoS 119 → 去重 192）：边界项收紧判据、第四批 6 篇全文核验与主表行 32 阴性改判（sr-2026-12）",
+      "description": "sr-2026-12 补检索阶段：PubMed 90 条与 WoS 119 条并入去重为 192 条候选池；「边界」初判过宽的两条件收紧规则、反向因果单列口径、WoS 无 DOI 坑；第四批 6 篇全文核验结论（A2/A3 纳入、A1 Front Pharmacol 摘要与正文冲突按阴性排除）。",
+      "status": "active",
+      "filename": "pubmed-90-wos-119-192-6-32-sr-2026-12-b45ab635.md",
+      "relativePath": "documents/active/pubmed-90-wos-119-192-6-32-sr-2026-12-b45ab635.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/build_sup_full.py",
+        "zotero-ecm-senescence/sr-2026-12/out2/补检索_全量取回_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/补检索_WoS并入_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文核验_新增12篇_20261212.xlsx"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-9bf4e8db-029d-4946-8df0-c1a37d7bd9b7"
+      ],
+      "createdAt": "2026-12-12T10:05:15.217Z",
+      "updatedAt": "2026-12-12T10:05:15.217Z",
+      "lastAccessedAt": "2026-12-23T14:29:17.935Z",
+      "revision": 1,
+      "contentHash": "bc31aa6e2a68fa9f8f879308ad2040b655308157f2eafa69da79568270613a6d",
+      "sizeBytes": 6652,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "c1d03afa-c690-4b9b-887d-89d1750fe087",
+      "title": "补检索收口 71→73 篇：WoS 并集式补检索、Crossref 题名核 DOI（102 过/17 误配）、行 32 改判阴性、占位字段\"需全文\"政策与 30 栏模板对齐（sr-2026-12）",
+      "description": "sr-2026-12 补检索收口：WoS 并集式检索式与 150 命中去重、Crossref 题名核 DOI 的 17 条误配与 BPS2026 悬置、行 32 按正式版改判阴性、新增两篇粘弹文献、15 反向证据页、占位字段\"需全文/故意留空\"政策与批量回填三处抽检修正、30 栏模板对齐与 freeze C2 取舍、产出文件清单。",
+      "status": "active",
+      "filename": "71-73-wos-crossref-doi-102-17-32-30-sr-2026-12-c1d03afa.md",
+      "relativePath": "documents/active/71-73-wos-crossref-doi-102-17-32-30-sr-2026-12-c1d03afa.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_73篇_模板对齐_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_双库检索_定级后71篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/刚度分类表_双库检索_定级后71篇_v2_中文补齐_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/补检索_WoS并入_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/全文核验_新增12篇_20261212.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/符合清单_新增12篇_20261212.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a625275b-345c-4da0-bf30-f676fb8a8261"
+      ],
+      "createdAt": "2026-12-12T12:05:38.159Z",
+      "updatedAt": "2026-12-12T12:05:38.159Z",
+      "lastAccessedAt": "2026-12-23T14:29:17.935Z",
+      "revision": 1,
+      "contentHash": "8be254705ef91f7bfd47b8f6886aeda0f28427b5bb8a2511fb560701ddee3eec",
+      "sizeBytes": 9364,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "478a9c75-f9e6-44aa-bd8b-474c10e8f083",
+      "title": "牙科材料学学习站物质卡片调研：PDF 目录页码映射、83 条候选与首批 20 张卡片的取证与授权口径",
+      "description": "二组「牙科材料学学习站」从《牙科修复材料学》PDF 提取目录与物质卡片的研究交接：462 页 OCR、印刷页=PDF 页−16、83 候选/12 类、首批 20 卡 CID 与书内页、PubChem/Wikimedia 授权素材、OCR 噪声与未检出负结论、待 Coach 定 schema 的开放项。",
+      "status": "active",
+      "filename": "pdf-83-20-478a9c75.md",
+      "relativePath": "documents/active/pdf-83-20-478a9c75.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-4211e88a-54e9-46d1-b78c-23fd5483e706"
+      ],
+      "createdAt": "2026-12-23T04:59:51.858Z",
+      "updatedAt": "2026-12-23T04:59:51.858Z",
+      "lastAccessedAt": "2026-12-23T09:42:31.843Z",
+      "revision": 1,
+      "contentHash": "59d2fce63231b53af0c14ca41f4c48536a82d5085594d603454eb235de2f3d0b",
+      "sizeBytes": 7386,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "d6033535-340f-4d29-9f1f-37a884844073",
+      "title": "牙科材料学学习站物质卡片补齐（20→83）：PubChem/Commons 取证口径、校错与剩余缺口",
+      "description": "二组「牙科材料学学习站」第二批 63 张物质卡片补齐交接：83 卡与候选一一对应、CID/结构图与授权图片统计、GDMA/PENTA/酒石酸三处校错、PubChem CAS 与 OCR 坑、反应式纪律及无 CID/无图/未肉眼核验等负结论。",
+      "status": "active",
+      "filename": "20-83-pubchem-commons-d6033535.md",
+      "relativePath": "documents/active/20-83-pubchem-commons-d6033535.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-3d88bcee-45de-47c0-a9e3-63a13e9773c8"
+      ],
+      "createdAt": "2026-12-23T05:41:48.280Z",
+      "updatedAt": "2026-12-23T05:41:48.280Z",
+      "lastAccessedAt": "2026-12-23T09:42:31.843Z",
+      "revision": 1,
+      "contentHash": "4487f8a4ca0cb3b3540c1c05f10e7ce7ea91e9b2c0e317a9bd93afc6ccdb6d43",
+      "sizeBytes": 5814,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "6a1d9158-3342-47a6-b298-3779d5c7b1cd",
+      "title": "牙科修复材料学物质卡 83 张：学习站 + MarginNote 子脑图 + Zotero/WebDAV 同步运维手册（2026-12-23）",
+      "description": "牙科材料物质卡 20→83 上线与 MarginNote 子脑图重建、测试本复活根因、SLUG bug、Zotero/WebDAV 同步验收的运维记录",
+      "status": "active",
+      "filename": "83-marginnote-zotero-webdav-2026-12-23-6a1d9158.md",
+      "relativePath": "documents/active/83-marginnote-zotero-webdav-2026-12-23-6a1d9158.md",
+      "sourcePaths": [
+        "skills/marginnote-sync/SKILL.md",
+        "agent/profile-log.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-726829d1-36c0-41d7-beef-5c6066811943"
+      ],
+      "createdAt": "2026-12-23T06:10:05.544Z",
+      "updatedAt": "2026-12-23T06:10:05.544Z",
+      "lastAccessedAt": "2026-12-23T13:58:34.389Z",
+      "revision": 1,
+      "contentHash": "f78037ed5c517f72b53854581d8c0a8dbd676f66c2c0c65d625e1fa3a92b352d",
+      "sizeBytes": 7231,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "472cc0cf-22f7-4612-81e1-47cc2ef06b98",
+      "title": "MarginNote 原生目录对账与物质卡内嵌图片调研：ZTOCENTRY 基线、四层校验脚本、ZMEDIA bplist 格式（2026-12-23）",
+      "description": "原生目录 1543/474 对账基线、四层只读校验脚本、watcher ZTYPE=6 误判风险，以及物质卡 ZMEDIA NSKeyedArchiver bplist 写入格式与占位对陷阱；承接 6a1d9158 运维文档",
+      "status": "active",
+      "filename": "marginnote-ztocentry-zmedia-bplist-2026-12-23-472cc0cf.md",
+      "relativePath": "documents/active/marginnote-ztocentry-zmedia-bplist-2026-12-23-472cc0cf.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-b6d89f95-73dc-48a5-b1f9-dbe29f38d1e1"
+      ],
+      "createdAt": "2026-12-23T06:46:53.579Z",
+      "updatedAt": "2026-12-23T06:46:53.579Z",
+      "lastAccessedAt": "2026-12-23T11:22:16.758Z",
+      "revision": 1,
+      "contentHash": "76eb20787e7ccaff59f40106d196192a71f36c4bd970ffba99d7e0bbe779e518",
+      "sizeBytes": 4576,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "9e140a17-e654-4ee8-a4ad-dad9efbb741e",
+      "title": "MarginNote 物质卡图片内嵌最小测试快照（A/B 变体）、UI 验收清单与 mn_build.py 改动点（2026-12-23）",
+      "description": "承接 472cc0cf 的 ZMEDIA bplist 调研，产出两套离线全通过的 .marginnotes 测试快照、MN UI 导入验收/回滚清单，以及 mn_build.py 最小补丁点（含 Z_PRIMARYKEY Media Z_MAX 同步关键坑）",
+      "status": "active",
+      "filename": "marginnote-a-b-ui-mn-build-py-2026-12-23-9e140a17.md",
+      "relativePath": "documents/active/marginnote-a-b-ui-mn-build-py-2026-12-23-9e140a17.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-78a46238-e66f-4618-a6fe-a46125607fb5"
+      ],
+      "createdAt": "2026-12-23T06:53:58.444Z",
+      "updatedAt": "2026-12-23T06:53:58.444Z",
+      "lastAccessedAt": "2026-12-23T11:27:09.594Z",
+      "revision": 1,
+      "contentHash": "59a239257b2a7766e06754ad1a78c0c227a266e1928e5d875e2e9584d8e9325f",
+      "sizeBytes": 5820,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "b15f898a-8b87-406b-822a-c567e423f217",
+      "title": "MarginNote 原生目录脑图迁移完成：两本正式书、watcher 判据与移挂修复（2026-12-23）",
+      "description": "两本正式书切到原生目录脑图的完成态、watcher 判据、SQL 移挂修复与验收证据",
+      "status": "active",
+      "filename": "marginnote-watcher-2026-12-23-b15f898a.md",
+      "relativePath": "documents/active/marginnote-watcher-2026-12-23-b15f898a.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-59690991-03df-4ea2-8845-74df28b708e5"
+      ],
+      "createdAt": "2026-12-23T07:07:35.070Z",
+      "updatedAt": "2026-12-23T07:07:35.070Z",
+      "lastAccessedAt": "2026-12-23T07:16:24.170Z",
+      "revision": 1,
+      "contentHash": "707ff1045428b33bbe918160f4ce0cbd1da2d5a7a49d73d445272d2181101f6c",
+      "sizeBytes": 5178,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "47015658-faf3-465a-bfda-4bfbc7fee1e8",
+      "title": "MarginNote 5 物质卡图片测试快照导入实测：媒体外置与学习集未列出阻塞（2026-12-23）",
+      "description": "MN5 物质卡图片测试快照导入实测：A/B 导入成功、产品图外置到 .files、学习集未列出阻塞及 ZBOOK 根因假设与下一步",
+      "status": "active",
+      "filename": "marginnote-5-2026-12-23-47015658.md",
+      "relativePath": "documents/active/marginnote-5-2026-12-23-47015658.md",
+      "sourcePaths": [
+        "~/Documents/学习站同步备份/20261223-1509-pre-image-test"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-47e836b1-2cc6-44d2-a1c1-f140b300e07b"
+      ],
+      "createdAt": "2026-12-23T07:45:30.471Z",
+      "updatedAt": "2026-12-23T07:45:30.471Z",
+      "lastAccessedAt": "2026-12-23T09:24:08.865Z",
+      "revision": 1,
+      "contentHash": "836ea7a08c56f6a67c60e17e1ae51e4d952c46cb82920f314803d2ac5e3a7e22",
+      "sizeBytes": 4708,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "81672a53-8508-4ad3-8b9a-d279f48ed25e",
+      "title": "MarginNote 物质卡图片测试快照 v2：ZBOOK 缺失根因确认与 attach_pdf 补齐（2026-12-23）",
+      "description": "承接 47015658 的「学习集未列出」阻塞：确认根因是生成脚本漏调 attach_pdf，产出 v2 双变体、16 项离线校验判据及大 PDF 文档 ID 侧车坑，待 Scriber UI 验收",
+      "status": "active",
+      "filename": "marginnote-v2-zbook-attach-pdf-2026-12-23-81672a53.md",
+      "relativePath": "documents/active/marginnote-v2-zbook-attach-pdf-2026-12-23-81672a53.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-8e9a7cf4-e79f-46a5-b4d6-eec1692cf8d3"
+      ],
+      "createdAt": "2026-12-23T07:51:32.474Z",
+      "updatedAt": "2026-12-23T07:51:32.474Z",
+      "lastAccessedAt": "2026-12-23T09:12:21.477Z",
+      "revision": 1,
+      "contentHash": "8a0683eb72a71ad04e24ac36ba72570b861ccb175389c3dda05f4f6b124334c7",
+      "sizeBytes": 5753,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "a7d918de-b701-4d84-9f69-7ae1a4d2103f",
+      "title": "牙科物质卡图片内嵌：全本快照审计、watcher 回写语义与活库 SQL 上线方案（2026-12-23）",
+      "description": "承接 9e140a17/472cc0cf：mn_build.py fe3fdd5 全本 712 note 快照离线 PASS 审计、watcher changed=False 语义、3 项边缘风险与推荐活库 SQL 路线及验收清单",
+      "status": "active",
+      "filename": "watcher-sql-2026-12-23-a7d918de.md",
+      "relativePath": "documents/active/watcher-sql-2026-12-23-a7d918de.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-448ed41d-e92f-49c4-9c0b-6cc3ff204970"
+      ],
+      "createdAt": "2026-12-23T08:03:07.807Z",
+      "updatedAt": "2026-12-23T08:03:07.807Z",
+      "lastAccessedAt": "2026-12-23T14:29:17.935Z",
+      "revision": 1,
+      "contentHash": "7e6fe03233244d44ee2008d5e7b1d6278c6995662510e20d97a56532b583c17b",
+      "sizeBytes": 6313,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "3142a2fd-0cb5-4b81-a033-8070e4050369",
+      "title": "MarginNote 5 原生目录重建验收与物质卡图片内嵌 v2 实测：ZNOTES PaintNote 根因、70/83 带图与 with_media 关闭（2026-12-23）",
+      "description": "原生目录重建（口腔 1543 / 牙科 474，独立验收 PASS）与物质卡内嵌图 v2 实测：离线 29/29、UI 不显示，根因指向 MN5 的 ZNOTES PaintNote，ZMEDIA_LIST 只是派生缓存；70/83 卡带图、with_media 暂关，等待黄金样本",
+      "status": "active",
+      "filename": "marginnote-5-v2-znotes-paintnote-70-83-with-medi-3142a2fd.md",
+      "relativePath": "documents/active/marginnote-5-v2-znotes-paintnote-70-83-with-medi-3142a2fd.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-b8509d0e-774e-483e-9b74-fc27ce95c960"
+      ],
+      "createdAt": "2026-12-23T09:14:56.684Z",
+      "updatedAt": "2026-12-23T09:14:56.684Z",
+      "lastAccessedAt": "2026-12-23T11:27:09.594Z",
+      "revision": 1,
+      "contentHash": "2c20621cca9aaf120252651787f657fcd2e2292b859dadca1f06fa31ef8c88ad",
+      "sizeBytes": 5032,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "31c6f9e5-ea18-4c0f-b153-b8c1d23fb720",
+      "title": "MarginNote 5 PaintNote 字段结构调研与 v3 构造方案（2026-12-23）",
+      "description": "从 MN5 自带 JS 反混淆、OhMyMN 类型源码与官方示例库/活库双证挖出 PaintNote{paint,size} 与 NSValue bplist 写法，给出 ZNOTES 追加 PaintNote + ZMEDIA 内联 PNG 的 v3 方案及未决风险",
+      "status": "active",
+      "filename": "marginnote-5-paintnote-v3-2026-12-23-31c6f9e5.md",
+      "relativePath": "documents/active/marginnote-5-paintnote-v3-2026-12-23-31c6f9e5.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-cbda43da-e772-43c0-9b77-0e164d850121"
+      ],
+      "createdAt": "2026-12-23T09:24:26.804Z",
+      "updatedAt": "2026-12-23T09:24:26.804Z",
+      "lastAccessedAt": "2026-12-23T10:11:29.012Z",
+      "revision": 1,
+      "contentHash": "26f5f354ceae4ec7748ca31c2905c99812e10a9444744b77270eef9872089679",
+      "sizeBytes": 5341,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "a0919d73-1109-4b03-bd1b-1c3b5dd801de",
+      "title": "MarginNote 5 PaintNote 黄金样本实测：ZNOTES/ZMEDIA 结构与 with_media 安全边界（2026-12-23）",
+      "description": "MN5 原生成功路径取得 PaintNote 黄金样本：验证 ZNOTES/ZMEDIA 字段与哈希关系、失败路径，以及 with_media 默认关闭的待验边界",
+      "status": "active",
+      "filename": "marginnote-5-paintnote-znotes-zmedia-with-media--a0919d73.md",
+      "relativePath": "documents/active/marginnote-5-paintnote-znotes-zmedia-with-media--a0919d73.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-fceb6c1a-20f8-416e-a771-ad497755d46a"
+      ],
+      "createdAt": "2026-12-23T09:36:02.341Z",
+      "updatedAt": "2026-12-23T09:36:02.341Z",
+      "lastAccessedAt": "2026-12-23T10:11:29.012Z",
+      "revision": 1,
+      "contentHash": "2ad0919e870b4c505c0eff49b491a32bd2de6b33c21e8f05284940dab3b760e1",
+      "sizeBytes": 4318,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "178c69fb-17e0-4261-b3d0-a3c578b2d1d4",
+      "title": "MarginNote 5 图片评论 PaintNote 黄金样本与 v3 测试本：ZNOTES 结构、ZDATA bplist 校正与 with_media 关闭（2026-12-23）",
+      "description": "MN5 图片评论黄金样本：ZNOTES PaintNote 结构、v3 测试本离线证据、ZDATA bplist 校正与 with_media 止血状态",
+      "status": "active",
+      "filename": "marginnote-5-paintnote-v3-znotes-zdata-bplist-wi-178c69fb.md",
+      "relativePath": "documents/active/marginnote-5-paintnote-v3-znotes-zdata-bplist-wi-178c69fb.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-8a2ad33c-3949-4da3-82ce-96d9dc0c8e2e"
+      ],
+      "createdAt": "2026-12-23T09:44:18.807Z",
+      "updatedAt": "2026-12-23T09:44:18.807Z",
+      "lastAccessedAt": "2026-12-23T11:27:09.594Z",
+      "revision": 1,
+      "contentHash": "54d55c5be22893b458a511d019ded63494eb2adbb2e9da90e3515fcd33585b2e",
+      "sizeBytes": 4823,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "36bb45e5-e00c-4c06-98af-f3a9a92bcdf6",
+      "title": "MarginNote 5 多 PaintNote 图片渲染失败：v3/v3b UI 实测与止损（2026-12-23）",
+      "description": "v3/v3b 的 MN UI 双图实测失败：只渲染首条 PaintNote，app 改写与止损状态、下一步黄金样本",
+      "status": "active",
+      "filename": "marginnote-5-paintnote-v3-v3b-ui-2026-12-23-36bb45e5.md",
+      "relativePath": "documents/active/marginnote-5-paintnote-v3-v3b-ui-2026-12-23-36bb45e5.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-80daa03a-33c7-4bde-8d56-5d13982c2d55"
+      ],
+      "createdAt": "2026-12-23T10:11:56.095Z",
+      "updatedAt": "2026-12-23T10:11:56.095Z",
+      "lastAccessedAt": "2026-12-23T10:11:56.095Z",
+      "revision": 1,
+      "contentHash": "97835eea29a49561da97cb67554aeb031227f4c0ebf7cad3db924012bac60271",
+      "sizeBytes": 4765,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "ccc155e4-ba44-4ab2-892c-5cdf6ae00366",
+      "title": "MarginNote 5 物质卡图片内嵌 v5 落地：多图 PaintNote 配方、mn_build 默认启用与牙科快照回写（2026-12-23）",
+      "description": "v5 多图 PaintNote 配方落地：PNG、mnCommentId/mnCommentDisplay、默认带图重建与牙科 Zotero/WebDAV 强制回写验收",
+      "status": "active",
+      "filename": "marginnote-5-v5-paintnote-mn-build-2026-12-23-ccc155e4.md",
+      "relativePath": "documents/active/marginnote-5-v5-paintnote-mn-build-2026-12-23-ccc155e4.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-a61aeb9f-edd0-43bf-9f00-9c5ebed79b40"
+      ],
+      "createdAt": "2026-12-23T11:22:56.518Z",
+      "updatedAt": "2026-12-23T11:22:56.518Z",
+      "lastAccessedAt": "2026-12-23T13:58:34.389Z",
+      "revision": 1,
+      "contentHash": "f6c57e6680bc7841ed38bdb0fee411fed3188a0dcc9b8259b629034508a9efd3",
+      "sizeBytes": 4837,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "856246fe-6ab8-4218-aa06-1ae98d46c60b",
+      "title": "DSH 全量会话历史分析（493 会话）：并行分片、返工成本、工具热点与新偏好",
+      "description": "2026-12-23 完成的 493 会话全库审计结论与复用要点；完整报告在 /Users/a997/Documents/Codex/mossdock-homelab/docs/AI_HISTORY_DSH_PATTERNS.md。",
+      "status": "active",
+      "filename": "dsh-493-856246fe.md",
+      "relativePath": "documents/active/dsh-493-856246fe.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-e8c02928-8728-412d-8950-8757680ad18d"
+      ],
+      "createdAt": "2026-12-23T13:48:09.224Z",
+      "updatedAt": "2026-12-23T13:48:09.224Z",
+      "lastAccessedAt": "2026-12-27T02:06:19.628Z",
+      "revision": 1,
+      "contentHash": "ee058c839ecd60451263f3cf7320640529ba1887eb08de5c5ddd56444f6c6718",
+      "sizeBytes": 5956,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "153d4075-4d4c-4321-9e84-386ed139a7fb",
+      "title": "Codex 会话历史挖掘（2026-12-23）：65 rollout、334 human、主题聚类与工作流/教训",
+      "description": "docs/AI_HISTORY_CODEX.md 的结论与复用要点：Codex rollout + SQLite 抽取口径、主题分布、项目工作流、偏好/失败清单与不可读边界；与 DSH 493 会话分析互补。",
+      "status": "active",
+      "filename": "codex-2026-12-23-65-rollout-334-human-153d4075.md",
+      "relativePath": "documents/active/codex-2026-12-23-65-rollout-334-human-153d4075.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-2ac8fa7e-7aaa-4423-a7e5-8654e13c5a07"
+      ],
+      "createdAt": "2026-12-23T13:53:47.932Z",
+      "updatedAt": "2026-12-23T13:53:47.932Z",
+      "lastAccessedAt": "2026-12-24T14:46:39.298Z",
+      "revision": 1,
+      "contentHash": "6e2edf0a4363726357a8285c50ac62e59e365198c74da943a1cb0f98c6367b6b",
+      "sizeBytes": 3941,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "9ac88075-a087-46a5-9fb0-4182bc92ef49",
+      "title": "mossdock-homelab 工作流目录盘点：15 skills、44 scripts、14 LaunchAgents 与可迁移性缺口（2026-12-23）",
+      "description": "2026-12-23 homelab 仓库 skills/scripts/LaunchAgents 盘点、迁移缺口与维护口径；完整目录见 docs/WORKFLOW_CATALOG.md。",
+      "status": "active",
+      "filename": "mossdock-homelab-15-skills-44-scripts-14-launcha-9ac88075.md",
+      "relativePath": "documents/active/mossdock-homelab-15-skills-44-scripts-14-launcha-9ac88075.md",
+      "sourcePaths": [
+        "docs/WORKFLOW_CATALOG.md",
+        "scripts",
+        "skills",
+        "install/bootstrap.sh",
+        "docs/DS-BOT-TEAM.md",
+        "docs/AI-WORKFLOW.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a165ddd6-5451-4cf7-b446-40a917c7f45f"
+      ],
+      "createdAt": "2026-12-23T13:58:48.546Z",
+      "updatedAt": "2026-12-23T13:58:48.546Z",
+      "lastAccessedAt": "2026-12-24T14:43:24.109Z",
+      "revision": 1,
+      "contentHash": "770a4fc459a8a5247106f5cd1627d440a16238a228141e41cb534058aea74ff9",
+      "sizeBytes": 4625,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "93d73b46-a5f7-433e-9775-8b7dae3b060f",
+      "title": "基质刚度×细胞衰老 V2 终版：E/F 重判、证据强度与 72 篇方向矩阵核验",
+      "description": "sr-2026-12《材料基质刚度对细胞衰老的影响 文献整理 V2_结论对齐修正版》的终版重分类：10 行中 9 行入 A–D、行 7 确无衰老表述；仅提及/间接条目的边界、72 篇矩阵计数与待用户裁决的 E/F 表头。",
+      "status": "active",
+      "filename": "v2-e-f-72-93d73b46.md",
+      "relativePath": "documents/active/v2-e-f-72-93d73b46.md",
+      "sourcePaths": [
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/材料基质刚度对细胞衰老的影响 文献整理 V2_结论对齐修正版.xlsx",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/核查报告_V2重分类终版_20261217.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/reclass/reclass_sources_2-11_v2.md",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/reclass/recheck_Miner.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/reclass/recheck_Sifter.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/reclass/recheck_Culler.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/reclass/recheck_Winnower.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/reclass/recheck_Gleaner.json",
+        "zotero-ecm-senescence/sr-2026-12/out2/V2_translate/reclass/recheck_Scribe.json"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-3f7db9d4-105c-45cf-8de8-40df7404084e"
+      ],
+      "createdAt": "2026-12-23T14:22:51.085Z",
+      "updatedAt": "2026-12-23T14:22:51.085Z",
+      "lastAccessedAt": "2026-12-27T01:53:19.417Z",
+      "revision": 1,
+      "contentHash": "55f45f1cedd450bdd367dce42f4ddf2aa3f3067e5e4fe91b8e8018969043a924",
+      "sizeBytes": 6526,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "15cac8a1-7543-44c4-880f-08f238bd8de8",
+      "title": "换新 Mac 迁移盘点与缺口审查（2026-12-23）：实测机器基线、备份/恢复边界与最易遗漏项",
+      "description": "换机前的机器盘点结论：Mac mini / NAS / Docker / LaunchAgents 实测数字、A/B/C/D 迁移计数、与 brief 的五处出入及三大会遗漏（~/.dsh、写死路径的 plist、models 目录）。",
+      "status": "active",
+      "filename": "mac-2026-12-23-15cac8a1.md",
+      "relativePath": "documents/active/mac-2026-12-23-15cac8a1.md",
+      "sourcePaths": [
+        "out2/machine-inventory/build_snapshot.py",
+        "out2/machine-inventory/forge-evidence.json",
+        "out2/machine-inventory/sifter-evidence.json",
+        "out2/machine-inventory/verifier-anchors.json",
+        "out2/machine-inventory/MACHINE_INVENTORY.pre-existing-2214.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-24b3a273-fd6f-4ecd-a6d3-95ab45eea05a"
+      ],
+      "createdAt": "2026-12-23T14:29:38.344Z",
+      "updatedAt": "2026-12-23T14:29:38.344Z",
+      "lastAccessedAt": "2026-12-24T15:25:16.657Z",
+      "revision": 1,
+      "contentHash": "ca62c3476695bb0230a5316fd89c9cffcdc5cb105a96bbdcc13e479cc7ac8aaa",
+      "sizeBytes": 5541,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "4d0d4fc2-f650-446c-b4a4-9d05a7bcb0fe",
+      "title": "全机文明交接（2026-12-23 完成）：GitHub 大脑 + NAS 身体 —— 交接入口、验证结果、备份方法、Docker.raw/Unix socket 坑与待确认项",
+      "description": "mossdock-homelab「全机交接包」最终状态：AI_START_HERE 入口、bootstrap/restore 验证结果、48G NAS 备份组成、Docker 卷 tar 导出与 openrsync 坑；用户质疑 NAS 全量备份，删除待确认（截至 23:13）。",
+      "status": "active",
+      "filename": "2026-12-23-github-nas-docker-raw-unix-socket-4d0d4fc2.md",
+      "relativePath": "documents/active/2026-12-23-github-nas-docker-raw-unix-socket-4d0d4fc2.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-1e5111b9-e918-415e-8857-f84163307493"
+      ],
+      "createdAt": "2026-12-23T15:14:25.499Z",
+      "updatedAt": "2026-12-23T15:14:25.499Z",
+      "lastAccessedAt": "2026-12-27T13:13:09.377Z",
+      "revision": 1,
+      "contentHash": "5f0b49a802d9b2ff24cdbbf84940bb3d9daa9ddce2851e2cbcada002dc57a658",
+      "sizeBytes": 4682,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "0a5b0798-7b0b-4682-a703-4a7ea445d511",
+      "title": "W18 备份可恢复性逐项核对（2026-12-24）：civilization 备份→软件→新机恢复路径、风险与自动/仅提示分级",
+      "description": "W18 backup-to-restore mapping for new Mac",
+      "status": "active",
+      "filename": "w18-2026-12-24-civilization-0a5b0798.md",
+      "relativePath": "documents/active/w18-2026-12-24-civilization-0a5b0798.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-658de8ac-a3c6-448c-8f87-4c708ecdff82"
+      ],
+      "createdAt": "2026-12-24T14:43:50.372Z",
+      "updatedAt": "2026-12-24T14:43:50.372Z",
+      "lastAccessedAt": "2026-12-27T13:13:09.377Z",
+      "revision": 1,
+      "contentHash": "2bb848d53b79fa61b29f4d6b1cbbf332b4d80e954abc6d9ae055f5c23c3eb35d",
+      "sizeBytes": 6843,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "367ff8ef-c833-43a3-b8dc-6be9635d4a2d",
+      "title": "macOS 10 个应用官方 DMG 入口与安装权限调查（2026-12-24）",
+      "description": "10 个 macOS 应用的公开 DMG 入口、当次版本/字节数/哈希、免 sudo 用户级安装与 Docker/第三方签名边界，含未实际安装的证据限定。",
+      "status": "active",
+      "filename": "macos-10-dmg-2026-12-24-367ff8ef.md",
+      "relativePath": "documents/active/macos-10-dmg-2026-12-24-367ff8ef.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-605cbb7a-8fff-4f2d-a3d4-ad6004d5f90e"
+      ],
+      "createdAt": "2026-12-24T14:47:56.833Z",
+      "updatedAt": "2026-12-24T14:47:56.833Z",
+      "lastAccessedAt": "2026-12-24T14:47:56.833Z",
+      "revision": 1,
+      "contentHash": "c0dd7e5ea4784f4e72beba8d5ffb1a71bbc6776e6dbae850757aef862a8e1e06",
+      "sizeBytes": 8232,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "9a4cd965-4cc7-4209-ad88-555feac2a97c",
+      "title": "W17（2026-12-24）：Docker 卷备份恢复脚本 restore_docker_volumes.sh 语义、卷名映射与新机构建阻塞",
+      "description": "W17 Docker 卷恢复脚本 install/restore_docker_volumes.sh 的语义、6 命名卷+3 匿名卷映射、构建阻塞与实测证据。",
+      "status": "active",
+      "filename": "w17-2026-12-24-docker-restore-docker-volumes-sh-9a4cd965.md",
+      "relativePath": "documents/active/w17-2026-12-24-docker-restore-docker-volumes-sh-9a4cd965.md",
+      "sourcePaths": [
+        "install/restore_docker_volumes.sh"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-afe6a84b-ef85-4dcd-a1e5-c0379da85591"
+      ],
+      "createdAt": "2026-12-24T14:49:38.696Z",
+      "updatedAt": "2026-12-24T14:49:38.696Z",
+      "lastAccessedAt": "2026-12-27T13:13:09.377Z",
+      "revision": 1,
+      "contentHash": "6a2e75e54adb490b4c910d95a6b9fd9ea605b37d141dcb2f77994c472f2c55db",
+      "sizeBytes": 4764,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "a755bb24-d7d1-43b9-9569-8e78cbbd38a3",
+      "title": "DSH Go 与 DS Bot 手机远程连接盘点（997 Mac mini：SSH、Tailscale、Relay、域名约束）",
+      "description": "997 Mac mini 上手机接入 DSH Go 与 DS Bot 的只读盘点：本机端口/网络现状、SSH 主机、远程插件、域名中继四条路径的结论、源码与文档依据、待用户确认项及未验证风险。",
+      "status": "active",
+      "filename": "dsh-go-ds-bot-997-mac-mini-ssh-tailscale-relay-a755bb24.md",
+      "relativePath": "documents/active/dsh-go-ds-bot-997-mac-mini-ssh-tailscale-relay-a755bb24.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-968d14ef-45c4-405c-994a-1252a37b17f7"
+      ],
+      "createdAt": "2026-12-24T14:53:04.226Z",
+      "updatedAt": "2026-12-24T14:53:04.226Z",
+      "lastAccessedAt": "2026-12-25T08:48:04.815Z",
+      "revision": 1,
+      "contentHash": "d6b9e3742d89184ff990f9bbcaef38acc22b13ecee28bd5df2b6adf48d03e8e5",
+      "sizeBytes": 7546,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "514e3e05-ff5e-40a2-bccd-a67a682b6107",
+      "title": "“知乎连接方式”定位与远程链路方案对比（DSH Go + DS Bot，2026-12-24）",
+      "description": "查清知乎登录实为 ds-harness-remote OAuth 账号体系；记录 DS Bot /v1/link 与 DSH Go 盲中继协议不兼容、自有域名出口约束、方案对比与落地红线。",
+      "status": "active",
+      "filename": "dsh-go-ds-bot-2026-12-24-514e3e05.md",
+      "relativePath": "documents/active/dsh-go-ds-bot-2026-12-24-514e3e05.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-5899bddf-04a7-4d9d-924e-5dee1c16cd11"
+      ],
+      "createdAt": "2026-12-24T14:59:55.198Z",
+      "updatedAt": "2026-12-24T14:59:55.198Z",
+      "lastAccessedAt": "2026-12-25T08:48:04.815Z",
+      "revision": 1,
+      "contentHash": "58e22c2fa9a47dca1dc4c3286a13bc3fac61785104d55534a2a1dc4a257209de",
+      "sizeBytes": 7310,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "a7a2b340-da70-46c8-8685-75b0dae29b7c",
+      "title": "W19（2026-12-24）：新 Mac 部署文档改写（执行卡/runbook/playbook）与未修的脚本-文档不一致",
+      "description": "W19 new-Mac deploy documentation pass: edited docs, link-check evidence, and six unresolved script/doc inconsistencies including wrapper --force rerun risk.",
+      "status": "active",
+      "filename": "w19-2026-12-24-mac-runbook-playbook-a7a2b340.md",
+      "relativePath": "documents/active/w19-2026-12-24-mac-runbook-playbook-a7a2b340.md",
+      "sourcePaths": [
+        "install/deploy_new_mac.sh",
+        "install/install_apps.sh",
+        "install/bootstrap.sh",
+        "scripts/deploy.sh"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-3437cf87-5584-43db-9b4e-672eb90b2743"
+      ],
+      "createdAt": "2026-12-24T15:00:00.173Z",
+      "updatedAt": "2026-12-24T15:00:00.173Z",
+      "lastAccessedAt": "2026-12-24T15:25:16.657Z",
+      "revision": 1,
+      "contentHash": "c61d97db0d7cd7d3df488cc2feab93913616a2c4d7b19bc3c9462194503299fe",
+      "sizeBytes": 3892,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "6050c4d2-3ff2-4545-9e51-6b72ac8fac67",
+      "title": "W20（2026-12-24）：mossdock-homelab 新 Mac 部署脚本独立复核（未通过）",
+      "description": "W20 read-only review of new-Mac deployment scripts: H1 Bash empty-array failure, M1 volume rollback, M2 corrupt-app handling, L1–L3, verified evidence and limits.",
+      "status": "active",
+      "filename": "w20-2026-12-24-mossdock-homelab-mac-6050c4d2.md",
+      "relativePath": "documents/active/w20-2026-12-24-mossdock-homelab-mac-6050c4d2.md",
+      "sourcePaths": [
+        "install/deploy_new_mac.sh",
+        "install/install_apps.sh",
+        "install/restore_docker_volumes.sh",
+        "install/restore_civilization.sh",
+        "scripts/deploy.sh",
+        "docs/DEPLOY_NEW_MACHINE.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-fbcefe42-4546-4d8b-ab62-e62a44ee2f39"
+      ],
+      "createdAt": "2026-12-24T15:05:07.479Z",
+      "updatedAt": "2026-12-24T15:05:07.479Z",
+      "lastAccessedAt": "2026-12-26T15:11:08.007Z",
+      "revision": 1,
+      "contentHash": "dfcf8678ff8f55fcf1de1231614d596c346ac4f1fa7b679d842202091fe8f3b0",
+      "sizeBytes": 4674,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "09e11f90-73db-4709-af2a-3342b2aa264e",
+      "title": "W20 复核修复与复验（2026-12-24）：mossdock-homelab 新 Mac 部署",
+      "description": "W20 新 Mac 部署复核的修复记录：H1/M1/M2/L2、验证边界、提交与残留不可回滚风险。",
+      "status": "active",
+      "filename": "w20-2026-12-24-mossdock-homelab-mac-09e11f90.md",
+      "relativePath": "documents/active/w20-2026-12-24-mossdock-homelab-mac-09e11f90.md",
+      "sourcePaths": [
+        "install/deploy_new_mac.sh",
+        "install/install_apps.sh",
+        "install/restore_docker_volumes.sh",
+        "install/restore_civilization.sh",
+        "scripts/deploy.sh",
+        "docs/DEPLOY_NEW_MACHINE.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-9f8f42aa-5a4f-4183-a131-4fb453d4de02"
+      ],
+      "createdAt": "2026-12-24T15:25:55.054Z",
+      "updatedAt": "2026-12-24T15:25:55.054Z",
+      "lastAccessedAt": "2026-12-26T15:11:08.007Z",
+      "revision": 1,
+      "contentHash": "d8d40f56ca6aaad6e7474312946d7186636a553c4825c1ed4ce4f732c6a2186b",
+      "sizeBytes": 2760,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "35c628cf-4032-4b2c-8b6e-810175560aa8",
+      "title": "无头 Mac 手机接入 DSH Go 与 DS Bot 落地调研（SSH/Tailscale/QR 配对源码核实，2026-12-25）",
+      "description": "997 Mac mini 无头环境下安卓侧 APK 版本、Tailscale macOS 安装与登录、Remote Login 启用与加固、DS Bot 配对 QR 无 headless 出口的源码证据，以及用户须本人操作的步骤清单。",
+      "status": "active",
+      "filename": "mac-dsh-go-ds-bot-ssh-tailscale-qr-2026-12-25-35c628cf.md",
+      "relativePath": "documents/active/mac-dsh-go-ds-bot-ssh-tailscale-qr-2026-12-25-35c628cf.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-f55e3846-cf46-4c79-94f0-982563a65769"
+      ],
+      "createdAt": "2026-12-25T04:32:44.170Z",
+      "updatedAt": "2026-12-25T04:32:44.170Z",
+      "lastAccessedAt": "2026-12-25T08:48:04.815Z",
+      "revision": 1,
+      "contentHash": "ba6670a11fbd3f6bbfc4b5e95ba0eaaf2cb6dcb1de748bd319bcbebb75dbac5a",
+      "sizeBytes": 12728,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "a3f18eb9-49b5-44db-8100-dd65726912c7",
+      "title": "DS Bot 手机自建 Relay 部署与验证（relay.mossdock.autos，2026-12-25）",
+      "description": "DS Bot 手机自建 relay 在 mossdock homelab 的最终架构、部署验证、cloudflared DNS/launchd 隐私/空 devices.json 坑与用户后续步骤。",
+      "status": "active",
+      "filename": "ds-bot-relay-relay-mossdock-autos-2026-12-25-a3f18eb9.md",
+      "relativePath": "documents/active/ds-bot-relay-relay-mossdock-autos-2026-12-25-a3f18eb9.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-a87f1709-ba2c-48f6-9536-af2c732b35ab"
+      ],
+      "createdAt": "2026-12-25T04:34:07.461Z",
+      "updatedAt": "2026-12-25T04:34:07.461Z",
+      "lastAccessedAt": "2026-12-25T04:34:07.461Z",
+      "revision": 1,
+      "contentHash": "048fb2b91953128071ce77d05e7b871da84eeab73abf34652dd19366eead2c8d",
+      "sizeBytes": 4234,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "20f75da7-9e73-4e90-9411-ed605ef54c23",
+      "title": "无头 Mac 编译安装并常驻 Tailscale CLI：install-system-daemon 自删坑与验证（2026-12-25）",
+      "description": "997 Mac mini 无头 Tailscale CLI 实施交接：源码编译、LaunchDaemon 验证、install-system-daemon 自删导致的 EX_CONFIG 失败根因与修复，以及仍需用户完成的授权步骤。",
+      "status": "active",
+      "filename": "mac-tailscale-cli-install-system-daemon-2026-12--20f75da7.md",
+      "relativePath": "documents/active/mac-tailscale-cli-install-system-daemon-2026-12--20f75da7.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-9dd6adad-e0cd-4478-a0fe-5984e8e396b2"
+      ],
+      "createdAt": "2026-12-25T08:49:08.311Z",
+      "updatedAt": "2026-12-25T08:49:08.311Z",
+      "lastAccessedAt": "2026-12-25T08:49:08.311Z",
+      "revision": 1,
+      "contentHash": "f608fa14e437d15c081f29debde7d4430bfe2f1389090bd764f05a87d7f95a52",
+      "sizeBytes": 5138,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "2c7d23e7-0062-4c16-9c20-509879bca045",
+      "title": "2026-12-26 mossdock-homelab 迁移前备份刷新与 relay 恢复链补齐",
+      "description": "2026-12-26 civilization 备份刷新到 10 卷/21 镜像，relay 接入 deploy/restore/healthcheck 的改动、验证证据与迁移前检查清单。",
+      "status": "active",
+      "filename": "2026-12-26-mossdock-homelab-relay-2c7d23e7.md",
+      "relativePath": "documents/active/2026-12-26-mossdock-homelab-relay-2c7d23e7.md",
+      "sourcePaths": [
+        "install/restore_civilization.sh",
+        "scripts/deploy.sh",
+        "scripts/healthcheck.sh",
+        "docs/DEPLOY_NEW_MACHINE.md",
+        "agent/profile-log.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-5ed06e0a-7867-4bfd-babe-04a982a32222"
+      ],
+      "createdAt": "2026-12-26T15:11:46.277Z",
+      "updatedAt": "2026-12-26T15:11:46.277Z",
+      "lastAccessedAt": "2026-12-27T13:13:09.377Z",
+      "revision": 1,
+      "contentHash": "6b168f97f0c539236065882859630400624eaca37895955a57897082297b02ad",
+      "sizeBytes": 4151,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "7500b314-3cf3-447c-8b67-de74704eda7c",
+      "title": "TRIzol 收样做 Western blot：官方用量、蛋白回收与安全要点（2026-12-27）",
+      "description": "贴壁细胞加 TRIzol 后 1.5 mL EP 管 -80℃ 保存并用于 WB 的官方用量依据、按面积推算表、蛋白回收流程、RIPA 对比与安全禁忌；配套证据笔记在 trizol_wb_20261227 目录。",
+      "status": "active",
+      "filename": "trizol-western-blot-2026-12-27-7500b314.md",
+      "relativePath": "documents/active/trizol-western-blot-2026-12-27-7500b314.md",
+      "sourcePaths": [],
+      "sessionIds": [
+        "mnemon-review-v1-457f9cf9-1440-46b8-ac62-d9d2e19007b7"
+      ],
+      "createdAt": "2026-12-27T01:53:32.327Z",
+      "updatedAt": "2026-12-27T01:53:32.327Z",
+      "lastAccessedAt": "2026-12-27T02:07:02.126Z",
+      "revision": 1,
+      "contentHash": "b4bc56120e22b8f2c30abc37051bb160db5cd569e6c159944708c2f27f94a5fb",
+      "sizeBytes": 6711,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "cf5fcd7f-b194-4e69-9b3e-bfcfcb8e5ce7",
+      "title": "TRIzol 用于 WB 收样：官方用量、适用边界与本机核对状态",
+      "description": "trizol_wb_20261227 的前置核对记录：RIPA 与 TRIzol 蛋白回收路线的区别、Thermo 官方指南 Rev D 的用量，以及缺失的完整后续 SOP。",
+      "status": "active",
+      "filename": "trizol-wb-cf5fcd7f.md",
+      "relativePath": "documents/active/trizol-wb-cf5fcd7f.md",
+      "sourcePaths": [
+        "trizol_wb_20261227"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a6d30009-aea6-4097-80ac-173f673b8b00"
+      ],
+      "createdAt": "2026-12-27T01:54:07.181Z",
+      "updatedAt": "2026-12-27T01:54:07.181Z",
+      "lastAccessedAt": "2026-12-27T02:07:02.126Z",
+      "revision": 1,
+      "contentHash": "7c4aee992035f4d47a9321d92c3ab022d24cb9fad9e460f3fc47d7045191cb15",
+      "sizeBytes": 2262,
+      "memoryBodyIds": []
+    },
+    {
+      "id": "c9e9a9b5-2e96-4c61-a7bb-17f194522a8f",
+      "title": "2026-12-27 mossdock-homelab：DSH/Codex 整软件状态移机恢复补齐（Library 白名单 + 绝对软链重指向）",
+      "description": "2026-12-27 DSH/Codex 整软件移机恢复补齐：Library 白名单 9 项、绝对软链重指向步骤、16/16 隔离验证、12-27 备份 60G 与 a997 用户名边界。",
+      "status": "active",
+      "filename": "2026-12-27-mossdock-homelab-dsh-codex-library-c9e9a9b5.md",
+      "relativePath": "documents/active/2026-12-27-mossdock-homelab-dsh-codex-library-c9e9a9b5.md",
+      "sourcePaths": [
+        "install/restore_civilization.sh",
+        "scripts/backup_civilization.sh",
+        "docs/DEPLOY_NEW_MACHINE.md",
+        "docs/RESTORE_MATRIX.md",
+        "AI_START_HERE.md",
+        "agent/profile-log.md"
+      ],
+      "sessionIds": [
+        "mnemon-review-v1-a8c849b7-bf90-40d9-b8fd-4c89d2a3662b"
+      ],
+      "createdAt": "2026-12-27T13:13:41.158Z",
+      "updatedAt": "2026-12-27T13:13:41.158Z",
+      "lastAccessedAt": "2026-12-27T13:13:41.158Z",
+      "revision": 1,
+      "contentHash": "888860aabdfad57b76cbdd191cc27001db450431a053b6d59df681c59173b8af",
+      "sizeBytes": 5140,
+      "memoryBodyIds": []
+    }
+  ]
+}

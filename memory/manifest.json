@@ -1,0 +1,28 @@
+{
+  "schema": "mossdock-memory-snapshot/v1",
+  "createdAt": "2026-12-30T09:30:14+08:00",
+  "source": "~/ .mnemon/runtime + .mnemon/documents + .dsh/bot/memory（运行时文本副本）",
+  "components": {
+    "mnemon-runtime": {
+      "files": 3,
+      "bytes": 12741,
+      "treeSha256": "15fd17688fe0930fd10112d7cd554ef623d36d7de47d9fa5ac8ca29703ab6f8d"
+    },
+    "mnemon-documents": {
+      "files": 105,
+      "bytes": 825918,
+      "treeSha256": "8ef34b05a8641ffb2d8f84744f0200762e312356317d120d750dbadcd2051254"
+    },
+    "dsbot-memory": {
+      "files": 96,
+      "bytes": 423975,
+      "treeSha256": "28b6e708a44825060012526a578d345f75c653778cf5f66804869952356df974"
+    }
+  },
+  "excludedFromRepo": [
+    "~/.openviking（旧 OpenViking provider 的遗留 pending 队列，含隐私内容）",
+    "~/.hindsight（云端 Hindsight 的诊断/日志，不含页面库）",
+    "~/.dsh/sessions、~/.dsh/bot/{secrets.json,*.sqlite,ledger}（会话记录与密钥，原始文件仍在 NAS 全量备份）"
+  ],
+  "import": "bash install/restore_memory.sh --dry-run 后 --apply（只用于新机/空记忆；已有记忆会先备份）"
+}

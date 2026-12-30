@@ -1,6 +1,6 @@
 # AI_START_HERE — 新 Mac 交接与一键部署入口
 
-> 生成 2026-12-23；**更新 2026-12-27**（全量备份再次刷新；补齐 DSH/ChatGPT 整软件状态恢复与软链重指向）。仓库是唯一事实来源。
+> 生成 2026-12-23；**更新 2026-12-30**（新增 `memory/` 可读记忆快照与 `restore_memory.sh`；12-27 的全量备份与整软件恢复继续有效）。仓库是唯一事实来源。
 > **新 Mac 上把这句话交给 AI**：「读 `~/mossdock-homelab/AI_START_HERE.md`，先按执行卡检查前提，再部署这台 Mac。」
 
 ## 0. 给 AI 的一页执行卡
@@ -36,6 +36,8 @@ bash install/deploy_new_mac.sh --apply     # 真正部署；会先做 0/6 前置
 - 失败先看终端与日志，再决定重跑；详见 [docs/DEPLOY_NEW_MACHINE.md](docs/DEPLOY_NEW_MACHINE.md) 的「失败与重跑」。日志：`~/Library/Logs/mossdock-deploy-YYYYMMDD-HHMMSS.log`（App 子日志 `~/Library/Logs/mossdock-deploy-install-*.log`）。
 - **用户名不是 `a997` 或不是 Apple 芯片时，明确告诉用户不能硬跑，先问用户怎么处理。**
 
+- **记忆文本快照**：仓库 [memory/](memory/README.md) 有 2026-12-30 导出的 Mnemon Runtime+Documents 与 DS Bot 记忆（204 个文本文件，无密钥、无会话原文）。新机只导入记忆：`bash install/restore_memory.sh --dry-run` → `--apply`（建议 DSH 首次启动前；已有记忆先 rescue）；细节见 [docs/MEMORY_SYSTEM.md](docs/MEMORY_SYSTEM.md)。完整一键部署本来就从 NAS 备份带 `.mnemon` 与 `.dsh`，此快照是更轻的可读版本。
+
 ### 0.3 完成标准与日志
 
 ```bash
@@ -59,6 +61,8 @@ python3 scripts/render.py --check
 | 6/6 | 最多 6 次巡检（间隔 5 秒），统计失败项 | [scripts/healthcheck.sh](scripts/healthcheck.sh) |
 
 **最新全量备份（2026-12-27）**：`/Volumes/NAS/Backups/civilization-20261227-204804`，在 12-26 备份上再次刷新到当前（含 12-27 的 `.dsh`/`.codex` 配置与记忆）。含 `Applications/`（25 个目录项）、`docker-images/`（21 个 tag）与全部 `docker-volumes/`（10 个 tar，含 12-25 新增的 relay 数据卷 `mossdock-edge_relay-data`），以及 relay 的 `node_modules`。旧备份 `/Volumes/NAS/Backups/civilization-20261226-220253` 与 `/Volumes/NAS/Backups/civilization-20261223-214731` 保留。备份不进 Git，里面有明文登录态和密钥。
+
+**记忆快照（2026-12-30 09:30 导出）**：仓库 [memory/](memory/README.md) 有 Mnemon Runtime+Documents 与 DS Bot 记忆共 204 个文本文件（约 1.8 MB、无密钥无会话原文）；NAS 另存原始副本 `/Volumes/NAS/Backups/memory-20261230-093144/`（`mnemon/`、`dsbot-memory/`、`openviking/`、`hindsight/`，未脱敏）。
 
 完整参数、逐步行为、失败重跑与手动回退见 [docs/DEPLOY_NEW_MACHINE.md](docs/DEPLOY_NEW_MACHINE.md)。
 
@@ -109,6 +113,8 @@ python3 scripts/render.py --check
 
    也可以按 [docs/RESTORE_MATRIX.md](docs/RESTORE_MATRIX.md) 里的逐项 `rsync` 手工恢复；先退出 Zotero/Codex/Chrome/DSH，确认新机同名数据已备份，勿直接 `--delete`。恢复后收紧密钥文件权限。
 
+   - 只导入记忆文本快照（Mnemon + DS Bot）：`bash install/restore_memory.sh --dry-run` → `--apply`，详见 [docs/MEMORY_SYSTEM.md](docs/MEMORY_SYSTEM.md)。
+
 4. **手动装 App 与起服务**
 
    ```bash
@@ -131,6 +137,7 @@ python3 scripts/render.py --check
 | 旧机装了什么、东西在哪 | [docs/MACHINE_INVENTORY.md](docs/MACHINE_INVENTORY.md) |
 | 哪些能迁、备份目录与手动矩阵 | [docs/RESTORE_MATRIX.md](docs/RESTORE_MATRIX.md) |
 | 用户工作方式、偏好与雷区 | [agent/USER-PROFILE.md](agent/USER-PROFILE.md) |
+| 记忆系统、文本快照与新机导入 | [docs/MEMORY_SYSTEM.md](docs/MEMORY_SYSTEM.md)、[memory/README.md](memory/README.md) |
 | 常见任务怎么做（skill / 自动化 / 脚本） | [docs/WORKFLOW_CATALOG.md](docs/WORKFLOW_CATALOG.md) |
 | 脱敏的本机配置模板 | [docs/CONFIG_BACKUP.md](docs/CONFIG_BACKUP.md) |
 | AI 聊天史里挖出的经验 | [docs/AI_HISTORY_DSH.md](docs/AI_HISTORY_DSH.md)、[docs/AI_HISTORY_DSH_PATTERNS.md](docs/AI_HISTORY_DSH_PATTERNS.md)、[docs/AI_HISTORY_CODEX.md](docs/AI_HISTORY_CODEX.md) |
@@ -147,6 +154,7 @@ python3 scripts/render.py --check
 | `home/`、`Library/` 白名单恢复与 13 个仓库密钥文件 | Apple 账号、App Store 购买/订阅、OAuth/2FA 与部分 App 首次登录 |
 | Docker 镜像 tar（21 个 tag）与全部数据卷（10 个） | 首次启动 Docker Desktop 的条款确认/登录（若弹出） |
 | bootstrap/render、`NO_BUILD=1` 部署与 healthcheck | 系统级 daemon/helper（iSecSP、UURemote、macFUSE、CleanMyMac 等；首次打开或手动安装 pkg） |
+| 记忆文本快照（Mnemon + DS Bot，`memory/`，可单独导入） | 完整聊天原文、OpenViking 遗留队列、Hindsight 云端页面（在 NAS；不进 Git） |
 | 旧 `Docker.raw` 不迁移，改由镜像+卷恢复 | — |
 
 > GitHub 官方限额：单文件 100 MiB、仓库强烈建议 ≤5 GB、Release 单附件 <2 GiB（[large files](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)、[releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)）。大数据、原始聊天记录与登录态不进 GitHub，放在 NAS/外置盘备份；12-24 补入的 `Applications/`、`docker-images/` 已回写备份的 `README.txt`/`MANIFEST.txt`（旧正文保留并追加更新段），以目录实况与本文为准。

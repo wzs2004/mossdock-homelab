@@ -6,6 +6,7 @@
 - 换域名：改一处 `site.json`，一条命令重新生成所有配置
 - 换电脑：2026-12-24 起支持一条命令自动部署（前提：用户名 `a997`、Apple 芯片、NAS 已挂载）；步骤与边界见 [新 Mac 部署 runbook](docs/DEPLOY_NEW_MACHINE.md)
 - 给 AI：先读 [AGENTS.md](AGENTS.md)
+- 记忆：Mnemon Runtime/Documents + DS Bot memory 的文本快照在 [memory/](memory/README.md)，新机 `bash install/restore_memory.sh --apply` 可导入；详见 [docs/MEMORY_SYSTEM.md](docs/MEMORY_SYSTEM.md)
 - **换新 Mac / 全机交接：先读 [AI_START_HERE.md](AI_START_HERE.md)** —— 一句话交给 AI（2026-12-24 更新：一条命令自动恢复 App/数据/密钥/卷；Keychain、TCC、部分登录仍手办）：
   「读 ~/mossdock-homelab/AI_START_HERE.md，然后照它部署这台电脑。」
 
@@ -95,6 +96,7 @@ docs/                     GitHub Pages 安装页 + 运维文档
 - [换域名](docs/DOMAIN_CHANGE.md)
 - [密钥清单](docs/SECRETS.md)
 - [备份与恢复](docs/BACKUP.md)
+- [记忆系统](docs/MEMORY_SYSTEM.md)
 - [排障](docs/TROUBLESHOOTING.md)
 
 > Language Reactor 桥接现在会**按章节切分整书单文件**（.m4b/.mp3）：ABS 里一本书有 47 章，
